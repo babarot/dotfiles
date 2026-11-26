@@ -24,7 +24,8 @@ let
   # Claude Code tells the model the account's email address, and agents
   # have committed with it in place of the one the gitconfig sets. A rule
   # in CLAUDE.md is only a request, so this PreToolUse hook refuses any
-  # Bash command that sets the commit identity itself.
+  # Bash command that sets the commit identity itself, or that writes a
+  # Co-Authored-By trailer for Claude into the message.
   git-identity-guard = pkgs.writeShellApplication {
     name = "claude-git-identity-guard";
     runtimeInputs = [ pkgs.jq ];
@@ -40,6 +41,14 @@ let
         echo "Do not set the commit author or committer; leave it to the gitconfig, which picks the identity per repository." >&2
         exit 2
       fi
+      # attribution in settings.json only stops Claude Code from asking
+      # for the trailer; the model still copies it into -m by hand when
+      # the git log it just read has one.
+      if printf '%s' "$cmd" | grep -Eq 'git[^|;&]*[[:space:]]commit' \
+        && printf '%s' "$cmd" | grep -Eiq 'co-authored-by:.*(claude|anthropic)'; then
+        echo "Do not add a Co-Authored-By trailer for Claude; remove it from the message and commit again." >&2
+        exit 2
+      fi
     '';
   };
   # A plugin directory under ~/.claude/skills loads in place, like
@@ -49,7 +58,7 @@ let
     ".claude-plugin/plugin.json" = pkgs.writeText "plugin.json" (
       builtins.toJSON {
         name = "git-identity";
-        description = "Refuse Bash commands that set the git commit identity";
+        description = "Refuse Bash commands that set the git commit identity or add a Claude co-author trailer";
       }
     );
     "hooks/hooks.json" = pkgs.writeText "hooks.json" (

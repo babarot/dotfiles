@@ -27,8 +27,14 @@ in
   # it too. Keys left out keep zhist's defaults.
   xdg.configFile."zhist/config.yaml".text = ''
     controls:
+      keys:
+        up: [up, ctrl+p, ctrl+k]
+        down: [down, ctrl+n, ctrl+j]
       vim:
         enabled: true
         start: normal
+        keys:
+          up: [k, up, ctrl+k, ctrl+p]
+          down: [j, down, ctrl+j, ctrl+n]
   '';
 }

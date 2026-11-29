@@ -39,5 +39,8 @@ in
           normal:
             up: [k, up, ctrl+k, ctrl+p]
             down: [j, down, ctrl+j, ctrl+n]
+        cursor_style:
+          insert: block
+          normal: block
   '';
 }

@@ -22,4 +22,13 @@ in
       eval "$(${zhist}/bin/zhist init zsh)"
     '';
   };
+
+  # Generated rather than linked from the repo, so deleting this file drops
+  # it too. Keys left out keep zhist's defaults.
+  xdg.configFile."zhist/config.yaml".text = ''
+    controls:
+      vim:
+        enabled: true
+        start: normal
+  '';
 }

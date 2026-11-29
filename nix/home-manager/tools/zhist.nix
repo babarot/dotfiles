@@ -32,7 +32,8 @@ in
         down: [down, ctrl+n, ctrl+j]
       vim:
         enabled: true
-        start: normal
+        start: insert
+        place: scope
         keys:
           up: [k, up, ctrl+k, ctrl+p]
           down: [j, down, ctrl+j, ctrl+n]

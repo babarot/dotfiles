@@ -36,7 +36,8 @@ in
         indicator:
           place: scope
         keys:
-          up: [k, up, ctrl+k, ctrl+p]
-          down: [j, down, ctrl+j, ctrl+n]
+          normal:
+            up: [k, up, ctrl+k, ctrl+p]
+            down: [j, down, ctrl+j, ctrl+n]
   '';
 }

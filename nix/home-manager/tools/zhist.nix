@@ -1,0 +1,25 @@
+# zhist: search zsh history in place, by directory and by repository. It
+# reads $HISTFILE as zsh writes it (share_history and extended_history are
+# set in ~/.zsh/50_setopts.zsh) and keeps where each command ran in
+# ~/.local/share/zhist/records.tsv. Published to babarot/nur-packages by
+# GoReleaser.
+{ inputs, pkgs, ... }:
+let
+  zhist = inputs.babarot.packages.${pkgs.stdenv.hostPlatform.system}.zhist;
+in
+{
+  home.packages = [ zhist ];
+
+  # An init-only entry, so it can be ordered: after ~/.zsh, whose setopts
+  # and HISTFILE `zhist init` expects, and before fast-syntax-highlighting,
+  # which wraps only the widgets that exist when it loads, so the line is
+  # highlighted after ^R picks an entry. It binds ^R in emacs, viins and
+  # vicmd, so the `bindkey -v` in ~/.zsh does not matter.
+  my.human.plugins.zhist = {
+    after = [ "zsh-local" ];
+    before = [ "fast-syntax-highlighting" ];
+    init = ''
+      eval "$(${zhist}/bin/zhist init zsh)"
+    '';
+  };
+}

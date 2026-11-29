@@ -33,7 +33,8 @@ in
       vim:
         enabled: true
         start: insert
-        place: scope
+        indicator:
+          place: scope
         keys:
           up: [k, up, ctrl+k, ctrl+p]
           down: [j, down, ctrl+j, ctrl+n]

@@ -31,6 +31,9 @@
     };
     casks = [
       "1password" # browser integration requires /Applications
+      # Menu bar manager; hides nothing unless run from /Applications.
+      # Not in homebrew/cask, so the cask is in my own tap
+      "babarot/tap/capybar"
       "cleanshot"
       "google-chrome"
       "google-japanese-ime" # an input method installs system components

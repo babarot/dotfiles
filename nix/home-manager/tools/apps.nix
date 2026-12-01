@@ -11,7 +11,6 @@
 {
   home.packages = with pkgs; [
     appcleaner
-    ice-bar # menu bar manager
     qlmarkdown # Quick Look for Markdown
   ];
 }

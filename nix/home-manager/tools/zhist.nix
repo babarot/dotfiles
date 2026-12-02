@@ -25,8 +25,14 @@ in
 
   # Generated rather than linked from the repo, so deleting this file drops
   # it too. Keys left out keep zhist's defaults.
+  # unrecorded: hide drops, in the dir and repo scopes, commands zhist has
+  # no record of (those imported from the old ~/.zsh_history). start_scope:
+  # repo opens ^R in the repo scope inside a git repository, global outside.
   xdg.configFile."zhist/config.yaml".text = ''
+    ui:
+      unrecorded: hide
     controls:
+      start_scope: repo
       keys:
         up: [up, ctrl+p, ctrl+k]
         down: [down, ctrl+n, ctrl+j]

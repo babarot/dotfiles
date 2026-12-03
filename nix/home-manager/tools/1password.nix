@@ -1,7 +1,8 @@
 # 1Password (the app is a cask in nix/homebrew.nix): its SSH agent holds
 # the key that signs commits and authenticates to GitHub, so the private
 # key never sits in ~/.ssh. Each Mac has a key of its own, set in its host
-# directory as my.gitSigningKey; a Mac without one does not sign commits.
+# directory as my.gitSigningKey; a Mac without one does not use the agent
+# for git (pro23 keeps its key on disk: nix/hosts/pro23/github-key.nix).
 # The agent itself is turned on in the app (Settings > Developer > Use the
 # SSH agent), which Nix cannot reach.
 { config, lib, ... }:

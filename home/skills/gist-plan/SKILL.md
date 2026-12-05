@@ -33,6 +33,7 @@ The progress table has one row per item or stage: what it does, its done conditi
 
 - Save the Gist URL and the clone's path in memory, and nowhere else.
 - The Gist is a temporary plan and leaves no trace in the repository, public or private: no file (`.claude/rules/`, docs, ADRs, READMEs), code comment, commit message or PR body names the Gist, its URL or the clone's path.
+- That covers what is inside the Gist too, since no reader of the repository can look it up: its file names (`10-feasibility.md`), its IDs (Q1, D78, and the names of spikes and measurements such as A4 or S1), its section titles, and text carried over in the Gist's language. When a comment needs what a measurement or decision in the Gist showed, write that fact and its reason in the repository's own words, or cite a file the repository has (an ADR, a doc).
 - The same holds outside the repository, with no exception: a design doc, an issue, a Slack message or anything else other people read never links to the Gist or says that it exists. Anyone with the URL can read a secret Gist.
 
 ## 3. Settle the design before any code
@@ -49,7 +50,7 @@ The progress table has one row per item or stage: what it does, its done conditi
 ## 4. Implement stage by stage
 
 - Work on one stage at a time, in the order of the table.
-- Before each PR, have the diff reviewed by the reviewers in the session rules: does it match the Gist's design and the stage's done condition, and is the code sound. Skipping a review is the user's decision, never the agent's.
+- Before each PR, have the diff reviewed by the reviewers in the session rules: does it match the Gist's design and the stage's done condition, is the code sound, and do the code, comments and commit messages stay free of what section 2 keeps out of the repository. Skipping a review is the user's decision, never the agent's.
 - After a stage finishes or its PR merges, update the table (state, PR, what is next) and push before starting the next stage.
 - When a review or the code changes the design, update the Gist and record the decision in `90-decisions.md`. Then say in one line that the figures can be drawn or, if `80-diagrams.html` exists, that it is now out of date and can be redrawn. If `00-index.md` has a design doc's URL and the change touches what it says, say in one line that the doc is out of date too. Redraw or update only when asked.
 - After rewriting a file, check that no section was lost, the progress table in particular.

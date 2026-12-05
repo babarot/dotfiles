@@ -1,6 +1,6 @@
 ---
 name: teach-me
-description: Write a local HTML document that teaches the user, in depth and without metaphors, a problem, plan, investigation or design they have not fully followed, so they can decide, review or merge from it. Use when the user asks for an HTML page to understand something themselves ("解説用のHTMLを作って", "ドキュメントで解説して", "文章は少なくして図で解説して"), including a figures-first page of a gist-plan Gist, or when gist-plan needs a fundamental decision explained before it goes into the Gist. Not for one mechanism shown interactively through a worked example (explain-me), an interactive mock of a feature under design that looks like the real UI (mock-me), or a quick diagram (show-me). A design doc for other people to review is the design-doc skill.
+description: Write a local HTML document that teaches the user, in depth and without metaphors, a problem, plan, investigation or design they have not fully followed, so they can decide, review or merge from it. Use when the user asks for an HTML page to understand something themselves ("解説用のHTMLを作って", "ドキュメントで解説して", "文章は少なくして図で解説して"), including a figures-first page of a gist-plan plan, or when gist-plan needs a fundamental decision explained before it goes into the plan. Not for one mechanism shown interactively through a worked example (explain-me), an interactive mock of a feature under design that looks like the real UI (mock-me), or a quick diagram (show-me). A design doc for other people to review is the design-doc skill.
 ---
 
 # teach-me
@@ -15,8 +15,8 @@ What they asked for, again and again, and what made them send pages back:
 
 ## 1. Gather what is true
 
-- Read the sources before writing: the code at the commit in question, the issue and PR threads, Slack or Notion, the Gist plan, command output. What this conversation established counts, but check what the page rests on.
-- For a gist-plan Gist, read `00-index.md`, the design files and `90-decisions.md`; the decisions, the progress table and the open questions (Q1, Q2, ...) become the page's spine.
+- Read the sources before writing: the code at the commit in question, the issue and PR threads, Slack or Notion, the gist-plan plan, command output. What this conversation established counts, but check what the page rests on.
+- For a gist-plan plan, read `00-index.md`, the design files and `90-decisions.md`; the decisions, the progress table and the open questions (Q1, Q2, ...) become the page's spine.
 - Keep apart what you confirmed, what you inferred and what you could not check. Every claim on the page will be one of the three.
 
 ## 2. Shape the page
@@ -41,7 +41,7 @@ Build it up so each chapter rests on the ones before. Drop a chapter that has no
 
 ### Figures first
 
-When the user asks for fewer words and more figures ("文章は少なく図で", "図多めで"), or the page explains a gist-plan Gist, the prose already lives somewhere else and the page is for seeing it.
+When the user asks for fewer words and more figures ("文章は少なく図で", "図多めで"), or the page explains a gist-plan plan, the prose already lives somewhere else and the page is for seeing it.
 
 - Keep the chapters above, but make each one a figure, a table or a row of cards. Prose is only the conclusion box (a few lines, ending with the decision asked of the user) and a line or two of caption under a figure.
 - How to draw the usual chapters:
@@ -55,17 +55,17 @@ When the user asks for fewer words and more figures ("文章は少なく図で",
 - Link each chapter to the file and section it is drawn from, so the reader goes there for the reasoning.
 - The rules above do not loosen: a figure shows only what a source says, and "推測" and "未確認" sit in the figure or its caption.
 
-For a gist-plan Gist:
+For a gist-plan plan (a Gist or a local plan):
 
 - `00-index.md` gives the conclusion, the stage strip (from the progress table) and the open questions; the design files give today, the problem and after; `90-decisions.md` gives what was decided and the options not taken.
-- Save the page in the Gist's clone as `80-diagrams.html` and push it with the rest of the Gist; gist-plan's rules on what may go into the Gist apply to it. On a follow-up, revise and push that file.
-- Put the Gist revision it was drawn from (short SHA and date) under the title, so a stale page shows.
-- Link to the Gist files by their anchors (`https://gist.github.com/<owner>/<id>#file-10-design-md`).
+- Save the page in the plan directory as `80-diagrams.html` and save it with the rest of the plan (commit, and push for a Gist); gist-plan's rules on what may go into the plan apply to it. On a follow-up, revise and save that file.
+- Put the plan revision it was drawn from (short SHA and date) under the title, so a stale page shows.
+- Link to the plan files: for a Gist by their anchors (`https://gist.github.com/<owner>/<id>#file-10-design-md`), for a local plan by relative paths (`10-design.md`).
 
 ## 3. Build and hand over
 
 - One self-contained `.html`: inline CSS, no external scripts, a web font from a CDN at most with a system fallback. A light and a dark scheme (`prefers-color-scheme`), readable at a narrow width, a table of contents for a long page. If the user names a page as the style to follow, follow its layout and tone.
-- Save it in the session's scratchpad (otherwise a new `mktemp -d` directory), named after the topic. Do not put it in the repository or publish it unless asked. A page of a gist-plan Gist goes into the Gist instead (see Figures first).
+- Save it in the session's scratchpad (otherwise a new `mktemp -d` directory), named after the topic. Do not put it in the repository or publish it unless asked. A page of a gist-plan plan goes into the plan instead (see Figures first).
 - In chat, give the full absolute path, then only what the page cannot say for itself: which chapter holds the decision, what you found while writing that was not known before, what is tagged unconfirmed. Do not repeat the page in prose. You have not seen it render; ask the user to point at what is unclear or broken.
 
 ## 4. Keep it current

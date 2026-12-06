@@ -56,3 +56,6 @@ regal/latest_version.json
 # minitube's claude-check: a Claude Code OAuth token, written by hand
 minitube/claude-check.env
 
+# rex-worktrees, tried locally only: it has no license, so it is not
+# copied here (home/.config/rex/init.lua loads it only when present)
+rex/worktrees.lua

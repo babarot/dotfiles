@@ -6,3 +6,6 @@ docs/tmp/*.md
 
 # recap: its config names the org, Slack IDs and repositories of work
 home/.config/claude-recap/
+
+# Claude Code's worktrees (claude --worktree); each is its own checkout
+.claude/worktrees/

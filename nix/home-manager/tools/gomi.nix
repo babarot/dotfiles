@@ -54,6 +54,7 @@ in
         enable: true
 
     ui:
+      theme: catppuccin-mocha
       density: spacious # or compact
       preview:
         syntax_highlight: true

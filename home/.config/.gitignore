@@ -49,3 +49,10 @@ gh-dash/work.yml
 
 # configstore (Node's update-notifier, used by zenn-cli): last update check
 configstore
+
+# regal: last update check, rewritten on every run
+regal/latest_version.json
+
+# minitube's claude-check: a Claude Code OAuth token, written by hand
+minitube/claude-check.env
+

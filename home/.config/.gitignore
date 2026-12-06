@@ -37,6 +37,8 @@ enter/config.yaml
 gomi/config.yaml
 drop/config.toml
 zhist/config.yaml
+worktrunk/config.toml
+git/allowed_signers
 
 # hunk: last-seen version, rewritten on every run
 hunk/state.json

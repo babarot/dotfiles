@@ -1,6 +1,7 @@
 # babarot/gist: browse, edit and create my gists, as a TUI and a CLI.
-# Published to babarot/nur-packages by GoReleaser. Its config is written by
-# its first launch to ~/.config/gist/config.toml and is not tracked here.
+# Published to babarot/nur-packages by GoReleaser. Its config,
+# home/.config/gist/config.toml, is the template its first launch writes,
+# tracked as the place to change a setting.
 {
   inputs,
   lib,

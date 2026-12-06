@@ -1,0 +1,23 @@
+# gist settings. Uncomment a line to change it.
+
+# The editor; empty uses $VISUAL, then $EDITOR, then vi.
+# editor = ""
+
+# "auto" follows the terminal's background; "default" is dark, "latte" light.
+# theme = "auto"
+
+[new]
+# What a new gist is: "secret" or "public".
+# visibility = "secret"
+
+[list]
+# The first column: "description", or "file" for FILE and DESCRIPTION.
+# lead = "description"
+
+[preview]
+# How .md files show: "rendered", or "plain" as written.
+# markdown = "rendered"
+
+[keys]
+# The keys of an action, as the ? list names them.
+# quit = ["q"]

@@ -7,3 +7,6 @@
 .claude/*local*
 docs/temp_*
 docs/plans
+
+# GitHub Copilot CLI's lock on settings.json, held while it writes it
+.copilot/*.lock

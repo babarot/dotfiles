@@ -1,52 +1,31 @@
-# drop: a local-first home for HTML pages. Each folder in ~/drop is a site,
-# pushed to my drop on Cloudflare; AI tools write pages there instead of
-# calling an API. Both Macs push to the same instance and pull with
-# `drop pull` (explicit, like git).
-#
-# Not declared here: the credentials. `drop login` stores the Access service
-# token in the login keychain (service drop-cli), once on each Mac. Until
-# then drop watch keeps running and reports each failed push (its log,
-# `drop status`, a notification).
-{
-  config,
-  inputs,
-  lib,
-  pkgs,
-  ...
-}:
+# drop: my home for HTML pages on Cloudflare (babarot/drop). There is
+# nothing to install: Claude Code reaches it through its remote MCP server,
+# and people through the admin app in the browser.
+{ pkgs, ... }:
 let
-  # From babarot/nur-packages, which GoReleaser updates on each drop release
-  drop = inputs.babarot.packages.${pkgs.stdenv.hostPlatform.system}.drop;
-  dir = "${config.home.homeDirectory}/drop";
+  # A plugin holding only the server. The config is just the URL: each Mac
+  # signs in once in the browser (Cloudflare Access, then drop's consent
+  # page) and keeps a token of its own, so nothing secret is here. The
+  # skills come from the server itself.
+  manifest = pkgs.writeText "plugin.json" (
+    builtins.toJSON {
+      name = "drop";
+      description = "drop's remote MCP server: put pages on drop, read, find and change them";
+      author.name = "babarot";
+      homepage = "https://github.com/babarot/drop";
+      mcpServers.drop = {
+        type = "http";
+        url = "https://drop-mcp.babarot.dev/mcp";
+      };
+    }
+  );
+  plugin = pkgs.runCommand "drop-claude-plugin" { } ''
+    mkdir -p $out/.claude-plugin
+    cp ${manifest} $out/.claude-plugin/plugin.json
+  '';
 in
 {
-  home.packages = [ drop ];
-
-  # Generated rather than linked from the repo, so deleting this file removes
-  # it; it is rarely edited
-  xdg.configFile."drop/config.toml".text = ''
-    remote = "https://drop.babarot.dev"
-    dir = "${dir}"
-  '';
-
-  # Pushes a folder of ~/drop once its files have been quiet for a few
-  # seconds. launchd's default PATH has /usr/bin, where drop finds security
-  # (the keychain) and osascript (notifications)
-  launchd.agents.drop-watch = {
-    enable = true;
-    config = {
-      # drop watch exits when the sync directory is missing, as on a new Mac
-      ProgramArguments = [
-        "/bin/sh"
-        "-c"
-        ''/bin/mkdir -p "${dir}" && exec ${lib.getExe drop} watch''
-      ];
-      RunAtLoad = true;
-      KeepAlive = true;
-      StandardOutPath = "${config.xdg.stateHome}/drop-watch.log";
-      StandardErrorPath = "${config.xdg.stateHome}/drop-watch.log";
-      # Should it exit anyway, restart it at most once every 30s
-      ThrottleInterval = 30;
-    };
-  };
+  # A plugin directory under ~/.claude/skills loads in place as
+  # drop@skills-dir, so it needs no `claude mcp add`.
+  home.file.".claude/skills/drop".source = plugin;
 }

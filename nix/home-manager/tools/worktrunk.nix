@@ -3,7 +3,7 @@
 # `wt switch` moves to one (a cd, through the shell integration below) or
 # creates it with -c, and `wt remove` deletes one, with its branch once it
 # is merged. Rex has no notion of a worktree, so worktrees are kept here
-# instead of in the multiplexer; newdev in rex.nix opens one in a Rex tab.
+# instead of in the multiplexer.
 { lib, pkgs, ... }:
 let
   # worktrunk refuses git older than 2.43, and the git on PATH is macOS's

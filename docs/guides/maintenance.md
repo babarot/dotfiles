@@ -111,17 +111,15 @@ A new Mac is added as a host while it is set up: [setup-mac.md](./setup-mac.md#a
 
 Where a tool goes depends on what it is: [where-things-go.md](../reference/where-things-go.md) picks the file. Usually it is a new `nix/home-manager/tools/<tool>.nix`, imported automatically; remember to `git add` it.
 
-## Retire a trial skill
+## Move a skill between home/skills and agent-skills
 
-Skills in `home/skills/<name>` are on trial and link straight to this repo. Once one settles:
+Which repo a skill belongs in is in [where-things-go.md](../reference/where-things-go.md). Both link into `~/.agents/skills`, and the core plugin of agent-skills links there without a prefix, so a skill under the same name in both makes the build fail with conflicting definitions of `.agents/skills/<name>`. Keep it in one repo at every commit:
 
-1. Move it to babarot/agent-skills and release it there.
-2. Delete `home/skills/<name>` here.
-3. Update the input and build as yourself, as in [Update flake inputs](#update-flake-inputs):
+From agent-skills to here:
 
-```bash
-nix flake update agent-skills
-nix build ".#darwinConfigurations.$(scutil --get LocalHostName).system" --no-link
-```
+1. Read the skill and take out anything from work; translate it to English. Copy only its current files, not its history.
+2. Remove it from agent-skills and merge that there. Do not merge agent-skills' release yet: Claude Code would lose the skill before this Mac has it.
+3. Here, add `home/skills/<name>` and run `nix flake update agent-skills` in the same commit, then build as yourself, as in [Update flake inputs](#update-flake-inputs).
+4. Land and switch on both Macs, then merge agent-skills' release.
 
-After the switch, Codex and other agents get it from `~/.agents/skills`; Claude Code gets it from the plugin marketplace.
+From here to agent-skills, the other way round: add it there and release it, then delete `home/skills/<name>` and update the input in one commit here.

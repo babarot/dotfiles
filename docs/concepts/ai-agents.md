@@ -16,7 +16,7 @@ Claude Code updates itself, so it does not come from nixpkgs. [claude-code.nix](
 
 User settings live in [home/.claude/](../../home/.claude), linked into `~/.claude` one file at a time ([claude-code.nix](../../nix/home-manager/tools/claude-code.nix) has the list). The links point at this repo, not the Nix store, because Claude Code writes to `settings.json` itself (`/config`, plugins, permissions); those edits show up as git diffs and are expected.
 
-Claude Code gets my skills through babarot/agent-skills added as a plugin marketplace in `settings.json`. It also connects to Neovim on start (claudecode.nvim), since it runs in a herdr pane and would not find an IDE by itself.
+Claude Code gets my private skills through babarot/agent-skills added as a plugin marketplace in `settings.json`, and my public ones from `home/skills/` linked into `~/.claude/skills`. It also connects to Neovim on start (claudecode.nvim), since it runs in a herdr pane and would not find an IDE by itself.
 
 ### claude-recall
 
@@ -44,10 +44,10 @@ Skills reach the agents from four sources:
 |---|---|---|
 | [babarot/agent-skills](https://github.com/babarot/agent-skills) (private, flake input over SSH) | [agent-skills.nix](../../nix/home-manager/tools/agent-skills.nix) | `~/.agents/skills`; Claude Code uses the marketplace instead |
 | Skills that ship with a tool (crit, herdr, hunk, tuicr, ...) | `my.skills` in the tool's file | `~/.claude/skills` and `~/.agents/skills` |
-| My own skills on trial | [home/skills/](../../home/skills) | `~/.claude/skills` and `~/.agents/skills`, pointing at the repo |
+| My own public-safe skills | [home/skills/](../../home/skills) | `~/.claude/skills` and `~/.agents/skills`, pointing at the repo |
 | claude-recall's plugin | [claude-recall.nix](../../nix/home-manager/tools/claude-recall.nix) | `~/.claude/skills` (plugin), `~/.agents/skills` (skill only) |
 
-`home/skills/` is a proving ground for new skills of my own: a skill there can be tried without releasing babarot/agent-skills, and moves there once it settles ([maintenance.md](../guides/maintenance.md#retire-a-trial-skill)).
+My own skills are split by whether they can be public. `home/skills/` holds the ones that can, and that depend on neither work nor my private environment; babarot/agent-skills holds the rest (work, my writing voice, private infrastructure). Which repo a skill goes in is in [where-things-go.md](../reference/where-things-go.md), and moving one is in [maintenance.md](../guides/maintenance.md#move-a-skill-between-homeskills-and-agent-skills).
 
 babarot/agent-skills is split into plugins, and each Mac picks which ones it links ([modules.md](./modules.md#myagentskillsscopes)). Updating it needs a build as yourself first; see [maintenance.md](../guides/maintenance.md#update-flake-inputs).
 

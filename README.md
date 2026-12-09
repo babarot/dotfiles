@@ -78,7 +78,7 @@ home/                    # hand-written dotfiles, linked into ~ under the same n
   .config/               # linked to ~/.config as a whole
   .claude/               # Claude Code user settings
   bin/                   # scripts still being shaped
-  skills/                # my own Agent Skills on trial
+  skills/                # my own public-safe Agent Skills
   ...
 docs/                    # guides, concepts and reference (see docs/README.md)
 ```

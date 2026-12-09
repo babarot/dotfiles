@@ -7,7 +7,7 @@ let
 in
 {
   # Where this repo is checked out. Links that point at the repo rather
-  # than the Nix store (dotfiles, ~/.config, trial skills, Claude Code's
+  # than the Nix store (dotfiles, ~/.config, my own skills, Claude Code's
   # settings) all use it.
   options.my.repo = lib.mkOption {
     type = lib.types.str;

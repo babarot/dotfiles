@@ -2,14 +2,14 @@
 # Code (~/.claude/skills) and Codex and others (~/.agents/skills), so an
 # agent knows how to use a tool as soon as the tool is installed.
 #
-# home/skills/<name> holds my own skills on trial: a shortcut around the
-# release flow of babarot/agent-skills. They link to the repo, not the Nix
-# store, so edits apply without a switch (a new skill still needs one).
-# Once a skill settles, move it to babarot/agent-skills.
+# home/skills/<name> holds my own skills that are public-safe and tied to
+# no work or private context; skills that are not stay in the private
+# babarot/agent-skills. They link to the repo, not the Nix store, so edits
+# apply without a switch (a new skill still needs one).
 { config, lib, ... }:
 let
   inherit (config.my) repo;
-  trial = ../../home/skills;
+  own = ../../home/skills;
 in
 {
   options.my.skills = lib.mkOption {
@@ -20,7 +20,7 @@ in
 
   config.my.skills = lib.mapAttrs (
     name: _: config.lib.file.mkOutOfStoreSymlink "${repo}/home/skills/${name}"
-  ) (lib.filterAttrs (_: type: type == "directory") (builtins.readDir trial));
+  ) (lib.filterAttrs (_: type: type == "directory") (builtins.readDir own));
 
   config.home.file = lib.mkMerge (
     lib.mapAttrsToList (name: src: {

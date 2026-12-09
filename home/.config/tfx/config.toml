@@ -1,0 +1,3 @@
+# tfx settings. Only what you change goes here: a setting left out takes
+# its default, and follows it when a later version changes it.
+# tfx config reference prints every setting with what it does.

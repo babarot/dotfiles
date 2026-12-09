@@ -5,10 +5,9 @@
   ...
 }:
 let
-  # The filter and its preview, by store path: enhancd does not depend on
-  # fzf.nix or eza.nix putting them on PATH
+  # The filter, by store path: enhancd does not depend on fzf.nix putting
+  # it on PATH
   fzf = lib.getExe pkgs.fzf;
-  eza = lib.getExe pkgs.eza;
   fd = lib.getExe pkgs.fd;
   ghq = lib.getExe pkgs.ghq;
 
@@ -23,11 +22,7 @@ in
     # No after/before: it binds no keys and defines no widgets
   };
 
-  my.human.env.ENHANCD_FILTER = lib.concatStringsSep " " [
-    "${fzf} --preview '${eza} -al --tree --level 1 --group-directories-first --git-ignore"
-    "--header --git --no-user --no-time --no-filesize --no-permissions {}'"
-    "--preview-window right,50% --height 35% --reverse --ansi"
-  ];
+  my.human.env.ENHANCD_FILTER = "${fzf} --height 35% --reverse --ansi";
 
   # Options that run other tools, by store path. enhancd reads
   # ~/.enhancd/config.ltsv (ENHANCD_DIR) along with the hand-written

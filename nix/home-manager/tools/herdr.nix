@@ -3,8 +3,9 @@
 #
 # Its companions, which exist only for herdr, are imported from herdr/ below,
 # so deleting this file removes them too: the plugins, the sidebar marks'
-# agent, herdr-space-switch, herdr-remote (off unless a host turns it on)
-# and my.herdrPlugins, the module the plugins register through.
+# agent, herdr-space-switch, herdr-remote (off unless a host turns it on),
+# the rule telling Claude Code how skills open a tab in herdr, and
+# my.herdrPlugins, the module the plugins register through.
 # herdr-worktree-ctl, a script kept in a gist, is built here.
 {
   config,
@@ -70,6 +71,7 @@ in
     ./herdr/hunk-diff.nix
     ./herdr/reviewr.nix
     ./herdr/space-switch.nix
+    ./herdr/terminal-rule.nix
     ./herdr/worktree-layout.nix
     ./herdr/worktree-status.nix
   ];

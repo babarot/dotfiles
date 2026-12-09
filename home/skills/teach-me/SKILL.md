@@ -66,7 +66,7 @@ For a gist-plan plan (a Gist or a local plan):
 
 - One self-contained `.html`: inline CSS, no external scripts, a web font from a CDN at most with a system fallback. A light and a dark scheme (`prefers-color-scheme`), readable at a narrow width, a table of contents for a long page. If the user names a page as the style to follow, follow its layout and tone.
 - Save it in the session's scratchpad (otherwise a new `mktemp -d` directory), named after the topic. Do not put it in the repository or publish it unless asked. A page of a gist-plan plan goes into the plan instead (see Figures first).
-- In chat, give the full absolute path, then only what the page cannot say for itself: which chapter holds the decision, what you found while writing that was not known before, what is tagged unconfirmed. Do not repeat the page in prose. You have not seen it render; ask the user to point at what is unclear or broken.
+- In chat, give the full absolute path, then only what the page cannot say for itself: which chapter holds the decision, what you found while writing that was not known before, what is tagged unconfirmed. Do not repeat the page in prose. You have not seen it render; ask the user to point at what is unclear or broken. If the user asks to open it, show the user the file (the terminal operation in `~/.claude/rules/terminal.md`), which reaches them on another machine too, where a path does not.
 
 ## 4. Keep it current
 

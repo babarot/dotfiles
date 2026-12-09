@@ -49,7 +49,7 @@ Choose by what the concept is, and combine only when it helps:
 
 - Write the file to the session's scratchpad directory when the harness gives one, otherwise to a new directory from `mktemp -d`. Name it after the topic (`git-rebase-onto.html`). Do not put it in the repository, open it, or publish it anywhere; on a revision, overwrite the same file.
 - In chat, give the full absolute path, then only what the page cannot say for itself: where to click to reach the key moment ("step to 3, then flip to after: that's where the index goes stale"), and any assumption you tagged. Do not repeat the explanation in prose.
-- You have not seen it render. Do not say it looks right; ask the user to open it and point at what is off.
+- You have not seen it render. Do not say it looks right; ask the user to open it and point at what is off. If the user asks to open it, show the user the file (the terminal operation in `~/.claude/rules/terminal.md`), which reaches them on another machine too, where a path does not.
 
 ## Before handing over
 

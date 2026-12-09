@@ -88,6 +88,10 @@ in
     ".claude/keybindings.json".source = link "keybindings.json";
     ".claude/statusline.yaml".source = link "statusline.yaml";
     ".claude/CLAUDE.md".source = link "CLAUDE.md";
+    # The terminal operations skills name (open in a new tab, show the
+    # user, ...) when no terminal's own rule applies; rex.nix and herdr.nix
+    # add the rules for theirs.
+    ".claude/rules/terminal.md".source = link "rules/terminal.md";
     ".claude/skills/git-identity".source = git-identity-plugin;
   };
 

@@ -25,11 +25,7 @@ A name is the basename of the directory the session started in, followed by two 
    jq -r 'select(.cwd) | .cwd' "$f" | tail -1
    ```
 
-   If it is not found, and only inside Herdr (`HERDR_ENV=1`), Herdr can also tell. Some agents do not report a session ID, so keep the `// ""`.
-
-   ```bash
-   herdr agent list | jq -r '.result.agents[] | select((.agent_session.value // "") | startswith("<id>")) | .cwd'
-   ```
+   If it is not found, try the terminal operation find a session by ID (`~/.claude/rules/terminal.md`). Only some terminals offer it (Herdr does); where none does, go on without it.
 3. A path is the cwd.
 4. Call ListAgents and look for a name made of the cwd's basename, `-` and two hex digits.
    - One match: that is the target.

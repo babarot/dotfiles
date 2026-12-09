@@ -70,6 +70,6 @@ Pick the reference by what you have, read it, and follow it:
 ## 6. Hand over
 
 - One `.html` in the session's scratchpad (otherwise a new `mktemp -d` directory), named after the feature, with `-mock` at the end. Self-contained: inline CSS and JS. A stylesheet or font from a CDN only when the reference says so, pinned to an exact version. Not in the repository unless asked.
-- In chat: the full absolute path, how to use it in a few numbered steps, and what to look at for each point the user cares about (which preset, which switch, which speed). Then what is a proposal rather than current behavior, what you simplified (batch sizes, timings, data), and what you could not check.
+- In chat: the full absolute path, how to use it in a few numbered steps, and what to look at for each point the user cares about (which preset, which switch, which speed). Then what is a proposal rather than current behavior, what you simplified (batch sizes, timings, data), and what you could not check. If the user asks to open it, show the user the file (the terminal operation in `~/.claude/rules/terminal.md`), which reaches them on another machine too, where a path does not.
 - When there is a design document, map its open questions to the mock: which ones it implements as recommended, which ones are switches, which ones it does not show. List where the mock and the document disagree, and offer to write the new findings back into the document.
 - On a follow-up, revise the same file. After each change, run the checks again and take a new screenshot.

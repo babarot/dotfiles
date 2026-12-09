@@ -29,6 +29,6 @@ Write in the language the user has been using, in a loose, note-like style. It i
 
 - Save it as `~/Documents/blog-seeds/<short-topic-slug>.html`. If a base text for the same topic is already there, update it instead of writing a second one.
 - One self-contained file: inline CSS, no external scripts, readable at phone width, with a light and a dark color scheme (`prefers-color-scheme`).
-- Open it with `open <path>`.
+- Show the user the file, the terminal operation in `~/.claude/rules/terminal.md`; it reaches the user on another machine too.
 
 Report the path and a short outline of what the file covers, including the session ID it points to.

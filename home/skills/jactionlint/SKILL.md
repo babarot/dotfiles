@@ -48,6 +48,7 @@ Group the findings by rule ID (the `[...]` at the end of each finding), with the
 Fix only when asked; otherwise stop at the report.
 
 - Preview the mechanical fixes with `--diff`, then apply them with `--fix`. Only a few rules have one, such as adding a concurrency group.
+- `unpinned-uses`: `jactionlint update --freeze --min-age=7 --diff` previews moving each action to its latest release at least 7 days old, pinned to the commit SHA with a version comment (`@<sha> # v1.2.3`); `--apply` writes it. The cooldown keeps a just-published, possibly compromised release out. Add `--pin-only` to pin the version already referenced without upgrading it. This replaces pinact.
 - Permissions: set `permissions: {}` at the workflow level and grant what each job needs on the job.
 - `pipeline-without-pipefail`: put `set -o pipefail` at the top of the script.
 - `cache-poisoning`: drop the cache from jobs that release or publish (`cache: false` on `actions/setup-go`).

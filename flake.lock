@@ -3,11 +3,11 @@
     "agent-skills": {
       "flake": false,
       "locked": {
-        "lastModified": 1796818194,
-        "narHash": "sha256-QUmg8kVT9kWpYJcK9LJ5WhnQU9hbWITbD3U/QXeKt8A=",
+        "lastModified": 1796827538,
+        "narHash": "sha256-Jyw3X7+dbqpUIxMYKT2G40t+c5WUqGq4H+8IgfE5n9I=",
         "ref": "refs/heads/main",
-        "rev": "66363acb2e5e88660c16f3bb3ec5a20f9755961f",
-        "revCount": 369,
+        "rev": "84116d75603f6a41f9e5e3e9fb37aaa08d1df5ce",
+        "revCount": 373,
         "type": "git",
         "url": "ssh://git@github.com/babarot/agent-skills"
       },

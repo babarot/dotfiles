@@ -154,14 +154,98 @@ for _, w in ipairs(rex.session.view{}.windows) do
 end
 ]]
 
--- $1: worktree path, $2: CLOSE_TAB, the rest: the claude command.
+-- Removes the worktree when its tab is closed with Claude Code still running,
+-- which kills Claude Code before it can. Runs beside the pane, and outlives it
+-- by ignoring SIGHUP. Nobody can be asked by then, so it removes only a worktree
+-- whose work is all in Git elsewhere, and leaves it alone whenever in doubt.
+-- Files Git ignores go with the worktree.
+--
+-- stdin: a line when Claude Code has exited by itself, or only the end of the
+-- file when it was killed or failed. $1: main checkout, $2: worktree path, $3: branch.
+local CLEAN_UP = [[
+root=$1 path=$2 branch=$3
+server() { rex --autostart=false "$@" 2>/dev/null; }
+instance() { server server status --json | sed -n 's/.*"instance_id": *"\([^"]*\)".*/\1/p'; }
+find_target() { server api call target.resolve "{\"kinds\":[\"$1\"],\"queries\":[\"$2\"]}"; }
+# Whether a ref has no commit that is only there
+kept_elsewhere() {
+  only=$(git -C "$root" rev-list --max-count=1 "$1" --not --exclude="$branch" --branches --remotes) &&
+    [ -z "$only" ]
+}
+
+started=$(instance)
+tab=$(find_target block "$REX_BLOCK" | sed -n 's/.*"window_id": *"\([^"]*\)".*/\1/p')
+read -r _ && exit
+[ -n "$started" ] && [ -n "$tab" ] || exit
+
+# A server that stops kills its panes too, and brings them back later. Only a
+# server that is still the same one, and no longer has the tab, closed it.
+sleep 2
+case $(find_target window "$tab") in *'"not_found"'*) ;; *) exit ;; esac
+[ "$(instance)" = "$started" ] || exit
+
+# The tab's other panes may take a moment to end. Anything that stays, such as
+# another tab or agent in the worktree, keeps it.
+tries=0
+while :; do
+  open=$(lsof -w -d cwd -Fn) || [ -n "$open" ] || exit
+  printf '%s\n' "$open" | grep -qxF -e "n$path" || printf '%s\n' "$open" | grep -qF -e "n$path/" || break
+  tries=$((tries + 1))
+  [ "$tries" -lt 10 ] || exit
+  sleep 1
+done
+
+# Whatever the configuration leaves out of git status, and the files marked
+# assume-unchanged or skip-worktree, whose changes it never shows
+changes=$(git -C "$path" status --porcelain --untracked-files=normal --ignore-submodules=none) &&
+  [ -z "$changes" ] || exit
+files=$(git -C "$path" ls-files -v) || exit
+printf '%s\n' "$files" | grep -q '^[a-zS]' && exit
+head=$(git -C "$path" rev-parse HEAD) && kept_elsewhere "$head" || exit
+
+# Claude Code locks its worktree, and being killed leaves the lock. Any other
+# lock is somebody's wish to keep the worktree.
+lock=$(git -C "$path" rev-parse --absolute-git-dir)/locked
+if [ -f "$lock" ]; then
+  pid=$(sed -n 's/^claude session .*(pid \([0-9]*\).*/\1/p' "$lock")
+  [ -n "$pid" ] && ! kill -0 "$pid" 2>/dev/null || exit
+  git -C "$root" worktree unlock "$path" || exit
+fi
+git -C "$root" worktree remove "$path" || exit
+kept_elsewhere "refs/heads/$branch" && git -C "$root" branch -D "$branch"
+]]
+
+-- $1: main checkout, $2: worktree path, $3: branch, $4: CLOSE_TAB,
+-- $5: CLEAN_UP, the rest: the claude command.
 -- A failed start (a repository whose trust dialog was never answered, say)
 -- leaves a shell, so that its message can be read and acted on.
 local CLAUDE = [[
-path=$1 close_tab=$2
-shift 2
-"$@"
+root=$1 path=$2 branch=$3 close_tab=$4 clean_up=$5
+shift 5
+
+# CLEAN_UP reads from a pipe that only this shell holds open, so it sees the
+# end of it however this shell is killed
+exec 9>/dev/null
+if pipe=$(mktemp -d) && mkfifo "$pipe/p"; then
+  # In a process group of its own: Rex kills the pane's
+  set -m
+  (trap '' HUP; cd / && exec sh -c "$clean_up" worktree-tab "$root" "$path" "$branch") \
+    <"$pipe/p" >/dev/null 2>&1 &
+  set +m
+  exec 9>"$pipe/p"
+  rm -r "$pipe"
+fi
+
+# When the tab is closed this shell may outlive Claude Code for a moment, and
+# must not take that for an exit of its own
+killed=
+trap 'killed=1' HUP
+"$@" 9>&-
 status=$?
+[ -z "$killed" ] && [ "$status" -eq 0 ] && echo exited >&9
+exec 9>&-
+[ -z "$killed" ] || exit "$status"
+trap - HUP
 if [ ! -d "$path" ]; then
   exec rex do -e "$close_tab" pane="$REX_BLOCK"
 elif [ "$status" -ne 0 ]; then
@@ -172,8 +256,8 @@ fi
 
 -- The pane Claude Code runs in. args is a list of more arguments for it.
 function M.claude(wt, args)
-  local command = { "sh", "-c", CLAUDE, "worktree-tab", wt.path, CLOSE_TAB,
-    "claude", "--worktree", wt.name }
+  local command = { "sh", "-c", CLAUDE, "worktree-tab", wt.root, wt.path, wt.branch,
+    CLOSE_TAB, CLEAN_UP, "claude", "--worktree", wt.name }
   for _, a in ipairs(args or {}) do command[#command + 1] = a end
   return rex.layout.block{
     flavor = SHELL,

@@ -7,7 +7,7 @@ Two terminal multiplexers are set up here, and both open a worktree with Claude 
 | The work | Use | Why |
 |---|---|---|
 | A feature that stays open over several sessions or PRs | Herdr | The worktree outlives Claude Code, and the space has its own name, branch and marks in the sidebar |
-| One task that ends when it lands | Rex | Exiting Claude Code removes the worktree and closes the tab, so nothing is left to tidy |
+| One task that ends when it lands | Rex | Exiting Claude Code or closing the tab removes the worktree, so nothing is left to tidy |
 | Reviewing with comments sent back to the agent | Herdr | reviewr's Send and the hunk plugin talk to Herdr; in Rex, reviewr can only copy its comments |
 | Working from the other Mac or the iPhone | Rex | Its apps open the same sessions over Tailscale, and a page an agent shows opens in the app in use. For Herdr, herdr-remote covers only watching, approving and answering agents from a phone |
 
@@ -35,7 +35,7 @@ Sessions named after a task pile up, and the task's name is already on the tab. 
 
 In Herdr, the worktree and the space are closed by hand. Closing a space leaves the checkout, and `herdr-worktree-ctl` removes the ones no longer needed.
 
-In Rex, Claude Code owns the worktree (`claude --worktree`). When it exits, a worktree with no changes and no new commits is removed, and for any other it asks. So end the work with `/exit`: closing the tab keeps the worktree, and opening it again by name and exiting is how to remove it then.
+In Rex, Claude Code owns the worktree (`claude --worktree`). When it exits, a worktree with no changes and no new commits is removed, and for any other it asks. Closing the tab does the same without asking: the worktree goes when its work is all in Git elsewhere (landed or pushed), and stays otherwise. Opening it again by name and exiting is how to remove one that stayed.
 
 ## Rex from another machine
 

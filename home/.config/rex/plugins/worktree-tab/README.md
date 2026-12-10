@@ -14,6 +14,14 @@ alice/web              session, named after the repository
 
 The worktree lives as long as the Claude Code session. `claude --worktree` removes a clean worktree when it exits and asks about one with changes; once the worktree is gone, the plugin closes the tab.
 
+Closing the tab with Claude Code still running ends the work too. Nobody can be asked then, so the plugin removes the worktree and its branch only when all of these hold, and otherwise leaves both:
+
+- Nothing is uncommitted, and every commit is also on another branch or a remote.
+- No other process is working in the worktree, and nobody has locked it.
+- The tab was closed, not the Rex server stopped.
+
+It happens once Rex can no longer bring the tab back (Undo Close). Files Git ignores go with the worktree, as they do when Claude Code exits.
+
 ## Setup
 
 Needs Git and Claude Code. Put this directory somewhere the Rex server can read, and in `init.lua`:
@@ -83,6 +91,6 @@ Rex takes keys and actions from the configuration of the machine whose app you u
 
 - A session is found by its name: `owner/repo` from the `origin` remote, or the directory's name without one. Rename it and the next use makes another, so agents should not rename sessions (`rex skill setup --session-naming=false`).
 - Start `claude` once in a new repository before using this, to answer its trust dialog. Until then the Claude pane shows the error and a shell.
-- Closing the tab instead of exiting Claude Code keeps the worktree. Open it again by name and exit.
-- After a Rex server restart, Rex resumes Claude Code itself, which still cleans up on exit, but the tab no longer closes with it.
+- Closing only Claude Code's pane keeps the worktree, and so does closing the tab where `lsof` is missing. Open it again by name and exit.
+- After a Rex server restart, Rex resumes Claude Code itself, which still cleans up on exit, but the tab no longer closes with it, and closing the tab keeps the worktree.
 - Ignored files named in `.worktreeinclude` are not copied, as the worktree is not made by Claude Code.

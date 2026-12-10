@@ -27,7 +27,7 @@ The Rex CLI calls a tab a window and a pane a block. A Herdr session is a separa
 
 Everything sits one level lower in Rex: it has no worktrees of its own and no spaces under a space, so a worktree is a tab in its repository's session. A worktree that needs a second screen gets another pane, or another tab opened in the same directory.
 
-Keep a session per repository and let it stay. Sessions named after a task pile up, and the task's name is already on the tab. Rex's Claude Code hook has agents rename the session after their work, so turn off "Let agents name sessions" in Rex's settings for the name to stay.
+Keep a session per repository and let it stay. Sessions named after a task pile up, and the task's name is already on the tab. Rex's Claude Code hook would have agents rename the session after their work; the one in [settings.json](../../home/.claude/settings.json) turns that off (`--feature-session-naming=false`), so the name stays. "Integrate with available agents" stays off in Rex's settings, as the skill and the hook are declared here.
 
 ## How a worktree ends
 

@@ -5,6 +5,8 @@
 **/.claude/settings.local.json
 .claude/*.lock
 .claude/*local*
+# Claude Code's worktrees (claude --worktree); each is its own checkout
+.claude/worktrees/
 docs/temp_*
 docs/plans
 

@@ -28,7 +28,20 @@ rex.bind("ctrl+7", "pane.send_key", { key = "ctrl+shift+-" }) -- 0x1f
 rex.bind("ctrl+8", "pane.send_key", { key = "backspace" })    -- 0x7f
 rex.bind("ctrl+-", "pane.send_key", { key = "ctrl+shift+-" }) -- 0x1f
 
--- Trial: hamedhsn/rex-worktrees (unlicensed, local only; not in dotfiles).
--- Loaded only when present, so a Mac without it still starts.
-local ok, worktrees = pcall(require, "worktrees")
-if ok then worktrees.setup{} end
+-- A new worktree tab on the key Herdr has for it (prefix+shift+g), laid out
+-- as Herdr's worktree spaces are: Claude Code top left, reviewr top right, a
+-- shell across the bottom. reviewr is Herdr's companion, so where it is gone
+-- its pane is a shell. The plugin is kept whole in plugins/worktree-tab, to
+-- be moved to a repository of its own later.
+local plugin = assert(package.path:match("^(.-)%?%.lua;")) .. "plugins/worktree-tab/lua/"
+package.path = plugin .. "?.lua;" .. plugin .. "?/init.lua;" .. package.path
+local worktree_tab = require("worktree_tab")
+worktree_tab.setup{
+  layout = function(wt)
+    local reviewr = [[command -v herdr-reviewr >/dev/null && exec herdr-reviewr; exec "$SHELL"]]
+    return rex.layout.vertical(0.67,
+      rex.layout.horizontal(0.5, worktree_tab.claude(wt), worktree_tab.pane(wt, reviewr)),
+      worktree_tab.pane(wt))
+  end,
+}
+rex.bind("ctrl+s>shift+g", "worktree_tab")

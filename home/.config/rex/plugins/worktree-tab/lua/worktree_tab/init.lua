@@ -53,13 +53,18 @@ local function pane_dir()
 end
 
 -- The main checkout, also from inside one of its worktrees: Git lists it
--- first.
-local function main_checkout(dir)
+-- first. Returns nil and the reason when there is none.
+local function find_checkout(dir)
   local out, err = git(dir, "worktree", "list", "--porcelain")
-  if out == nil then fail(err) end
+  if out == nil then return nil, err end
   local first = (out .. "\n\n"):match("^(.-)\n\n")
-  if first:find("\nbare") then fail("bare repositories are not supported") end
+  if first:find("\nbare") then return nil, "bare repositories are not supported" end
   return first:match("^worktree ([^\n]+)")
+end
+
+local function main_checkout(dir)
+  local root, err = find_checkout(dir)
+  return root or fail(err)
 end
 
 local function exists(path) return run{ "test", "-d", path } ~= nil end
@@ -204,16 +209,38 @@ local function hand_over(label, dir, ...)
   return { window_id = w.window_id }
 end
 
--- Every repository ghq manages. A login shell, as the Rex server may have
--- been started without your PATH.
-local GHQ = { "sh", "-c", [[exec "${SHELL:-sh}" -lc "ghq list --full-path"]] }
+-- The repositories to choose from: what the repos option prints, or without
+-- it the one the focused pane is in.
+local function choices(ctx, repos)
+  if repos == nil then
+    local here = ctx.block_id and find_checkout(pane_dir())
+    return here and { here } or {}
+  end
+  if type(repos) == "string" then
+    -- A login shell, as the Rex server may have been started without your PATH
+    repos = { "sh", "-c", [[exec "${SHELL:-sh}" -lc "$1"]], "worktree-tab", repos }
+  end
+  local out, err = run(repos)
+  if out == nil then fail("can't list the repositories: " .. err) end
+  local paths = {}
+  for path in out:gmatch("[^\n]+") do paths[#paths + 1] = path end
+  return paths
+end
+
+-- A typed path, with ~ as the home directory of the session's host.
+local function expand(path)
+  if path ~= "~" and path:sub(1, 2) ~= "~/" then return path end
+  return (run{ "sh", "-c", [[printf %s "$HOME"]] } or "~") .. path:sub(2)
+end
 
 local function default_layout(wt)
   return rex.layout.horizontal(0.6, M.claude(wt), M.pane(wt))
 end
 
 -- opts.repos   command that prints the repositories to choose from, a path
---              per line (ghq list --full-path)
+--              per line: a string for your login shell, or a list. Without
+--              it, only the focused pane's repository is offered; a path can
+--              be typed either way
 -- opts.base    what a new branch starts from, in the main checkout ("HEAD")
 -- opts.layout  function(wt) returning a rex.layout; wt has name, path,
 --              branch, root (the main checkout) and repo (its name)
@@ -221,13 +248,12 @@ function M.setup(opts)
   opts = opts or {}
   local base = opts.base or "HEAD"
   local layout = opts.layout or default_layout
-  local repos = opts.repos or GHQ
 
   rex.action{
     name = "open_repo",
     title = "Repository: Open Its Session…",
     description = "Go to a repository's session, or make it with a shell in the repository",
-    keywords = "git ghq project",
+    keywords = "git project",
     args = { repo = "string?" },
     run = function(ctx, args)
       if needs_hand_over(ctx) then
@@ -236,18 +262,25 @@ function M.setup(opts)
 
       local dir = args.repo
       if not dir then
-        local out, err = run(repos)
-        if out == nil then fail("can't list the repositories: " .. err) end
         local items = {}
-        for path in out:gmatch("[^\n]+") do
+        for _, path in ipairs(choices(ctx, opts.repos)) do
           items[#items + 1] = { id = path, title = path:match("([^/]+/[^/]+)$") or path,
             subtitle = path, icon = "folder" }
         end
         local why
-        dir, why = rex.ui.pick{ title = "Open repository", placeholder = "Filter repositories", items = items }
+        dir, why = rex.ui.pick{
+          title = "Open repository",
+          placeholder = "Filter, or type a path",
+          allow_other = true,
+          items = items,
+        }
         if dir == nil then
           if why == "cancelled" then return end
           fail("can't ask for a repository: " .. tostring(why))
+        end
+        if type(dir) == "table" then
+          if dir.text == "" then return end
+          dir = expand(dir.text)
         end
       end
 

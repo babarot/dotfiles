@@ -16,7 +16,7 @@ The worktree lives as long as the Claude Code session. `claude --worktree` remov
 
 ## Setup
 
-Needs Git and Claude Code, and [ghq](https://github.com/x-motemen/ghq) unless `repos` is set. Put this directory somewhere the Rex server can read, and in `init.lua`:
+Needs Git and Claude Code. Put this directory somewhere the Rex server can read, and in `init.lua`:
 
 ```lua
 local dir = os.getenv("HOME") .. "/.config/rex/plugins/worktree-tab"
@@ -35,9 +35,18 @@ Ignore `.claude/worktrees/` in Git, where the worktrees are made.
 
 | Option | Default | |
 |---|---|---|
-| `repos` | `ghq list --full-path` | Command, as a list, that prints the repositories `open_repo` offers, one path per line |
+| `repos` | none | Command that prints the repositories `open_repo` offers, one path per line: a string for your login shell, or a list. Without it, the focused pane's repository is offered |
 | `base` | `"HEAD"` | What a new branch starts from, resolved in the main checkout |
 | `layout` | Claude Code beside a shell | A function from the worktree to a `rex.layout` |
+
+A path can be typed in `open_repo` whatever `repos` is. Examples for it:
+
+```lua
+-- ghq
+repos = "ghq list --full-path"
+-- everything under one directory
+repos = "find ~/code -maxdepth 3 -name .git -prune | sed 's,/.git$,,'"
+```
 
 `layout` gets a table with `name`, `path`, `branch`, `root` (the main checkout) and `repo` (its directory name), so a repository can have a layout of its own:
 

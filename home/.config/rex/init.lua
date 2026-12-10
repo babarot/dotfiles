@@ -40,6 +40,7 @@ local plugin = assert(package.path:match("^(.-)%?%.lua;")) .. "plugins/worktree-
 package.path = plugin .. "?.lua;" .. plugin .. "?/init.lua;" .. package.path
 local worktree_tab = require("worktree_tab")
 worktree_tab.setup{
+  repos = "ghq list --full-path",
   layout = function(wt)
     local reviewr = [[command -v herdr-reviewr >/dev/null && exec herdr-reviewr; exec "$SHELL"]]
     return rex.layout.vertical(0.67,

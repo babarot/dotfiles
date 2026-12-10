@@ -14,13 +14,15 @@ alice/web              session, named after the repository
 
 The worktree lives as long as the Claude Code session. `claude --worktree` removes a clean worktree when it exits and asks about one with changes; once the worktree is gone, the plugin closes the tab.
 
-Closing the tab with Claude Code still running ends the work too. Nobody can be asked then, so the plugin removes the worktree and its branch only when all of these hold, and otherwise leaves both:
+Closing the tab with Claude Code still running ends the work too. Nobody can be asked then, so the plugin removes the worktree and its branch only when all of these hold, and otherwise leaves both and sends a notification with the reason:
 
 - Nothing is uncommitted, and every commit is also on another branch or a remote.
 - No other process is working in the worktree, and nobody has locked it.
-- The tab was closed, not the Rex server stopped.
+- The tab was closed, not the Rex server stopped (no notification then, as the tab comes back).
 
-It happens once Rex can no longer bring the tab back (Undo Close). Files Git ignores go with the worktree, as they do when Claude Code exits.
+The notification is a terminal one (OSC 777), sent from a tab that opens in the background for a few seconds; Rex shows it when Settings > Notifications > Terminal notifications is on.
+
+All this happens once Rex can no longer bring the tab back (Undo Close). Files Git ignores go with the worktree, as they do when Claude Code exits.
 
 ## Setup
 

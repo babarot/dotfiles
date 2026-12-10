@@ -35,7 +35,7 @@ Sessions named after a task pile up, and the task's name is already on the tab. 
 
 In Herdr, the worktree and the space are closed by hand. Closing a space leaves the checkout, and `herdr-worktree-ctl` removes the ones no longer needed.
 
-In Rex, Claude Code owns the worktree (`claude --worktree`). When it exits, a worktree with no changes and no new commits is removed, and for any other it asks. Closing the tab does the same without asking: the worktree goes when its work is all in Git elsewhere (landed or pushed), and stays otherwise. Opening it again by name and exiting is how to remove one that stayed.
+In Rex, Claude Code owns the worktree (`claude --worktree`). When it exits, a worktree with no changes and no new commits is removed, and for any other it asks. Closing the tab does the same without asking: the worktree goes when its work is all in Git elsewhere (landed or pushed), and otherwise stays, with a notification that says why. Opening it again by name and exiting is how to remove one that stayed.
 
 ## Rex from another machine
 

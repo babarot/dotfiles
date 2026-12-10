@@ -1,6 +1,8 @@
 # dotfiles
 
-<img width="500" alt="" src="./docs/images/2025-11-09.png">
+<img width="500" alt="" src="https://gazo.dev/assets/a46d01d1-8e23-4f5a-ab7e-02927df743fb.png">
+
+<!-- Previous screenshot: <img width="500" alt="" src="https://gazo.dev/assets/f0356fed-e559-47c4-8581-a1022a3adc8a.png"> -->
 
 My macOS environment for two Macs, declared in one Nix flake ([nix-darwin](https://github.com/nix-darwin/nix-darwin) + [home-manager](https://github.com/nix-community/home-manager)).
 

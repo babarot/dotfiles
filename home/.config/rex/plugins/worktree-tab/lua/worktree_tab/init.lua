@@ -1,7 +1,11 @@
--- worktree-tab: one key opens a new Git worktree in a Rex tab, with Claude
--- Code and whatever other panes you lay out, all working in that worktree.
+-- worktree-tab: a Rex session per repository, and in it a tab per Git
+-- worktree, with Claude Code and whatever other panes you lay out.
 --
--- Claude Code owns the worktree's lifetime (`claude --worktree`): when it
+-- A session is named after its repository (owner/repo) and starts with a
+-- shell in the main checkout. Both actions find it by that name or make it,
+-- so a worktree lands in its repository's session wherever it is asked for.
+--
+-- Claude Code owns a worktree's lifetime (`claude --worktree`): when it
 -- exits it removes a clean worktree and asks about one with changes. This
 -- plugin only creates the worktree first, so that the other panes can start
 -- in it, and closes the tab once the worktree is gone.
@@ -59,6 +63,42 @@ local function main_checkout(dir)
 end
 
 local function exists(path) return run{ "test", "-d", path } ~= nil end
+
+-- The session for a repository: owner/repo of its origin, the same for every
+-- clone, or the directory's name without one.
+local function session_label(root)
+  local url = git(root, "remote", "get-url", "origin")
+  local label = url and url:gsub("/+$", ""):gsub("%.git$", ""):match("[:/]([^:/]+/[^:/]+)$")
+  return label or root:match("([^/]+)$")
+end
+
+-- The repository's session, made with a shell in the main checkout when
+-- there is none.
+local function repo_session(root)
+  local label = session_label(root)
+  local listed, err = rex.call("session.list", {})
+  if listed == nil then fail(err or "can't list the sessions") end
+  for _, s in ipairs(listed.sessions or {}) do
+    if s.label == label then return s.session_id, label end
+  end
+  local made
+  made, err = rex.call("session.create", {
+    label = label,
+    initial_windows = { {
+      layout = rex.layout.block{ flavor = SHELL, options = { cwd = root } },
+    } },
+  })
+  if made == nil then fail(err or "can't create the session") end
+  return made.session_id, label
+end
+
+-- Show a session in the app that ran the action. An agent or a script has
+-- no app, and leaves what is on screen alone.
+local function show(ctx, session_id)
+  if ctx.client_id and session_id ~= ctx.session_id then
+    rex.client.queue("session.select", { session_id = session_id })
+  end
+end
 
 -- Names like rapid-harbor-bf26 for when none is given: the words tell them
 -- apart at a glance, the hex keeps two from clashing.
@@ -140,14 +180,40 @@ function M.claude(wt, args)
   }
 end
 
--- Runs this action on the session's host, in a tab that closes when it has
--- opened the worktree's. On an error the tab stays, with a shell.
-local HAND_OVER = [[rex do worktree_tab "name=$1" "repo=$2" || exec "${SHELL:-sh}"]]
+-- Runs an action on the session's host, in a tab that closes when it is
+-- done, for the app that shows the tab. On an error the tab stays, with a
+-- shell.
+local HAND_OVER = [[
+app=$(rex block inspect "$REX_BLOCK" --json | sed -n 's/.*"owner": *"\(client:[^"]*\)".*/\1/p')
+rex ${app:+-C "$app"} do "$@" || exec "${SHELL:-sh}"
+]]
+
+-- Whether the session is on another machine and nothing can be run there
+-- from here (rex.exec.session is missing).
+local function needs_hand_over(ctx) return ctx.server ~= nil and not rex.exec.session end
+
+local function hand_over(label, dir, ...)
+  local w, err = rex.session.new_window{
+    window_label = label,
+    layout = rex.layout.block{
+      flavor = SHELL,
+      options = { cwd = dir, command = { "sh", "-c", HAND_OVER, "worktree-tab", ... } },
+    },
+  }
+  if w == nil then fail(err or "can't open a tab") end
+  return { window_id = w.window_id }
+end
+
+-- Every repository ghq manages. A login shell, as the Rex server may have
+-- been started without your PATH.
+local GHQ = { "sh", "-c", [[exec "${SHELL:-sh}" -lc "ghq list --full-path"]] }
 
 local function default_layout(wt)
   return rex.layout.horizontal(0.6, M.claude(wt), M.pane(wt))
 end
 
+-- opts.repos   command that prints the repositories to choose from, a path
+--              per line (ghq list --full-path)
 -- opts.base    what a new branch starts from, in the main checkout ("HEAD")
 -- opts.layout  function(wt) returning a rex.layout; wt has name, path,
 --              branch, root (the main checkout) and repo (its name)
@@ -155,6 +221,41 @@ function M.setup(opts)
   opts = opts or {}
   local base = opts.base or "HEAD"
   local layout = opts.layout or default_layout
+  local repos = opts.repos or GHQ
+
+  rex.action{
+    name = "open_repo",
+    title = "Repository: Open Its Session…",
+    description = "Go to a repository's session, or make it with a shell in the repository",
+    keywords = "git ghq project",
+    args = { repo = "string?" },
+    run = function(ctx, args)
+      if needs_hand_over(ctx) then
+        return hand_over("open repo", nil, "open_repo", args.repo and "repo=" .. args.repo)
+      end
+
+      local dir = args.repo
+      if not dir then
+        local out, err = run(repos)
+        if out == nil then fail("can't list the repositories: " .. err) end
+        local items = {}
+        for path in out:gmatch("[^\n]+") do
+          items[#items + 1] = { id = path, title = path:match("([^/]+/[^/]+)$") or path,
+            subtitle = path, icon = "folder" }
+        end
+        local why
+        dir, why = rex.ui.pick{ title = "Open repository", placeholder = "Filter repositories", items = items }
+        if dir == nil then
+          if why == "cancelled" then return end
+          fail("can't ask for a repository: " .. tostring(why))
+        end
+      end
+
+      local session_id, label = repo_session(main_checkout(dir))
+      show(ctx, session_id)
+      return { session_id = session_id, label = label }
+    end,
+  }
 
   rex.action{
     name = "worktree_tab",
@@ -164,9 +265,8 @@ function M.setup(opts)
     args = { name = "string?", repo = "string?" },
     run = function(ctx, args)
       local dir = args.repo or pane_dir()
-      -- A session on another machine, and no way to run Git there from here
-      local hand_over = ctx.server ~= nil and not rex.exec.session
-      local root = hand_over and dir or main_checkout(dir)
+      local away = needs_hand_over(ctx)
+      local root = away and dir or main_checkout(dir)
       local repo = root:match("([^/]+)/*$") or root
 
       local name, problem = args.name, nil
@@ -192,16 +292,8 @@ function M.setup(opts)
         until not problem
       end
 
-      if hand_over then
-        local w, err = rex.session.new_window{
-          window_label = name,
-          layout = rex.layout.block{
-            flavor = SHELL,
-            options = { cwd = dir, command = { "sh", "-c", HAND_OVER, "worktree-tab", name, dir } },
-          },
-        }
-        if w == nil then fail(err or "can't open a tab") end
-        return { window_id = w.window_id }
+      if away then
+        return hand_over(name, dir, "worktree_tab", "name=" .. name, "repo=" .. dir)
       end
 
       local wt = { name = name, root = root, repo = repo,
@@ -218,9 +310,17 @@ function M.setup(opts)
         if err then fail(err) end
       end
 
-      local w, err = rex.session.new_window{ window_label = name, layout = layout(wt) }
+      local session_id, label = repo_session(root)
+      local tab = { session_id = session_id, window_label = name, layout = layout(wt) }
+      local w, err = rex.session.new_window(tab)
+      if w == nil and tostring(err):find("not attached", 1, true) then
+        -- An app is attached to every session; `rex do` only to its own
+        rex.call("session.attach", { session_id = session_id })
+        w, err = rex.session.new_window(tab)
+      end
       if w == nil then fail(err or "can't open a tab") end
-      return { path = wt.path, branch = wt.branch, window_id = w.window_id }
+      show(ctx, session_id)
+      return { path = wt.path, branch = wt.branch, session = label, window_id = w.window_id }
     end,
   }
 end

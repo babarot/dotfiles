@@ -28,7 +28,10 @@ rex.bind("ctrl+7", "pane.send_key", { key = "ctrl+shift+-" }) -- 0x1f
 rex.bind("ctrl+8", "pane.send_key", { key = "backspace" })    -- 0x7f
 rex.bind("ctrl+-", "pane.send_key", { key = "ctrl+shift+-" }) -- 0x1f
 
--- A new worktree tab on the key Herdr has for it (prefix+shift+g), laid out
+-- A session per repository, and in it a tab per worktree. cmd+n picks the
+-- repository instead of making an unnamed session, which stays in the
+-- palette as New Session. The worktree tab is on the key Herdr has for it
+-- (prefix+shift+g) too, laid out
 -- as Herdr's worktree spaces are: Claude Code top left, reviewr top right, a
 -- shell across the bottom. reviewr is Herdr's companion, so where it is gone
 -- its pane is a shell. The plugin is kept whole in plugins/worktree-tab, to
@@ -46,3 +49,4 @@ worktree_tab.setup{
 }
 rex.bind("ctrl+s>shift+g", "worktree_tab")
 rex.bind("ctrl+cmd+n", "worktree_tab")
+rex.bind("cmd+n", "open_repo")

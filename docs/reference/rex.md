@@ -6,18 +6,18 @@ What is set up here for Rex beyond what it does out of the box, with its keys ne
 
 Rex has no prefix of its own. init.lua puts Herdr's `ctrl+s` in front of the keys most used there, and pressing it twice sends a literal `ctrl+s`. The other keys are Rex's defaults. `rex keymap` lists what init.lua sets, and `shift+cmd+p` finds any action by name.
 
-### Worktrees
+### Repositories and worktrees
 
 | Key | Does | From | In Herdr |
 |---|---|---|---|
-| `ctrl+s shift+g`, `ctrl+cmd+n` | Ask for a name and open a worktree in a new tab | init.lua | `prefix+shift+g` |
+| `cmd+n` | Pick a repository and go to its session, made if there is none | init.lua | `prefix+shift+n` |
+| `ctrl+s shift+g`, `ctrl+cmd+n` | Ask for a name and open a worktree in a tab of its repository's session | init.lua | `prefix+shift+g` |
 
 ### Sessions and tabs
 
 | Key | Does | From | In Herdr |
 |---|---|---|---|
 | `cmd+k` | Pick a session | Rex | `prefix+f` |
-| `cmd+n` | New session | Rex | `prefix+shift+n` |
 | `cmd+.` | Show what every agent is doing, the blocked ones first | Rex | the sidebar |
 | `cmd+/` | Show or hide the sidebar | Rex | `prefix+b` |
 | `cmd+t` | New tab | Rex | `prefix+c` |
@@ -46,7 +46,9 @@ A split starts in the directory of the focused pane. Rex has no directory per ta
 
 ## worktree-tab
 
-The plugin behind the worktree keys, kept whole in [plugins/worktree-tab](../../home/.config/rex/plugins/worktree-tab) so it can move to its own repository; its [README](../../home/.config/rex/plugins/worktree-tab/README.md) has the options and limits. init.lua gives it the layout of Herdr's worktree spaces: Claude Code top left, reviewr top right, a shell below.
+The plugin behind the repository and worktree keys, kept whole in [plugins/worktree-tab](../../home/.config/rex/plugins/worktree-tab) so it can move to its own repository; its [README](../../home/.config/rex/plugins/worktree-tab/README.md) has the options and limits. init.lua gives it the layout of Herdr's worktree spaces: Claude Code top left, reviewr top right, a shell below.
+
+Rex's own New Session, for one that belongs to no repository, is in the palette (`shift+cmd+p`).
 
 It also works from a shell or an agent, in a pane of the repository:
 

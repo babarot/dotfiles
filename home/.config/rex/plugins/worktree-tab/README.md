@@ -1,22 +1,33 @@
 # worktree-tab
 
-A [Rex](https://www.superlogical.com/rex/docs) plugin. One key creates a Git worktree and opens it in a tab, with Claude Code and the other panes you lay out all working in it.
+A [Rex](https://www.superlogical.com/rex/docs) plugin that keeps a session per repository and a tab per piece of work in it:
+
+```text
+alice/web              session, named after the repository
+├── zsh                shell in the main checkout
+├── fix-login          worktree: Claude Code and the panes you lay out
+└── new-header         worktree
+```
+
+- `open_repo` picks a repository and goes to its session, making it if there is none.
+- `worktree_tab` asks for a name, creates a Git worktree and opens it in a tab of its repository's session, whichever session you are in.
 
 The worktree lives as long as the Claude Code session. `claude --worktree` removes a clean worktree when it exits and asks about one with changes; once the worktree is gone, the plugin closes the tab.
 
 ## Setup
 
-Needs Git and Claude Code. Put this directory somewhere the Rex server can read, and in `init.lua`:
+Needs Git and Claude Code, and [ghq](https://github.com/x-motemen/ghq) unless `repos` is set. Put this directory somewhere the Rex server can read, and in `init.lua`:
 
 ```lua
 local dir = os.getenv("HOME") .. "/.config/rex/plugins/worktree-tab"
 package.path = dir .. "/lua/?.lua;" .. dir .. "/lua/?/init.lua;" .. package.path
 
 require("worktree_tab").setup{}
-rex.bind("ctrl+s>shift+g", "worktree_tab")
+rex.bind("cmd+n", "open_repo")
+rex.bind("ctrl+cmd+n", "worktree_tab")
 ```
 
-Run `rex config reload`, focus a pane in a repository and press the key. An empty name makes one up; the name of an existing worktree opens it again.
+Run `rex config reload`. `cmd+n` is Rex's New Session, which stays in the command palette. `worktree_tab` takes the repository from the directory of the focused pane. An empty name makes one up; the name of an existing worktree opens it again.
 
 Ignore `.claude/worktrees/` in Git, where the worktrees are made.
 
@@ -24,6 +35,7 @@ Ignore `.claude/worktrees/` in Git, where the worktrees are made.
 
 | Option | Default | |
 |---|---|---|
+| `repos` | `ghq list --full-path` | Command, as a list, that prints the repositories `open_repo` offers, one path per line |
 | `base` | `"HEAD"` | What a new branch starts from, resolved in the main checkout |
 | `layout` | Claude Code beside a shell | A function from the worktree to a `rex.layout` |
 
@@ -49,7 +61,10 @@ worktree_tab.setup{
 
 ```sh
 rex do worktree_tab name=fix-login repo=/path/to/repo
+rex do open_repo repo=/path/to/repo
 ```
+
+Run this way they leave what the app shows alone.
 
 ## Remote sessions
 
@@ -57,6 +72,7 @@ Rex takes keys and actions from the configuration of the machine whose app you u
 
 ## Limits
 
+- A session is found by its name: `owner/repo` from the `origin` remote, or the directory's name without one. Rename it and the next use makes another, so agents should not rename sessions (`rex skill setup --session-naming=false`).
 - Start `claude` once in a new repository before using this, to answer its trust dialog. Until then the Claude pane shows the error and a shell.
 - Closing the tab instead of exiting Claude Code keeps the worktree. Open it again by name and exit.
 - After a Rex server restart, Rex resumes Claude Code itself, which still cleans up on exit, but the tab no longer closes with it.

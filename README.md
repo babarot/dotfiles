@@ -6,7 +6,7 @@
 
 My macOS environment for two Macs, declared in one Nix flake ([nix-darwin](https://github.com/nix-darwin/nix-darwin) + [home-manager](https://github.com/nix-community/home-manager)).
 
-- Terminal: [Ghostty](https://ghostty.org/) + [Herdr](https://herdr.dev/), one workspace per git worktree for Claude Code and Codex
+- Terminal: [Ghostty](https://ghostty.org/) + [Herdr](https://herdr.dev/), one workspace per git worktree for Claude Code and Codex; [Rex](https://www.superlogical.com/rex/docs) for short tasks and from other devices ([which when](./docs/concepts/herdr-and-rex.md))
 - Editor: [Neovim](https://github.com/neovim/neovim)
 - Packages: [Nix](https://nixos.org/)
 

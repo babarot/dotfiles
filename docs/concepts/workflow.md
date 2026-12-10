@@ -2,6 +2,8 @@
 
 How work gets done day to day: each change gets its own git worktree and herdr workspace, agents (Claude Code, Codex) work in it, I review their changes in panes next to them, and the branch lands in main. The pieces are set up in [herdr.nix](../../nix/home-manager/tools/herdr.nix), its plugins next to it, and [config.toml](../../home/.config/herdr/config.toml).
 
+This page describes the work in herdr. Short tasks, and work from another machine, go in Rex instead, where a worktree is a tab that closes with Claude Code: [herdr-and-rex.md](./herdr-and-rex.md) says which to use when.
+
 ## One workspace per worktree
 
 A worktree stays open for a whole feature, and each one gets its own herdr workspace. herdr creates the worktrees itself.

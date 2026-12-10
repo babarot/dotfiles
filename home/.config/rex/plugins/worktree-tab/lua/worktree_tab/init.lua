@@ -17,13 +17,32 @@ local BRANCH = "worktree-"
 
 local function fail(message) error("worktree_tab: " .. message, 0) end
 
--- Run git in dir. Returns trimmed stdout, or nil and the error text.
-local function git(dir, ...)
-  local r, err = rex.exec({ "git", "-C", dir, ... }, { timeout = 20 })
-  if r == nil then return nil, err or "git did not run" end
-  if not r.ok then return nil, (r.stderr:gsub("%s+$", "")) end
-  return (r.stdout:gsub("%s+$", ""))
+-- Set while the action runs: whether the session is on another machine than
+-- the one whose init.lua defines the action.
+local remote = false
+
+-- Run a command on the session's host. Returns trimmed output, or nil and
+-- the error text. Rex servers before 1.0.2 have no rex.exec.session, and
+-- rex.exec runs here: for a remote session that could make the worktree in a
+-- checkout at the same path on the wrong machine, so it is refused.
+local function run(argv)
+  local r, err, out
+  if rex.exec.session then
+    r, err = rex.exec.session(argv, { timeout = 20 })
+    out = r and r.output:gsub("\r", "")
+  elseif remote then
+    fail("a session on another machine needs Rex server 1.0.2 or later here")
+  else
+    r, err = rex.exec(argv, { timeout = 20 })
+    out = r and (r.ok and r.stdout or r.stderr)
+  end
+  if r == nil then return nil, err or (argv[1] .. " did not run") end
+  out = out:gsub("%s+$", "")
+  if not r.ok then return nil, out end
+  return out
 end
+
+local function git(dir, ...) return run{ "git", "-C", dir, ... } end
 
 -- The directory of the program running in the focused pane. Asked from the
 -- process, as the terminal's pwd is empty without shell integration.
@@ -45,10 +64,7 @@ local function main_checkout(dir)
   return first:match("^worktree ([^\n]+)")
 end
 
-local function exists(path)
-  local r = rex.exec({ "test", "-d", path })
-  return r ~= nil and r.ok
-end
+local function exists(path) return run{ "test", "-d", path } ~= nil end
 
 -- Names like rapid-harbor-bf26 for when none is given: the words tell them
 -- apart at a glance, the hex keeps two from clashing.
@@ -145,7 +161,8 @@ function M.setup(opts)
     description = "Create a Git worktree, or reopen one, and start Claude Code in it",
     keywords = "git claude",
     args = { name = "string?", repo = "string?" },
-    run = function(_, args)
+    run = function(ctx, args)
+      remote = ctx.server ~= nil
       local root = main_checkout(args.repo or pane_dir())
       local repo = root:match("([^/]+)$")
 

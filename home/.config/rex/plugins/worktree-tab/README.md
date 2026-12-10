@@ -51,6 +51,10 @@ worktree_tab.setup{
 rex do worktree_tab name=fix-login repo=/path/to/repo
 ```
 
+## Remote sessions
+
+Rex takes keys and actions from the configuration of the machine whose app you use. The plugin must be set up there; the worktree, Git and the panes are then on the machine that hosts the focused session, which needs only Git and Claude Code. This takes Rex server 1.0.2 or later (`rex.exec.session`) on the machine whose app you use; with an older one the plugin works on local sessions and refuses remote ones.
+
 ## Limits
 
 - Start `claude` once in a new repository before using this, to answer its trust dialog. Until then the Claude pane shows the error and a shell.

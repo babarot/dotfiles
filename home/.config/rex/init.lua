@@ -45,3 +45,4 @@ worktree_tab.setup{
   end,
 }
 rex.bind("ctrl+s>shift+g", "worktree_tab")
+rex.bind("ctrl+cmd+n", "worktree_tab")

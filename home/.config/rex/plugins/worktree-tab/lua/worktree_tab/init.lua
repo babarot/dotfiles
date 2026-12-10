@@ -132,6 +132,9 @@ function M.claude(wt, args)
   for _, a in ipairs(args or {}) do command[#command + 1] = a end
   return rex.layout.block{
     flavor = SHELL,
+    -- Rex's activity list names a pane by this, not by its tab, when the tab
+    -- has several
+    label = wt.name,
     -- From the main checkout, where Claude Code resolves the name
     options = { cwd = wt.root, command = command },
   }

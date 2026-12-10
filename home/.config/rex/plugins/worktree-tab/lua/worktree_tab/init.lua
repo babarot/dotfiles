@@ -17,21 +17,15 @@ local BRANCH = "worktree-"
 
 local function fail(message) error("worktree_tab: " .. message, 0) end
 
--- Set while the action runs: whether the session is on another machine than
--- the one whose init.lua defines the action.
-local remote = false
-
 -- Run a command on the session's host. Returns trimmed output, or nil and
--- the error text. Rex servers before 1.0.2 have no rex.exec.session, and
--- rex.exec runs here: for a remote session that could make the worktree in a
--- checkout at the same path on the wrong machine, so it is refused.
+-- the error text. Rex servers before 1.0.2 have no rex.exec.session; the
+-- action hands a remote session over (HAND_OVER) before it gets here, so
+-- rex.exec, which runs on this machine, is then the same host.
 local function run(argv)
   local r, err, out
   if rex.exec.session then
     r, err = rex.exec.session(argv, { timeout = 20 })
     out = r and r.output:gsub("\r", "")
-  elseif remote then
-    fail("a session on another machine needs Rex server 1.0.2 or later here")
   else
     r, err = rex.exec(argv, { timeout = 20 })
     out = r and (r.ok and r.stdout or r.stderr)
@@ -143,6 +137,10 @@ function M.claude(wt, args)
   }
 end
 
+-- Runs this action on the session's host, in a tab that closes when it has
+-- opened the worktree's. On an error the tab stays, with a shell.
+local HAND_OVER = [[rex do worktree_tab "name=$1" "repo=$2" || exec "${SHELL:-sh}"]]
+
 local function default_layout(wt)
   return rex.layout.horizontal(0.6, M.claude(wt), M.pane(wt))
 end
@@ -162,9 +160,11 @@ function M.setup(opts)
     keywords = "git claude",
     args = { name = "string?", repo = "string?" },
     run = function(ctx, args)
-      remote = ctx.server ~= nil
-      local root = main_checkout(args.repo or pane_dir())
-      local repo = root:match("([^/]+)$")
+      local dir = args.repo or pane_dir()
+      -- A session on another machine, and no way to run Git there from here
+      local hand_over = ctx.server ~= nil and not rex.exec.session
+      local root = hand_over and dir or main_checkout(dir)
+      local repo = root:match("([^/]+)/*$") or root
 
       local name, problem = args.name, nil
       if name then
@@ -187,6 +187,18 @@ function M.setup(opts)
           name = typed ~= "" and typed or generated_name()
           problem = name_problem(name)
         until not problem
+      end
+
+      if hand_over then
+        local w, err = rex.session.new_window{
+          window_label = name,
+          layout = rex.layout.block{
+            flavor = SHELL,
+            options = { cwd = dir, command = { "sh", "-c", HAND_OVER, "worktree-tab", name, dir } },
+          },
+        }
+        if w == nil then fail(err or "can't open a tab") end
+        return { window_id = w.window_id }
       end
 
       local wt = { name = name, root = root, repo = repo,

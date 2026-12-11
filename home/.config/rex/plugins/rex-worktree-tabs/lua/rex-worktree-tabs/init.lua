@@ -10,6 +10,7 @@
 -- plugin only creates the worktree first, so that the other panes can start
 -- in it, and closes the tab once the worktree is gone.
 local facts = require("rex-worktree-tabs.facts")
+local scripts = require("rex-worktree-tabs.scripts")
 
 local M = {}
 
@@ -25,7 +26,7 @@ local function fail(message) error("rex-worktree-tabs: " .. message, 0) end
 
 -- Run a command on the session's host. Returns trimmed output, or nil and
 -- the error text. Rex servers before 1.0.2 have no rex.exec.session; the
--- action hands a remote session over (HAND_OVER) before it gets here, so
+-- action hands a remote session over (hand_over) before it gets here, so
 -- rex.exec, which runs on this machine, is then the same host.
 local function run(argv)
   local r, err, out
@@ -211,140 +212,10 @@ function M.pane(wt, command)
   }
 end
 
--- Closes the tab that holds the pane it runs in.
-local CLOSE_TAB = [[
-for _, w in ipairs(rex.session.view{}.windows) do
-  for _, layer in ipairs(w.layers) do
-    for _, b in ipairs(layer.blocks) do
-      if b.block_id == rex.args.pane then
-        return rex.session.close_window{ window_id = w.window_id }
-      end
-    end
-  end
-end
-]]
-
--- Removes the worktree when its tab is closed with Claude Code still running,
--- which kills Claude Code before it can. Runs beside the pane, and outlives it
--- by ignoring SIGHUP. Nobody can be asked by then, so it removes only a worktree
--- whose work is all in Git elsewhere, and leaves it alone whenever in doubt.
--- Files Git ignores go with the worktree. Keeping it sends a notification, as
--- nothing on screen shows it any more.
---
--- stdin: a line when Claude Code has exited by itself, or only the end of the
--- file when it was killed or failed. $1: main checkout, $2: worktree path, $3: branch.
-local CLEAN_UP = [[
-root=$1 path=$2 branch=$3
-server() { rex --autostart=false "$@" 2>/dev/null; }
-instance() { server server status --json | sed -n 's/.*"instance_id": *"\([^"]*\)".*/\1/p'; }
-find_target() { server api call target.resolve "{\"kinds\":[\"$1\"],\"queries\":[\"$2\"]}"; }
-# Whether a ref has no commit that is only there
-kept_elsewhere() {
-  only=$(git -C "$root" rev-list --max-count=1 "$1" --not --exclude="$branch" --branches --remotes) &&
-    [ -z "$only" ]
-}
-
-# Ends with a notification that the worktree is kept, and why. A program in a
-# terminal has to ask for it (OSC 777), so that it shows in the app in use,
-# on another machine too; the terminal is a tab in the background, for as long
-# as the app needs to pick it up.
-keep() {
-  server window new "${path##*/}" -s "$session" --focus=false -- sh -c \
-    'sleep 1; printf "\033]777;notify;%s;%s\007" "$1" "$2"; sleep 2' \
-    rex-worktree-tabs "Worktree ${path##*/} is kept" "$1"
-  exit
-}
-
-started=$(instance)
-here=$(find_target block "$REX_BLOCK")
-tab=$(printf '%s\n' "$here" | sed -n 's/.*"window_id": *"\([^"]*\)".*/\1/p')
-session=$(printf '%s\n' "$here" | sed -n 's/.*"session_id": *"\([^"]*\)".*/\1/p')
-read -r _ && exit
-[ -n "$started" ] && [ -n "$tab" ] || exit
-
-# A server that stops kills its panes too, and brings them back later. Only a
-# server that is still the same one, and no longer has the tab, closed it.
-sleep 2
-case $(find_target window "$tab") in *'"not_found"'*) ;; *) exit ;; esac
-[ "$(instance)" = "$started" ] || exit
-[ -d "$path" ] || exit
-
-# The tab's other panes may take a moment to end. Anything that stays, such as
-# another tab or agent in the worktree, keeps it.
-tries=0
-while :; do
-  open=$(lsof -w -d cwd -Fn) || [ -n "$open" ] ||
-    keep "Can't tell whether it is in use (lsof)"
-  printf '%s\n' "$open" | grep -qxF -e "n$path" || printf '%s\n' "$open" | grep -qF -e "n$path/" || break
-  tries=$((tries + 1))
-  [ "$tries" -lt 10 ] || keep "Another process is working in it"
-  sleep 1
-done
-
-# Whatever the configuration leaves out of git status, and the files marked
-# assume-unchanged or skip-worktree, whose changes it never shows
-changes=$(git -C "$path" status --porcelain --untracked-files=normal --ignore-submodules=none) &&
-  [ -z "$changes" ] || keep "It has uncommitted changes"
-files=$(git -C "$path" ls-files -v) && ! printf '%s\n' "$files" | grep -q '^[a-zS]' ||
-  keep "It has files whose changes Git is told not to show"
-head=$(git -C "$path" rev-parse HEAD) && kept_elsewhere "$head" ||
-  keep "It has commits that are on no other branch or remote"
-
-# Claude Code locks its worktree, and being killed leaves the lock. Any other
-# lock is somebody's wish to keep the worktree.
-lock=$(git -C "$path" rev-parse --absolute-git-dir)/locked
-if [ -f "$lock" ]; then
-  pid=$(sed -n 's/^claude session .*(pid \([0-9]*\).*/\1/p' "$lock")
-  [ -n "$pid" ] && ! kill -0 "$pid" 2>/dev/null || keep "It is locked"
-  git -C "$root" worktree unlock "$path" || keep "It can't be unlocked"
-fi
-git -C "$root" worktree remove "$path" || keep "Git can't remove it"
-kept_elsewhere "refs/heads/$branch" && git -C "$root" branch -D "$branch"
-]]
-
--- $1: main checkout, $2: worktree path, $3: branch, $4: CLOSE_TAB,
--- $5: CLEAN_UP, the rest: the claude command.
--- A failed start (a repository whose trust dialog was never answered, say)
--- leaves a shell, so that its message can be read and acted on.
-local CLAUDE = [[
-root=$1 path=$2 branch=$3 close_tab=$4 clean_up=$5
-shift 5
-
-# CLEAN_UP reads from a pipe that only this shell holds open, so it sees the
-# end of it however this shell is killed
-exec 9>/dev/null
-if pipe=$(mktemp -d) && mkfifo "$pipe/p"; then
-  # In a process group of its own: Rex kills the pane's
-  set -m
-  (trap '' HUP; cd / && exec sh -c "$clean_up" rex-worktree-tabs "$root" "$path" "$branch") \
-    <"$pipe/p" >/dev/null 2>&1 &
-  set +m
-  exec 9>"$pipe/p"
-  rm -r "$pipe"
-fi
-
-# When the tab is closed this shell may outlive Claude Code for a moment, and
-# must not take that for an exit of its own
-killed=
-trap 'killed=1' HUP
-"$@" 9>&-
-status=$?
-[ -z "$killed" ] && [ "$status" -eq 0 ] && echo exited >&9
-exec 9>&-
-[ -z "$killed" ] || exit "$status"
-trap - HUP
-if [ ! -d "$path" ]; then
-  exec rex do -e "$close_tab" pane="$REX_BLOCK"
-elif [ "$status" -ne 0 ]; then
-  echo "claude exited with status $status; the worktree is kept"
-  exec "${SHELL:-sh}"
-fi
-]]
-
 -- The pane Claude Code runs in. args is a list of more arguments for it.
 function M.claude(wt, args)
-  local command = { "sh", "-c", CLAUDE, "rex-worktree-tabs", wt.root, wt.path, wt.branch,
-    CLOSE_TAB, CLEAN_UP, "claude", "--worktree", wt.name }
+  local command = { "sh", "-c", scripts["claude.sh"], "rex-worktree-tabs", wt.root, wt.path, wt.branch,
+    scripts["close-tab.lua"], scripts["clean-up.sh"], "claude", "--worktree", wt.name }
   for _, a in ipairs(args or {}) do command[#command + 1] = a end
   return rex.layout.block{
     flavor = SHELL,
@@ -356,18 +227,6 @@ function M.claude(wt, args)
   }
 end
 
--- Runs an action on the session's host, for the app that owns the pane the
--- key was pressed in. It runs in a terminal that is in no tab, as it may wait
--- for an answer; only an error opens a tab, to be read.
--- $1: that pane, $2: a label for the tab, the rest: the action.
-local HAND_OVER = [[
-pane=$1 label=$2
-shift 2
-app=$(rex block inspect "$pane" --json | sed -n 's/.*"owner": *"\(client:[^"]*\)".*/\1/p')
-err=$(rex ${app:+-C "$app"} do "$@" 2>&1 >/dev/null) ||
-  rex window new "$label" -- sh -c 'printf "%s\n" "$1"; exec "${SHELL:-sh}"' rex-worktree-tabs "$err"
-]]
-
 -- Whether the session is on another machine and nothing can be run there
 -- from here (rex.exec.session is missing).
 local function needs_hand_over(ctx) return ctx.server ~= nil and not rex.exec.session end
@@ -376,7 +235,7 @@ local function hand_over(ctx, label, dir, ...)
   local block, err = rex.session.new_block{
     flavor = SHELL,
     label = label,
-    options = { cwd = dir, command = { "sh", "-c", HAND_OVER, "rex-worktree-tabs",
+    options = { cwd = dir, command = { "sh", "-c", scripts["hand-over.sh"], "rex-worktree-tabs",
       ctx.block_id or "", label, ... } },
   }
   if block == nil then fail(err or "can't run on the session's host") end

@@ -24,4 +24,7 @@ export TMP HOME="$TMP/home" SHELL=/bin/sh
 mkdir "$HOME"
 unset CLAUDE_CONFIG_DIR CODEX_HOME COPILOT_HOME GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
 
+if [ $# -eq 0 ] && command -v shellcheck >/dev/null; then
+  shellcheck run.sh ../lua/rex-worktree-tabs/scripts/*.sh
+fi
 "$lua" main.lua "$@"

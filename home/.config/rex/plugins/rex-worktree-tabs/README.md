@@ -118,7 +118,7 @@ test/run.sh          # all, in about half a minute
 test/run.sh facts    # one file
 ```
 
-They need Lua 5.1, Git, Perl and `lsof`, but no Rex, and touch nothing outside a temporary directory. With Nix: `nix shell nixpkgs#lua5_1 -c test/run.sh`.
+They need Lua 5.1, Git, Perl and `lsof`, but no Rex, and touch nothing outside a temporary directory. The shell scripts are checked too where `shellcheck` is there. With Nix: `nix shell nixpkgs#lua5_1 -c test/run.sh`.
 
 ## Limits
 

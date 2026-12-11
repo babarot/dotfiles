@@ -401,11 +401,12 @@ local function worktree_names(root)
   return names
 end
 
--- What to do in a repository whose session is open: go there ("", first, so
--- that Return alone does it), open a worktree it has, or make one by typing
--- its name. Returns nil when cancelled.
+-- What to do in a repository whose session is open: go there (first, so that
+-- Return alone does it), open a worktree it has, or make one by typing its
+-- name. Returns the worktree's name, "" to go there, or nil when cancelled.
 local function ask_worktree(root, repo, session_id)
-  local items = { { id = "", title = "Go to the session", icon = "terminal" } }
+  local here = "/" -- an id can't be empty, and no worktree has this name
+  local items = { { id = here, title = "Go to the session", icon = "terminal" } }
   local tabs = open_tabs(session_id)
   for _, name in ipairs(worktree_names(root)) do
     items[#items + 1] = { id = name, title = name, icon = "branch", detail = tabs[name] and "open" or nil }
@@ -420,6 +421,7 @@ local function ask_worktree(root, repo, session_id)
     if why == "cancelled" then return end
     fail("can't ask for a worktree: " .. tostring(why))
   end
+  if answer == here then return "" end
   if type(answer) ~= "table" then return answer end
   if answer.text ~= "" and name_problem(answer.text) then return ask_name(repo, answer.text) end
   return answer.text

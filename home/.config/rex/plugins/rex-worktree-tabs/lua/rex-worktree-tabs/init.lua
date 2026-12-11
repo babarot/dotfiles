@@ -318,28 +318,31 @@ function M.claude(wt, args)
   }
 end
 
--- Runs an action on the session's host, in a tab that closes when it is
--- done, for the app that shows the tab. On an error the tab stays, with a
--- shell.
+-- Runs an action on the session's host, for the app that owns the pane the
+-- key was pressed in. It runs in a terminal that is in no tab, as it may wait
+-- for an answer; only an error opens a tab, to be read.
+-- $1: that pane, $2: a label for the tab, the rest: the action.
 local HAND_OVER = [[
-app=$(rex block inspect "$REX_BLOCK" --json | sed -n 's/.*"owner": *"\(client:[^"]*\)".*/\1/p')
-rex ${app:+-C "$app"} do "$@" || exec "${SHELL:-sh}"
+pane=$1 label=$2
+shift 2
+app=$(rex block inspect "$pane" --json | sed -n 's/.*"owner": *"\(client:[^"]*\)".*/\1/p')
+err=$(rex ${app:+-C "$app"} do "$@" 2>&1 >/dev/null) ||
+  rex window new "$label" -- sh -c 'printf "%s\n" "$1"; exec "${SHELL:-sh}"' rex-worktree-tabs "$err"
 ]]
 
 -- Whether the session is on another machine and nothing can be run there
 -- from here (rex.exec.session is missing).
 local function needs_hand_over(ctx) return ctx.server ~= nil and not rex.exec.session end
 
-local function hand_over(label, dir, ...)
-  local w, err = rex.session.new_window{
-    window_label = label,
-    layout = rex.layout.block{
-      flavor = SHELL,
-      options = { cwd = dir, command = { "sh", "-c", HAND_OVER, "rex-worktree-tabs", ... } },
-    },
+local function hand_over(ctx, label, dir, ...)
+  local block, err = rex.session.new_block{
+    flavor = SHELL,
+    label = label,
+    options = { cwd = dir, command = { "sh", "-c", HAND_OVER, "rex-worktree-tabs",
+      ctx.block_id or "", label, ... } },
   }
-  if w == nil then fail(err or "can't open a tab") end
-  return { window_id = w.window_id }
+  if block == nil then fail(err or "can't run on the session's host") end
+  return { block_id = block.block_id }
 end
 
 -- The repositories to choose from: what the repos option prints, or without
@@ -483,7 +486,9 @@ function M.setup(opts)
     args = { repo = "string?" },
     run = function(ctx, args)
       if needs_hand_over(ctx) then
-        return hand_over("open repo", nil, "worktree_tabs_open_repo", args.repo and "repo=" .. args.repo)
+        -- The focused pane's directory, for when its repository is the choice
+        local ok, dir = pcall(pane_dir)
+        return hand_over(ctx, "open repo", ok and dir or nil, "worktree_tabs_open_repo", args.repo and "repo=" .. args.repo)
       end
 
       local dir = args.repo
@@ -545,7 +550,7 @@ function M.setup(opts)
       end
 
       if away then
-        return hand_over(name, dir, "worktree_tabs_open", "name=" .. name, "repo=" .. dir)
+        return hand_over(ctx, name, dir, "worktree_tabs_open", "name=" .. name, "repo=" .. dir)
       end
 
       return open_worktree(ctx, root, name)

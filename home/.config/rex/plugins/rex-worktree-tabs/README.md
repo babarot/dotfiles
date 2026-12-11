@@ -89,7 +89,7 @@ Run this way they leave what the app shows alone.
 
 ## Remote sessions
 
-Rex takes keys and actions from the configuration of the machine whose app you use. The plugin must be set up there; the worktree, Git and the panes are then on the machine that hosts the focused session, which needs only Git and Claude Code. With a Rex server older than 1.0.2 (no `rex.exec.session`) on the machine whose app you use, the session's host must have the plugin set up too: the action is then run there, through a tab that closes by itself.
+Rex takes keys and actions from the configuration of the machine whose app you use. The plugin must be set up there; the worktree, Git and the panes are then on the machine that hosts the focused session, which needs only Git and Claude Code. With a Rex server older than 1.0.2 (no `rex.exec.session`) on the machine whose app you use, the session's host must have the plugin set up too: the action is then run there, out of sight, and a tab opens only to show an error.
 
 ## Limits
 

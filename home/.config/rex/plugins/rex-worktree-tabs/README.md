@@ -111,6 +111,15 @@ Run this way they leave what the app shows alone.
 
 Rex takes keys and actions from the configuration of the machine whose app you use. The plugin must be set up there; the worktree, Git and the panes are then on the machine that hosts the focused session, which needs only Git and Claude Code. With a Rex server older than 1.0.2 (no `rex.exec.session`) on the machine whose app you use, the session's host must have the plugin set up too: the action is then run there, out of sight, and a tab opens only to show an error.
 
+## Tests
+
+```sh
+test/run.sh          # all, in about half a minute
+test/run.sh facts    # one file
+```
+
+They need Lua 5.1, Git, Perl and `lsof`, but no Rex, and touch nothing outside a temporary directory. With Nix: `nix shell nixpkgs#lua5_1 -c test/run.sh`.
+
 ## Limits
 
 - A session is found by its name: `owner/repo` from the `origin` remote, or the directory's name without one. Rename it and the next use makes another, so agents should not rename sessions (`rex skill setup --session-naming=false`).

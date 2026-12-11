@@ -47,7 +47,7 @@ All this happens once Rex can no longer bring the tab back (Undo Close). Files G
 
 ## Setup
 
-Needs Git and Claude Code. The time of the last conversation needs Perl, and is left out without it. Put this directory somewhere the Rex server can read, and in `init.lua`:
+It is made for [Claude Code](https://code.claude.com), which runs in every worktree tab and decides when the worktree goes; other agents can run beside it, and are shown in the lists. Needs Git and Claude Code. The time of the last conversation needs Perl, and is left out without it. Put this directory somewhere the Rex server can read, and in `init.lua`:
 
 ```lua
 local dir = os.getenv("HOME") .. "/.config/rex/plugins/rex-worktree-tabs"
@@ -95,7 +95,7 @@ worktree_tabs.setup{
 }
 ```
 
-- `worktree_tabs.claude(wt, args)`: Claude Code, with more arguments if given. Use it once per layout.
+- `worktree_tabs.claude(wt, args)`: Claude Code, with more arguments if given. Every layout has it once, as it is what removes the worktree; a layout without it is refused.
 - `worktree_tabs.pane(wt, command)`: a pane in the worktree. `command` is a list, or a string for `sh`; without it, a shell.
 
 ## From scripts and agents

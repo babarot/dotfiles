@@ -1,5 +1,5 @@
 #!/bin/sh
-# Runs Claude Code in its pane, with clean-up.sh beside it, and closes the tab
+# Claude Code only: runs Claude Code in its pane, with clean-up.sh beside it, and closes the tab
 # once the worktree is gone.
 #
 # $1: main checkout, $2: worktree path, $3: branch, $4: the text of

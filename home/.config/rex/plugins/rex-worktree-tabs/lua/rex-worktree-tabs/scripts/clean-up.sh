@@ -67,7 +67,7 @@ files=$(git -C "$path" ls-files -v) && ! printf '%s\n' "$files" | grep -q '^[a-z
 head=$(git -C "$path" rev-parse HEAD) && kept_elsewhere "$head" ||
   keep "It has commits that are on no other branch or remote"
 
-# Claude Code locks its worktree, and being killed leaves the lock. Any other
+# Claude Code only: Claude Code locks its worktree, and being killed leaves the lock. Any other
 # lock is somebody's wish to keep the worktree.
 lock=$(git -C "$path" rev-parse --absolute-git-dir)/locked
 if [ -f "$lock" ]; then

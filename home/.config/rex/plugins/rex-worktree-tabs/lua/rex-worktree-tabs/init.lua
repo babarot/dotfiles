@@ -5,10 +5,13 @@
 -- shell in the main checkout. Both actions find it by that name or make it,
 -- so a worktree lands in its repository's session wherever it is asked for.
 --
--- Claude Code owns a worktree's lifetime (`claude --worktree`): when it
--- exits it removes a clean worktree and asks about one with changes. This
--- plugin only creates the worktree first, so that the other panes can start
--- in it, and closes the tab once the worktree is gone.
+-- Claude Code only: Claude Code owns a worktree's lifetime (`claude
+-- --worktree`): when it exits it removes a clean worktree and asks about one
+-- with changes. This plugin only creates the worktree first, so that the other
+-- panes can start in it, and closes the tab once the worktree is gone. Its
+-- pane is the plugin's, and must be in every layout; the rest of the layout is
+-- yours. To let other agents run in its place, start from the places marked
+-- "Claude Code only".
 --
 -- host.lua runs commands where the session is, worktree.lua and sessions.lua
 -- look after those two, picker.lua asks, with what facts.lua finds out, and
@@ -45,14 +48,21 @@ function M.setup(opts)
 
   -- Goes to the worktree's tab, or opens one, making the worktree if needed.
   local function open_worktree(ctx, root, name)
-    local wt, there = worktree.get(root, name, base)
+    -- Checked before anything is made, so that a wrong one leaves nothing
+    local wt = worktree.of(root, name)
+    local built = layout(wt)
+    if worktree.claude_panes(wt) ~= 1 then
+      host.fail("the layout must have worktree_tabs.claude(wt) once: it is what removes the worktree")
+    end
+
+    local there = worktree.make(wt, base)
     local session_id, label = sessions.open(root)
     local tab = there and sessions.tabs(session_id)[name]
     local window_id = tab and tab.window_id
     if window_id then
       sessions.show(ctx, session_id, window_id)
     else
-      window_id = sessions.new_tab(session_id, name, layout(wt))
+      window_id = sessions.new_tab(session_id, name, built)
       sessions.show(ctx, session_id)
     end
     return { path = wt.path, branch = wt.branch, session = label, window_id = window_id }

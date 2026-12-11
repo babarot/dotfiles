@@ -208,3 +208,17 @@ test("a session elsewhere, on a newer server: commands are run on its host", fun
   world.actions.worktree_tabs_open_repo.run({ client_id = "app", session_id = "here", server = "studio" }, {})
   S.eq({ labels(world), world.hidden, count > 0 }, { { "w1", "w2", "shut" }, {}, true })
 end)
+
+test("a layout must have Claude Code's pane once", function()
+  local plugin
+  local world = start({}, { layout = function(wt)
+    if wt.name == "twice" then return rex.layout.horizontal(0.5, plugin.claude(wt), plugin.claude(wt)) end
+    return plugin.pane(wt)
+  end })
+  plugin = require("rex-worktree-tabs")
+  for _, name in ipairs{ "none", "twice" } do
+    S.fails("the layout must have worktree_tabs.claude(wt) once", world.actions.worktree_tabs_open.run, APP,
+      { name = name, repo = web })
+  end
+  S.eq({ world.sessions, S.exec{ "test", "-e", web .. "/.claude/worktrees/none" }.ok }, { {}, false })
+end)

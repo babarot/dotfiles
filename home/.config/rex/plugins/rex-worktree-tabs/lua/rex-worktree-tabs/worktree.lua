@@ -4,7 +4,7 @@ local scripts = require("rex-worktree-tabs.scripts")
 
 local M = {}
 
--- Where `claude --worktree NAME` looks for a worktree, and the branch it
+-- Claude Code only: where `claude --worktree NAME` looks for a worktree, and the branch it
 -- gives one. It adopts a worktree made here under these names, the removal
 -- on exit included.
 M.DIR = "/.claude/worktrees/"
@@ -64,12 +64,17 @@ function M.names(root)
   return names
 end
 
--- The worktree of that name, made from base if it isn't there. Returns what a
--- layout is given, and whether it was there.
-function M.get(root, name, base)
-  local wt = { name = name, root = root, repo = M.repo_name(root),
+-- The worktree of that name, as a layout is given it. Claude Code only: where
+-- Claude Code adopts it.
+function M.of(root, name)
+  return { name = name, root = root, repo = M.repo_name(root),
     path = root .. M.DIR .. name, branch = BRANCH .. name }
-  if host.exists(wt.path) then return wt, true end
+end
+
+-- Makes the worktree from base unless it is there. Returns whether it was.
+function M.make(wt, base)
+  local root = wt.root
+  if host.exists(wt.path) then return true end
   -- A branch left from before is checked out again, not reset
   local known = host.git(root, "rev-parse", "--verify", "--quiet", "refs/heads/" .. wt.branch)
   local _, err
@@ -79,7 +84,7 @@ function M.get(root, name, base)
     _, err = host.git(root, "worktree", "add", "--no-track", "-b", wt.branch, wt.path, base)
   end
   if err then host.fail(err) end
-  return wt, false
+  return false
 end
 
 -- A pane in the worktree. command is a list, or a string for sh; without it
@@ -92,8 +97,14 @@ function M.pane(wt, command)
   }
 end
 
--- The pane Claude Code runs in. args is a list of more arguments for it.
+-- How many Claude Code panes a layout was given, by its wt
+local claude_panes = setmetatable({}, { __mode = "k" })
+function M.claude_panes(wt) return claude_panes[wt] or 0 end
+
+-- Claude Code only: the pane Claude Code runs in, which looks after the worktree:
+-- see scripts/claude.sh. args is a list of more arguments for it.
 function M.claude(wt, args)
+  claude_panes[wt] = M.claude_panes(wt) + 1
   local command = { "sh", "-c", scripts["claude.sh"], "rex-worktree-tabs", wt.root, wt.path, wt.branch,
     scripts["close-tab.lua"], scripts["clean-up.sh"], "claude", "--worktree", wt.name }
   for _, a in ipairs(args or {}) do command[#command + 1] = a end

@@ -14,6 +14,23 @@ alice/web              session, named after the repository
 - `worktree_tabs_open_repo` picks a repository and goes to its session, making it if there is none. When the session is already open, it asks what to do there: Return goes to the session, typing a name starts a worktree, and choosing one of the repository's worktrees goes to its tab or opens one.
 - `worktree_tabs_open` asks for a name, creates a Git worktree and opens it in a tab of its repository's session, whichever session you are in.
 
+Both lists of `worktree_tabs_open_repo` show where the work is:
+
+```text
+Repository
+  alice/web                                   5m ago    last conversation with Claude Code
+  new-header (waiting), fix-login (working)             worktrees open in it
+  alice/notes                                 3d ago
+  draft · ↑2                                            not on the default branch, or not pushed
+
+web
+  Go to the session
+  new-header                         ↑3 ↓1 · waiting    from the default branch, and what Claude Code is doing
+  Which layout should I use?                            in its own words
+```
+
+Open repositories come first, then the ones you last talked with Claude Code about. `↑` and `↓` count commits against the default branch as last fetched.
+
 The worktree lives as long as the Claude Code session. `claude --worktree` removes a clean worktree when it exits and asks about one with changes; once the worktree is gone, the plugin closes the tab.
 
 Closing the tab with Claude Code still running ends the work too. Nobody can be asked then, so the plugin removes the worktree and its branch only when all of these hold, and otherwise leaves both and sends a notification with the reason:
@@ -28,7 +45,7 @@ All this happens once Rex can no longer bring the tab back (Undo Close). Files G
 
 ## Setup
 
-Needs Git and Claude Code. Put this directory somewhere the Rex server can read, and in `init.lua`:
+Needs Git and Claude Code. The time of the last conversation needs Perl, and is left out without it. Put this directory somewhere the Rex server can read, and in `init.lua`:
 
 ```lua
 local dir = os.getenv("HOME") .. "/.config/rex/plugins/rex-worktree-tabs"
@@ -48,6 +65,7 @@ Ignore `.claude/worktrees/` in Git, where the worktrees are made.
 | Option | Default | |
 |---|---|---|
 | `repos` | none | Command that prints the repositories `worktree_tabs_open_repo` offers, one path per line: a string for your login shell, or a list. Without it, the focused pane's repository is offered |
+| `history` | none | `function(repo)` returning a list of more directories that conversations about a repository were held in or under, such as where another tool keeps its worktrees. `repo` has `path` and `name` |
 | `base` | `"HEAD"` | What a new branch starts from, resolved in the main checkout |
 | `layout` | Claude Code beside a shell | A function from the worktree to a `rex.layout` |
 

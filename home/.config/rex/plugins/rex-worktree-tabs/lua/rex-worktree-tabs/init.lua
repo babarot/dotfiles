@@ -9,6 +9,8 @@
 -- exits it removes a clean worktree and asks about one with changes. This
 -- plugin only creates the worktree first, so that the other panes can start
 -- in it, and closes the tab once the worktree is gone.
+local facts = require("rex-worktree-tabs.facts")
+
 local M = {}
 
 local SHELL = "com.superlogical.terminal.shell"
@@ -116,17 +118,42 @@ local function in_session(method, args)
 end
 
 -- The tabs that worktrees are open in, by the name on Claude Code's pane.
+-- Each has its window_id, and the block_id of that pane.
 local function open_tabs(session_id)
   local tabs = {}
   local view = in_session(rex.session.view, { session_id = session_id })
   for _, w in ipairs(view and view.windows or {}) do
     for _, layer in ipairs(w.layers) do
       for _, b in ipairs(layer.blocks) do
-        if b.label then tabs[b.label] = tabs[b.label] or w.window_id end
+        if b.label and not tabs[b.label] then
+          tabs[b.label] = { window_id = w.window_id, block_id = b.block_id }
+        end
       end
     end
   end
   return tabs
+end
+
+-- What Claude Code is doing in a tab of open_tabs: a word for it, how much it
+-- wants a look (1 the most), and its own words, if any. nil when it doesn't say.
+local STATES = {
+  blocked = { word = "waiting", rank = 1 },
+  error = { word = "error", rank = 2 },
+  done = { word = "done", rank = 3 },
+  working = { word = "working", rank = 4 },
+  idle = { word = "idle", rank = 5 },
+}
+local function claude_state(session_id, tab)
+  local status = rex.block.call("com.superlogical.terminal", "program_status",
+    { session_id = session_id, block_id = tab.block_id })
+  local found
+  for _, r in ipairs(status and status.records or {}) do
+    local state = STATES[r.state]
+    if state and (not found or state.rank < found.rank) then
+      found = { word = state.word, rank = state.rank, message = r.msg ~= "" and r.msg or nil }
+    end
+  end
+  return found
 end
 
 -- Show a session, and a tab in it if given, in the app that ran the action.
@@ -404,16 +431,135 @@ local function worktree_names(root)
   return names
 end
 
+local function join(parts, separator)
+  local kept = {}
+  for _, p in ipairs(parts) do
+    if p and p ~= "" then kept[#kept + 1] = p end
+  end
+  return #kept > 0 and table.concat(kept, separator) or nil
+end
+
+-- Sorts rows: the open ones first, then by the last conversation, and the
+-- rest in the order they came in.
+local function sort_rows(rows)
+  for i, r in ipairs(rows) do r.order = i end
+  table.sort(rows, function(a, b)
+    if a.open ~= b.open then return a.open end
+    if a.time ~= b.time then return (a.time or 0) > (b.time or 0) end
+    return a.order < b.order
+  end)
+end
+
+-- The sessions of the repositories that are open, by path. Asking Git for
+-- every repository's label takes too long, so only those that end in the name
+-- of a session are asked.
+local function open_sessions(paths)
+  local found = {}
+  local listed = rex.call("session.list", {})
+  for _, s in ipairs(listed and listed.sessions or {}) do
+    for _, path in ipairs(paths) do
+      if s.label and s.label ~= "" and ("/" .. path):sub(-#s.label - 1) == "/" .. s.label
+        and session_label(path) == s.label then
+        found[path] = s.session_id
+      end
+    end
+  end
+  return found
+end
+
+-- The work going on in a session: the names of the worktrees open in it, the
+-- ones that want a look first, with what Claude Code is doing unless idle.
+local function work_in(path, session_id)
+  local tabs, work = open_tabs(session_id), {}
+  for _, name in ipairs(worktree_names(path)) do
+    if tabs[name] then
+      local state = claude_state(session_id, tabs[name]) or { rank = STATES.idle.rank }
+      local word = state.rank < STATES.idle.rank and " (" .. state.word .. ")" or ""
+      work[#work + 1] = { text = name .. word, rank = state.rank, order = #work }
+    end
+  end
+  table.sort(work, function(a, b)
+    if a.rank ~= b.rank then return a.rank < b.rank end
+    return a.order < b.order
+  end)
+  for i, w in ipairs(work) do work[i] = w.text end
+  return join(work, ", ")
+end
+
+-- The picker's items for the repositories. At the end of a row is when you
+-- last talked with Claude Code there; below the name, the work going on, or
+-- else the branch when it is not the default one or has unpushed commits.
+local function repo_items(paths, history)
+  local places = {}
+  for _, path in ipairs(paths) do
+    places[#places + 1] = { path, "at", path }
+    places[#places + 1] = { path, "under", path .. DIR:gsub("/$", "") }
+    for _, dir in ipairs(history and history{ path = path, name = repo_name(path) } or {}) do
+      places[#places + 1] = { path, "at", dir }
+      places[#places + 1] = { path, "under", dir }
+    end
+  end
+  local times, sessions = facts.conversations(run, places), open_sessions(paths)
+
+  local rows, looked_at = {}, {}
+  for _, path in ipairs(paths) do
+    rows[#rows + 1] = { path = path, open = sessions[path] ~= nil, time = times[path] }
+    -- Git takes too long for every repository, so only for those in use
+    if sessions[path] or times[path] then looked_at[#looked_at + 1] = path end
+  end
+  sort_rows(rows)
+
+  local branches, now, items = facts.branches(run, looked_at), os.time(), {}
+  for i, r in ipairs(rows) do
+    local b = branches[r.path]
+    items[i] = {
+      id = r.path,
+      title = r.path:match("([^/]+/[^/]+)$") or r.path,
+      subtitle = r.open and work_in(r.path, sessions[r.path])
+        or (b and (not b.default or b.ahead > 0) and join({ b.branch, b.apart }, " · ") or nil),
+      icon = r.open and "terminal" or "folder",
+      detail = r.time and facts.ago(r.time, now) or nil,
+    }
+  end
+  return items
+end
+
+-- The picker's items for a repository's worktrees: how far each is from the
+-- default branch, and what Claude Code is doing in it, or when it last did.
+local function worktree_items(root, session_id)
+  local places, paths, rows = {}, {}, {}
+  local tabs = open_tabs(session_id)
+  for i, name in ipairs(worktree_names(root)) do
+    paths[i] = root .. DIR .. name
+    places[i] = { name, "at", paths[i] }
+    rows[i] = { name = name, path = paths[i], open = tabs[name] ~= nil }
+  end
+  local times = facts.conversations(run, places)
+  for _, r in ipairs(rows) do r.time = times[r.name] end
+  sort_rows(rows)
+
+  local branches, now, items = facts.branches(run, paths), os.time(), {}
+  for i, r in ipairs(rows) do
+    local state = r.open and claude_state(session_id, tabs[r.name]) or nil
+    local last = r.open and (state and state.word or "open") or (r.time and facts.ago(r.time, now))
+    items[i] = {
+      id = r.name,
+      title = r.name,
+      subtitle = state and state.message,
+      icon = "branch",
+      detail = join({ branches[r.path] and branches[r.path].apart, last }, " · "),
+    }
+  end
+  return items
+end
+
 -- What to do in a repository whose session is open: go there (first, so that
 -- Return alone does it), open a worktree it has, or make one by typing its
 -- name. Returns the worktree's name, "" to go there, or nil when cancelled.
 local function ask_worktree(root, repo, session_id)
   local here = "/" -- an id can't be empty, and no worktree has this name
-  local items = { { id = here, title = "Go to the session", icon = "terminal" } }
-  local tabs = open_tabs(session_id)
-  for _, name in ipairs(worktree_names(root)) do
-    items[#items + 1] = { id = name, title = name, icon = "branch", detail = tabs[name] and "open" or nil }
-  end
+  local items = worktree_items(root, session_id)
+  table.insert(items, 1, { id = here, title = "Go to the session", icon = "terminal" })
   local answer, why = rex.ui.pick{
     title = repo,
     placeholder = "New worktree's name",
@@ -438,6 +584,9 @@ end
 --              per line: a string for your login shell, or a list. Without
 --              it, only the focused pane's repository is offered; a path can
 --              be typed either way
+-- opts.history function(repo) returning more directories that conversations
+--              about a repository were held in or under; repo has path and
+--              name
 -- opts.base    what a new branch starts from, in the main checkout ("HEAD")
 -- opts.layout  function(wt) returning a rex.layout; wt has name, path,
 --              branch, root (the main checkout) and repo (its name)
@@ -464,7 +613,8 @@ function M.setup(opts)
     end
 
     local session_id, label = repo_session(root)
-    local window_id = there and open_tabs(session_id)[name]
+    local tab = there and open_tabs(session_id)[name]
+    local window_id = tab and tab.window_id
     if window_id then
       show(ctx, session_id, window_id)
     else
@@ -493,17 +643,12 @@ function M.setup(opts)
 
       local dir = args.repo
       if not dir then
-        local items = {}
-        for _, path in ipairs(choices(ctx, opts.repos)) do
-          items[#items + 1] = { id = path, title = path:match("([^/]+/[^/]+)$") or path,
-            subtitle = path, icon = "folder" }
-        end
         local why
         dir, why = rex.ui.pick{
           title = "Repository",
           placeholder = "Filter, or type a path",
           allow_other = true,
-          items = items,
+          items = repo_items(choices(ctx, opts.repos), opts.history),
         }
         if dir == nil then
           if why == "cancelled" then return end

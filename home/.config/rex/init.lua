@@ -40,6 +40,8 @@ package.path = plugin .. "?.lua;" .. plugin .. "?/init.lua;" .. package.path
 local worktree_tabs = require("rex-worktree-tabs")
 worktree_tabs.setup{
   repos = "ghq list --full-path",
+  -- Herdr's worktrees, where the work before Rex was done
+  history = function(repo) return { "~/.herdr/worktrees/" .. repo.name } end,
   layout = function(wt)
     local reviewr = [[command -v herdr-reviewr >/dev/null && exec herdr-reviewr; exec "$SHELL"]]
     return rex.layout.vertical(0.67,

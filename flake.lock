@@ -69,6 +69,22 @@
         "type": "github"
       }
     },
+    "claude-markdown-preview": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796976870,
+        "narHash": "sha256-FkEeLVCnUDsa5uiIW2l4lHYax9Gi8XzCId0IseQnk68=",
+        "owner": "babarot",
+        "repo": "claude-markdown-preview",
+        "rev": "3886617f8764ab765a49f4ead8fddfb0bcb14c3d",
+        "type": "github"
+      },
+      "original": {
+        "owner": "babarot",
+        "repo": "claude-markdown-preview",
+        "type": "github"
+      }
+    },
     "claude-recap": {
       "inputs": {
         "nixpkgs": [
@@ -270,6 +286,7 @@
         "agent-skills": "agent-skills",
         "babarot": "babarot",
         "claude-image-view": "claude-image-view",
+        "claude-markdown-preview": "claude-markdown-preview",
         "claude-recap": "claude-recap",
         "crit": "crit",
         "deadlink": "deadlink",

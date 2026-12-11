@@ -45,6 +45,10 @@
       url = "github:jarrodwatts/claude-image-view";
       flake = false;
     };
+    claude-markdown-preview = {
+      url = "github:babarot/claude-markdown-preview";
+      flake = false;
+    };
 
     # zsh plugins not in nixpkgs, sourced as-is
     enhancd = {

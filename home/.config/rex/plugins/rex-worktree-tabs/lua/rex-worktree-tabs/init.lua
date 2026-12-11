@@ -69,6 +69,8 @@ end
 
 local function exists(path) return run{ "test", "-d", path } ~= nil end
 
+local function repo_name(root) return root:match("([^/]+)/*$") or root end
+
 -- The session for a repository: owner/repo of its origin, the same for every
 -- clone, or the directory's name without one.
 local function session_label(root)
@@ -77,17 +79,22 @@ local function session_label(root)
   return label or root:match("([^/]+)$")
 end
 
+-- The session of a repository, or nil when it is not open.
+local function find_session(label)
+  local listed, err = rex.call("session.list", {})
+  if listed == nil then fail(err or "can't list the sessions") end
+  for _, s in ipairs(listed.sessions or {}) do
+    if s.label == label then return s.session_id end
+  end
+end
+
 -- The repository's session, made with a shell in the main checkout when
 -- there is none.
 local function repo_session(root)
   local label = session_label(root)
-  local listed, err = rex.call("session.list", {})
-  if listed == nil then fail(err or "can't list the sessions") end
-  for _, s in ipairs(listed.sessions or {}) do
-    if s.label == label then return s.session_id, label end
-  end
-  local made
-  made, err = rex.call("session.create", {
+  local found = find_session(label)
+  if found then return found, label end
+  local made, err = rex.call("session.create", {
     label = label,
     initial_windows = { {
       layout = rex.layout.block{ flavor = SHELL, options = { cwd = root } },
@@ -97,11 +104,36 @@ local function repo_session(root)
   return made.session_id, label
 end
 
--- Show a session in the app that ran the action. An agent or a script has
--- no app, and leaves what is on screen alone.
-local function show(ctx, session_id)
-  if ctx.client_id and session_id ~= ctx.session_id then
-    rex.client.queue("session.select", { session_id = session_id })
+-- Calls a rex.session function for a session that may not be the action's
+-- own. An app is attached to every session; `rex do` only to its own.
+local function in_session(method, args)
+  local result, err = method(args)
+  if result == nil and tostring(err):find("not attached", 1, true) then
+    rex.call("session.attach", { session_id = args.session_id })
+    result, err = method(args)
+  end
+  return result, err
+end
+
+-- The tabs that worktrees are open in, by the name on Claude Code's pane.
+local function open_tabs(session_id)
+  local tabs = {}
+  local view = in_session(rex.session.view, { session_id = session_id })
+  for _, w in ipairs(view and view.windows or {}) do
+    for _, layer in ipairs(w.layers) do
+      for _, b in ipairs(layer.blocks) do
+        if b.label then tabs[b.label] = tabs[b.label] or w.window_id end
+      end
+    end
+  end
+  return tabs
+end
+
+-- Show a session, and a tab in it if given, in the app that ran the action.
+-- An agent or a script has no app, and leaves what is on screen alone.
+local function show(ctx, session_id, window_id)
+  if ctx.client_id and (window_id or session_id ~= ctx.session_id) then
+    rex.client.queue("session.select", { session_id = session_id, window_id = window_id })
   end
 end
 
@@ -334,6 +366,65 @@ local function expand(path)
   return (run{ "sh", "-c", [[printf %s "$HOME"]] } or "~") .. path:sub(2)
 end
 
+-- Asks for a worktree's name until it is a good one. typed is what the field
+-- starts with. Returns nil when cancelled.
+local function ask_name(repo, typed)
+  local problem = typed and name_problem(typed)
+  while true do
+    local why
+    -- The title shares the line with what is typed, so it is kept short, and
+    -- what varies in length goes to the row below
+    typed, why = rex.ui.input{
+      title = "Worktree",
+      placeholder = "name (empty: make one up)",
+      value = typed,
+      confirm = problem and ("Try again: " .. problem) or ("Open in " .. repo),
+    }
+    if typed == nil then
+      if why == "cancelled" then return end
+      fail("can't ask for a name: " .. tostring(why))
+    end
+    local name = typed ~= "" and typed or generated_name()
+    problem = name_problem(name)
+    if not problem then return name end
+  end
+end
+
+-- The names of the worktrees kept where Claude Code looks for them.
+local function worktree_names(root)
+  local names = {}
+  local prefix = "worktree " .. root .. DIR
+  for line in (git(root, "worktree", "list", "--porcelain") or ""):gmatch("[^\n]+") do
+    local name = line:sub(1, #prefix) == prefix and line:sub(#prefix + 1)
+    if name and not name_problem(name) then names[#names + 1] = name end
+  end
+  return names
+end
+
+-- What to do in a repository whose session is open: go there ("", first, so
+-- that Return alone does it), open a worktree it has, or make one by typing
+-- its name. Returns nil when cancelled.
+local function ask_worktree(root, repo, session_id)
+  local items = { { id = "", title = "Go to the session", icon = "terminal" } }
+  local tabs = open_tabs(session_id)
+  for _, name in ipairs(worktree_names(root)) do
+    items[#items + 1] = { id = name, title = name, icon = "branch", detail = tabs[name] and "open" or nil }
+  end
+  local answer, why = rex.ui.pick{
+    title = repo,
+    placeholder = "New worktree's name",
+    allow_other = true,
+    items = items,
+  }
+  if answer == nil then
+    if why == "cancelled" then return end
+    fail("can't ask for a worktree: " .. tostring(why))
+  end
+  if type(answer) ~= "table" then return answer end
+  if answer.text ~= "" and name_problem(answer.text) then return ask_name(repo, answer.text) end
+  return answer.text
+end
+
 local function default_layout(wt)
   return rex.layout.horizontal(0.6, M.claude(wt), M.pane(wt))
 end
@@ -350,10 +441,42 @@ function M.setup(opts)
   local base = opts.base or "HEAD"
   local layout = opts.layout or default_layout
 
+  -- Goes to the worktree's tab, or opens one, making the worktree if needed.
+  local function open_worktree(ctx, root, name)
+    local wt = { name = name, root = root, repo = repo_name(root),
+      path = root .. DIR .. name, branch = BRANCH .. name }
+    local there = exists(wt.path)
+    if not there then
+      -- A branch left from before is checked out again, not reset
+      local known = git(root, "rev-parse", "--verify", "--quiet", "refs/heads/" .. wt.branch)
+      local _, err
+      if known then
+        _, err = git(root, "worktree", "add", wt.path, wt.branch)
+      else
+        _, err = git(root, "worktree", "add", "--no-track", "-b", wt.branch, wt.path, base)
+      end
+      if err then fail(err) end
+    end
+
+    local session_id, label = repo_session(root)
+    local window_id = there and open_tabs(session_id)[name]
+    if window_id then
+      show(ctx, session_id, window_id)
+    else
+      local w, err = in_session(rex.session.new_window, {
+        session_id = session_id, window_label = name, layout = layout(wt),
+      })
+      if w == nil then fail(err or "can't open a tab") end
+      window_id = w.window_id
+      show(ctx, session_id)
+    end
+    return { path = wt.path, branch = wt.branch, session = label, window_id = window_id }
+  end
+
   rex.action{
     name = "worktree_tabs_open_repo",
     title = "Worktree Tabs: Open Repository…",
-    description = "Go to a repository's session, or make it with a shell in the repository",
+    description = "Go to a repository's session or start a worktree in it, or make the session",
     keywords = "git project",
     args = { repo = "string?" },
     run = function(ctx, args)
@@ -385,7 +508,15 @@ function M.setup(opts)
         end
       end
 
-      local session_id, label = repo_session(main_checkout(dir))
+      local root = main_checkout(dir)
+      local open = not args.repo and find_session(session_label(root))
+      if open then
+        local name = ask_worktree(root, repo_name(root), open)
+        if name == nil then return end
+        if name ~= "" then return open_worktree(ctx, root, name) end
+      end
+
+      local session_id, label = repo_session(root)
       show(ctx, session_id)
       return { session_id = session_id, label = label }
     end,
@@ -401,62 +532,21 @@ function M.setup(opts)
       local dir = args.repo or pane_dir()
       local away = needs_hand_over(ctx)
       local root = away and dir or main_checkout(dir)
-      local repo = root:match("([^/]+)/*$") or root
 
-      local name, problem = args.name, nil
+      local name = args.name
       if name then
-        problem = name_problem(name)
+        local problem = name_problem(name)
         if problem then fail(problem) end
       else
-        local typed = ""
-        repeat
-          local why
-          -- The title shares the line with what is typed, so it is kept
-          -- short, and what varies in length goes to the row below
-          typed, why = rex.ui.input{
-            title = "Worktree",
-            placeholder = "name (empty: make one up)",
-            value = typed,
-            confirm = problem and ("Try again: " .. problem) or ("Open in " .. repo),
-          }
-          if typed == nil then
-            if why == "cancelled" then return end
-            fail("can't ask for a name: " .. tostring(why))
-          end
-          name = typed ~= "" and typed or generated_name()
-          problem = name_problem(name)
-        until not problem
+        name = ask_name(repo_name(root))
+        if name == nil then return end
       end
 
       if away then
         return hand_over(name, dir, "worktree_tabs_open", "name=" .. name, "repo=" .. dir)
       end
 
-      local wt = { name = name, root = root, repo = repo,
-        path = root .. DIR .. name, branch = BRANCH .. name }
-      if not exists(wt.path) then
-        -- A branch left from before is checked out again, not reset
-        local known = git(root, "rev-parse", "--verify", "--quiet", "refs/heads/" .. wt.branch)
-        local _, err
-        if known then
-          _, err = git(root, "worktree", "add", wt.path, wt.branch)
-        else
-          _, err = git(root, "worktree", "add", "--no-track", "-b", wt.branch, wt.path, base)
-        end
-        if err then fail(err) end
-      end
-
-      local session_id, label = repo_session(root)
-      local tab = { session_id = session_id, window_label = name, layout = layout(wt) }
-      local w, err = rex.session.new_window(tab)
-      if w == nil and tostring(err):find("not attached", 1, true) then
-        -- An app is attached to every session; `rex do` only to its own
-        rex.call("session.attach", { session_id = session_id })
-        w, err = rex.session.new_window(tab)
-      end
-      if w == nil then fail(err or "can't open a tab") end
-      show(ctx, session_id)
-      return { path = wt.path, branch = wt.branch, session = label, window_id = w.window_id }
+      return open_worktree(ctx, root, name)
     end,
   }
 end

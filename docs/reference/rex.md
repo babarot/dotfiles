@@ -10,7 +10,7 @@ Rex has no prefix of its own. init.lua puts Herdr's `ctrl+s` in front of the key
 
 | Key | Does | From | In Herdr |
 |---|---|---|---|
-| `cmd+n` | Pick a repository and go to its session, made if there is none | init.lua | `prefix+shift+n` |
+| `cmd+n` | Pick a repository and go to its session, made if there is none. If it is open, then pick: go there (Return), a new worktree (type its name) or one it has | init.lua | `prefix+shift+n` |
 | `ctrl+s shift+g`, `ctrl+cmd+n` | Ask for a name and open a worktree in a tab of its repository's session | init.lua | `prefix+shift+g` |
 
 ### Sessions and tabs

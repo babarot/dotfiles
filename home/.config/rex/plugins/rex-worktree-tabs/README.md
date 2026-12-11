@@ -11,7 +11,7 @@ alice/web              session, named after the repository
 └── new-header         worktree
 ```
 
-- `worktree_tabs_open_repo` picks a repository and goes to its session, making it if there is none.
+- `worktree_tabs_open_repo` picks a repository and goes to its session, making it if there is none. When the session is already open, it asks what to do there: Return goes to the session, typing a name starts a worktree, and choosing one of the repository's worktrees goes to its tab or opens one.
 - `worktree_tabs_open` asks for a name, creates a Git worktree and opens it in a tab of its repository's session, whichever session you are in.
 
 The worktree lives as long as the Claude Code session. `claude --worktree` removes a clean worktree when it exits and asks about one with changes; once the worktree is gone, the plugin closes the tab.
@@ -39,7 +39,7 @@ rex.bind("cmd+n", "worktree_tabs_open_repo")
 rex.bind("ctrl+cmd+n", "worktree_tabs_open")
 ```
 
-Run `rex config reload`. `cmd+n` is Rex's New Session, which stays in the command palette. `worktree_tabs_open` takes the repository from the directory of the focused pane. An empty name makes one up; the name of an existing worktree opens it again.
+Run `rex config reload`. `cmd+n` is Rex's New Session, which stays in the command palette. `worktree_tabs_open` takes the repository from the directory of the focused pane. An empty name makes one up; the name of an existing worktree goes to its tab, or opens one if it has none.
 
 Ignore `.claude/worktrees/` in Git, where the worktrees are made.
 

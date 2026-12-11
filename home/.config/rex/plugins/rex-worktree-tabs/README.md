@@ -29,6 +29,8 @@ web
   Which layout should I use?                            in its own words
 ```
 
+Claude Code running in the main checkout is listed under its branch, such as `main (waiting)`.
+
 Open repositories come first, then the ones you last talked with Claude Code about. `↑` and `↓` count commits against the default branch as last fetched.
 
 The worktree lives as long as the Claude Code session. `claude --worktree` removes a clean worktree when it exits and asks about one with changes; once the worktree is gone, the plugin closes the tab.

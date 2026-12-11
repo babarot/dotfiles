@@ -118,25 +118,26 @@ local function in_session(method, args)
 end
 
 -- The tabs that worktrees are open in, by the name on Claude Code's pane.
--- Each has its window_id, and the block_id of that pane. Also returns how many
--- tabs the session has in all.
+-- Each has its window_id, and the block_id of that pane. Also returns all the
+-- panes of the session, in the same form, and how many tabs it has.
 local function open_tabs(session_id)
-  local tabs = {}
+  local tabs, panes = {}, {}
   local view = in_session(rex.session.view, { session_id = session_id })
   for _, w in ipairs(view and view.windows or {}) do
     for _, layer in ipairs(w.layers) do
       for _, b in ipairs(layer.blocks) do
-        if b.label and not tabs[b.label] then
-          tabs[b.label] = { window_id = w.window_id, block_id = b.block_id }
-        end
+        local pane = { window_id = w.window_id, block_id = b.block_id }
+        panes[#panes + 1] = pane
+        if b.label and not tabs[b.label] then tabs[b.label] = pane end
       end
     end
   end
-  return tabs, #(view and view.windows or {})
+  return tabs, panes, #(view and view.windows or {})
 end
 
--- What Claude Code is doing in a tab of open_tabs: a word for it, how much it
+-- What Claude Code is doing in a pane of open_tabs: a word for it, how much it
 -- wants a look (1 the most), and its own words, if any. nil when it doesn't say.
+-- What it last said stays in the pane after it ends, so it has to be running.
 local STATES = {
   blocked = { word = "waiting", rank = 1 },
   error = { word = "error", rank = 2 },
@@ -144,13 +145,14 @@ local STATES = {
   working = { word = "working", rank = 4 },
   idle = { word = "idle", rank = 5 },
 }
-local function claude_state(session_id, tab)
+local function claude_state(session_id, pane)
   local status = rex.block.call("com.superlogical.terminal", "program_status",
-    { session_id = session_id, block_id = tab.block_id })
+    { session_id = session_id, block_id = pane.block_id })
   local found
   for _, r in ipairs(status and status.records or {}) do
     local state = STATES[r.state]
-    if state and (not found or state.rank < found.rank) then
+    if state and r.app == "claude-code" and (not found or state.rank < found.rank)
+      and (not r.owner or run{ "kill", "-0", tostring(r.owner.pid) }) then
       found = { word = state.word, rank = state.rank, message = r.msg ~= "" and r.msg or nil }
     end
   end
@@ -471,18 +473,36 @@ local function open_sessions(paths)
   return found
 end
 
--- The work going on in a session: the names of the worktrees open in it, the
--- ones that want a look first, with what Claude Code is doing unless idle.
--- Also returns how many tabs the session has.
-local function work_in(path, session_id)
-  local tabs, count = open_tabs(session_id)
-  local work = {}
-  for _, name in ipairs(worktree_names(path)) do
-    if tabs[name] then
-      local state = claude_state(session_id, tabs[name]) or { rank = STATES.idle.rank }
-      local word = state.rank < STATES.idle.rank and " (" .. state.word .. ")" or ""
-      work[#work + 1] = { text = name .. word, rank = state.rank, order = #work }
-    end
+-- The same for Claude Code outside the worktrees' tabs, which is in the main
+-- checkout: of several, the one that wants a look the most.
+local function main_state(session_id, names, tabs, panes)
+  local taken, found = {}, nil
+  for _, name in ipairs(names) do
+    if tabs[name] then taken[tabs[name].window_id] = true end
+  end
+  for _, pane in ipairs(panes) do
+    local state = not taken[pane.window_id] and claude_state(session_id, pane)
+    if state and (not found or state.rank < found.rank) then found = state end
+  end
+  return found
+end
+
+-- The work going on in a session: the names of the worktrees open in it, and
+-- the main checkout's branch if Claude Code runs there, the ones that want a
+-- look first, with what Claude Code is doing unless idle. Also returns how
+-- many tabs the session has.
+local function work_in(path, branch, session_id)
+  local tabs, panes, count = open_tabs(session_id)
+  local names, work = worktree_names(path), {}
+  local function add(name, state)
+    state = state or STATES.idle
+    local word = state.rank < STATES.idle.rank and " (" .. state.word .. ")" or ""
+    work[#work + 1] = { text = name .. word, rank = state.rank, order = #work }
+  end
+  local main = main_state(session_id, names, tabs, panes)
+  if main then add(branch, main) end
+  for _, name in ipairs(names) do
+    if tabs[name] then add(name, claude_state(session_id, tabs[name])) end
   end
   table.sort(work, function(a, b)
     if a.rank ~= b.rank then return a.rank < b.rank end
@@ -493,8 +513,9 @@ local function work_in(path, session_id)
 end
 
 -- The picker's items for the repositories. At the end of a row is how many tabs
--- it has open, and when you last talked with Claude Code there; below the name, the work going on, or
--- else the branch when it is not the default one or has unpushed commits.
+-- it has open, and when you last talked with Claude Code there; below the name,
+-- the work going on, or else the branch when it is not the default one or has
+-- unpushed commits.
 local function repo_items(paths, history)
   local places = {}
   for _, path in ipairs(paths) do
@@ -519,7 +540,7 @@ local function repo_items(paths, history)
   for i, r in ipairs(rows) do
     local b = branches[r.path]
     local work, count
-    if r.open then work, count = work_in(r.path, sessions[r.path]) end
+    if r.open then work, count = work_in(r.path, b and b.branch or "main checkout", sessions[r.path]) end
     items[i] = {
       id = r.path,
       title = r.path:match("([^/]+/[^/]+)$") or r.path,
@@ -535,10 +556,12 @@ end
 
 -- The picker's items for a repository's worktrees: how far each is from the
 -- default branch, and what Claude Code is doing in it, or when it last did.
+-- Also returns what it is doing in the main checkout.
 local function worktree_items(root, session_id)
   local places, paths, rows = {}, {}, {}
-  local tabs = open_tabs(session_id)
-  for i, name in ipairs(worktree_names(root)) do
+  local tabs, panes = open_tabs(session_id)
+  local names = worktree_names(root)
+  for i, name in ipairs(names) do
     paths[i] = root .. DIR .. name
     places[i] = { name, "at", paths[i] }
     rows[i] = { name = name, path = paths[i], open = tabs[name] ~= nil }
@@ -559,7 +582,7 @@ local function worktree_items(root, session_id)
       detail = join(" · ", branches[r.path] and branches[r.path].apart, last),
     }
   end
-  return items
+  return items, main_state(session_id, names, tabs, panes)
 end
 
 -- What to do in a repository whose session is open: go there (first, so that
@@ -567,8 +590,9 @@ end
 -- name. Returns the worktree's name, "" to go there, or nil when cancelled.
 local function ask_worktree(root, repo, session_id)
   local here = "/" -- an id can't be empty, and no worktree has this name
-  local items = worktree_items(root, session_id)
-  table.insert(items, 1, { id = here, title = "Go to the session", icon = "terminal" })
+  local items, main = worktree_items(root, session_id)
+  table.insert(items, 1, { id = here, title = "Go to the session", icon = "terminal",
+    subtitle = main and main.message, detail = main and main.word })
   local answer, why = rex.ui.pick{
     title = repo,
     placeholder = "New worktree's name",

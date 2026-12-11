@@ -62,6 +62,10 @@
 
     # Scripts of my own kept in gists, out of this repo's history; each is
     # its own input, so updating one moves no other
+    claude-shot = {
+      url = "git+https://gist.github.com/babarot/43be0cb2956d08ec846d8a6d31401742.git";
+      flake = false;
+    };
     deadlink = {
       url = "git+https://gist.github.com/babarot/5a253e61a992d99a5a5834d092dd25cd.git";
       flake = false;

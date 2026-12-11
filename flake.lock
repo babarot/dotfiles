@@ -105,6 +105,22 @@
         "url": "ssh://git@github.com/babarot/claude-recap"
       }
     },
+    "claude-shot": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796978299,
+        "narHash": "sha256-LSjhsTNpLygdqPyg4mYc43Gr8gDQTzKReVIcRUDfvo0=",
+        "ref": "refs/heads/main",
+        "rev": "0d3cb42e6f98d0978eb3aaa184a5b0b6a28bc030",
+        "revCount": 2,
+        "type": "git",
+        "url": "https://gist.github.com/babarot/43be0cb2956d08ec846d8a6d31401742.git"
+      },
+      "original": {
+        "type": "git",
+        "url": "https://gist.github.com/babarot/43be0cb2956d08ec846d8a6d31401742.git"
+      }
+    },
     "crit": {
       "inputs": {
         "nixpkgs": [
@@ -288,6 +304,7 @@
         "claude-image-view": "claude-image-view",
         "claude-markdown-preview": "claude-markdown-preview",
         "claude-recap": "claude-recap",
+        "claude-shot": "claude-shot",
         "crit": "crit",
         "deadlink": "deadlink",
         "enhancd": "enhancd",

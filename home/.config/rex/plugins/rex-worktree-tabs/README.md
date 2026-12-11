@@ -18,7 +18,7 @@ Both lists of `worktree_tabs_open_repo` show where the work is:
 
 ```text
 Repository
-  alice/web                                   5m ago    last conversation with Claude Code
+  alice/web                          3 tabs · 5m ago    tabs open, and the last conversation with Claude Code
   new-header (waiting), fix-login (working)             worktrees open in it
   alice/notes                                 3d ago
   draft · ↑2                                            not on the default branch, or not pushed

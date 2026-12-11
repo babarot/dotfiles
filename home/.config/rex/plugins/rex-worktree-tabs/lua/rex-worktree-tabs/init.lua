@@ -118,7 +118,8 @@ local function in_session(method, args)
 end
 
 -- The tabs that worktrees are open in, by the name on Claude Code's pane.
--- Each has its window_id, and the block_id of that pane.
+-- Each has its window_id, and the block_id of that pane. Also returns how many
+-- tabs the session has in all.
 local function open_tabs(session_id)
   local tabs = {}
   local view = in_session(rex.session.view, { session_id = session_id })
@@ -131,7 +132,7 @@ local function open_tabs(session_id)
       end
     end
   end
-  return tabs
+  return tabs, #(view and view.windows or {})
 end
 
 -- What Claude Code is doing in a tab of open_tabs: a word for it, how much it
@@ -431,9 +432,12 @@ local function worktree_names(root)
   return names
 end
 
-local function join(parts, separator)
+-- The parts that are there, joined; nil when none is. They are arguments and
+-- not a list, as a nil would end a list early.
+local function join(separator, ...)
   local kept = {}
-  for _, p in ipairs(parts) do
+  for i = 1, select("#", ...) do
+    local p = select(i, ...)
     if p and p ~= "" then kept[#kept + 1] = p end
   end
   return #kept > 0 and table.concat(kept, separator) or nil
@@ -469,8 +473,10 @@ end
 
 -- The work going on in a session: the names of the worktrees open in it, the
 -- ones that want a look first, with what Claude Code is doing unless idle.
+-- Also returns how many tabs the session has.
 local function work_in(path, session_id)
-  local tabs, work = open_tabs(session_id), {}
+  local tabs, count = open_tabs(session_id)
+  local work = {}
   for _, name in ipairs(worktree_names(path)) do
     if tabs[name] then
       local state = claude_state(session_id, tabs[name]) or { rank = STATES.idle.rank }
@@ -483,11 +489,11 @@ local function work_in(path, session_id)
     return a.order < b.order
   end)
   for i, w in ipairs(work) do work[i] = w.text end
-  return join(work, ", ")
+  return #work > 0 and table.concat(work, ", ") or nil, count
 end
 
--- The picker's items for the repositories. At the end of a row is when you
--- last talked with Claude Code there; below the name, the work going on, or
+-- The picker's items for the repositories. At the end of a row is how many tabs
+-- it has open, and when you last talked with Claude Code there; below the name, the work going on, or
 -- else the branch when it is not the default one or has unpushed commits.
 local function repo_items(paths, history)
   local places = {}
@@ -512,13 +518,16 @@ local function repo_items(paths, history)
   local branches, now, items = facts.branches(run, looked_at), os.time(), {}
   for i, r in ipairs(rows) do
     local b = branches[r.path]
+    local work, count
+    if r.open then work, count = work_in(r.path, sessions[r.path]) end
     items[i] = {
       id = r.path,
       title = r.path:match("([^/]+/[^/]+)$") or r.path,
-      subtitle = r.open and work_in(r.path, sessions[r.path])
-        or (b and (not b.default or b.ahead > 0) and join({ b.branch, b.apart }, " · ") or nil),
+      subtitle = work
+        or (b and (not b.default or b.ahead > 0) and join(" · ", b.branch, b.apart) or nil),
       icon = r.open and "terminal" or "folder",
-      detail = r.time and facts.ago(r.time, now) or nil,
+      detail = join(" · ", count and count .. (count == 1 and " tab" or " tabs"),
+        r.time and facts.ago(r.time, now)),
     }
   end
   return items
@@ -547,7 +556,7 @@ local function worktree_items(root, session_id)
       title = r.name,
       subtitle = state and state.message,
       icon = "branch",
-      detail = join({ branches[r.path] and branches[r.path].apart, last }, " · "),
+      detail = join(" · ", branches[r.path] and branches[r.path].apart, last),
     }
   end
   return items

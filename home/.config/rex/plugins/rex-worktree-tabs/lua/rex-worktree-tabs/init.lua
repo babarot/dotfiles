@@ -521,7 +521,7 @@ local function work_in(path, branch, session_id)
 end
 
 -- The picker's items for the repositories. At the end of a row is how many tabs
--- it has open, and when you last talked with Claude Code there; below the name,
+-- it has open, and when you last talked with an agent there; below the name,
 -- the work going on, or else the branch when it is not the default one or has
 -- unpushed commits.
 local function repo_items(paths, history)
@@ -534,7 +534,8 @@ local function repo_items(paths, history)
       places[#places + 1] = { path, "under", dir }
     end
   end
-  local times, sessions = facts.conversations(run, places), open_sessions(paths)
+  local times, agents = facts.conversations(run, places)
+  local sessions = open_sessions(paths)
 
   local rows, looked_at = {}, {}
   for _, path in ipairs(paths) do
@@ -556,7 +557,7 @@ local function repo_items(paths, history)
         or (b and (not b.default or b.ahead > 0) and join(" · ", b.branch, b.apart) or nil),
       icon = r.open and "terminal" or "folder",
       detail = join(" · ", count and count .. (count == 1 and " tab" or " tabs"),
-        r.time and facts.ago(r.time, now)),
+        r.time and join(" ", agents[r.path], facts.ago(r.time, now))),
     }
   end
   return items
@@ -564,7 +565,7 @@ end
 
 -- The picker's items for a repository's worktrees: how far each is from the
 -- default branch, and what the agent in it is doing, or when you last talked
--- with Claude Code there.
+-- with one there.
 -- Also returns what it is doing in the main checkout.
 local function worktree_items(root, session_id)
   local places, paths, rows = {}, {}, {}
@@ -575,14 +576,14 @@ local function worktree_items(root, session_id)
     places[i] = { name, "at", paths[i] }
     rows[i] = { name = name, path = paths[i], open = tabs[name] ~= nil }
   end
-  local times = facts.conversations(run, places)
+  local times, agents = facts.conversations(run, places)
   for _, r in ipairs(rows) do r.time = times[r.name] end
   sort_rows(rows)
 
   local branches, now, items = facts.branches(run, paths), os.time(), {}
   for i, r in ipairs(rows) do
     local state = r.open and tab_state(session_id, tabs[r.name], panes) or nil
-    local last = r.open and (state and join(" ", state.app, state.word) or "open") or (r.time and facts.ago(r.time, now))
+    local last = r.open and (state and join(" ", state.app, state.word) or "open") or (r.time and join(" ", agents[r.name], facts.ago(r.time, now)))
     items[i] = {
       id = r.name,
       title = r.name,

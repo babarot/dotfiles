@@ -18,7 +18,7 @@ Both lists of `worktree_tabs_open_repo` show where the work is:
 
 ```text
 Repository
-  alice/web                          3 tabs · 5m ago    tabs open, and the last conversation with Claude Code
+  alice/web                          3 tabs · 5m ago    tabs open, and the last conversation with an agent
   new-header (waiting), fix-login (working)             worktrees open in it
   alice/notes                                 3d ago
   draft · ↑2                                            not on the default branch, or not pushed
@@ -29,9 +29,9 @@ web
   Which layout should I use?                            in its own words
 ```
 
-An agent running in the main checkout is listed under its branch, such as `main (waiting)`. Other agents than Claude Code go by name, such as `main (codex waiting)`: any program that reports to Rex through its [Program Status Protocol](https://www.superlogical.com/rex/docs/build/program-status.md) is shown, which Codex and Copilot CLI do. The time of the last conversation is Claude Code's alone.
+An agent running in the main checkout is listed under its branch, such as `main (waiting)`. Other agents than Claude Code go by name, such as `main (codex waiting)`: any program that reports to Rex through its [Program Status Protocol](https://www.superlogical.com/rex/docs/build/program-status.md) is shown, which Codex and Copilot CLI do. The time is that of the last conversation with Claude Code, Codex or Copilot CLI, the latter two by name (`codex 8d ago`). Runs of `codex exec` don't count, as another agent often starts them.
 
-Open repositories come first, then the ones you last talked with Claude Code about. `↑` and `↓` count commits against the default branch as last fetched.
+Open repositories come first, then the ones you last talked with an agent about. `↑` and `↓` count commits against the default branch as last fetched.
 
 The worktree lives as long as the Claude Code session. `claude --worktree` removes a clean worktree when it exits and asks about one with changes; once the worktree is gone, the plugin closes the tab.
 

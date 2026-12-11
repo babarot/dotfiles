@@ -44,16 +44,16 @@ A split starts in the directory of the focused pane. Rex has no directory per ta
 
 `ctrl+s ctrl+r` reloads init.lua.
 
-## worktree-tab
+## rex-worktree-tabs
 
-The plugin behind the repository and worktree keys, kept whole in [plugins/worktree-tab](../../home/.config/rex/plugins/worktree-tab) so it can move to its own repository; its [README](../../home/.config/rex/plugins/worktree-tab/README.md) has the options and limits. init.lua gives it the layout of Herdr's worktree spaces: Claude Code top left, reviewr top right, a shell below.
+The plugin behind the repository and worktree keys, kept whole in [plugins/rex-worktree-tabs](../../home/.config/rex/plugins/rex-worktree-tabs) so it can move to its own repository; its [README](../../home/.config/rex/plugins/rex-worktree-tabs/README.md) has the options and limits. init.lua gives it the layout of Herdr's worktree spaces: Claude Code top left, reviewr top right, a shell below.
 
 Rex's own New Session, for one that belongs to no repository, is in the palette (`shift+cmd+p`).
 
 It also works from a shell or an agent, in a pane of the repository:
 
 ```bash
-rex do worktree_tab name=fix-login
+rex do worktree_tabs_open name=fix-login
 ```
 
 ## Not in Rex

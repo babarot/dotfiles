@@ -31,23 +31,22 @@ rex.bind("ctrl+-", "pane.send_key", { key = "ctrl+shift+-" }) -- 0x1f
 -- A session per repository, and in it a tab per worktree. cmd+n picks the
 -- repository instead of making an unnamed session, which stays in the
 -- palette as New Session. The worktree tab is on the key Herdr has for it
--- (prefix+shift+g) too, laid out
--- as Herdr's worktree spaces are: Claude Code top left, reviewr top right, a
--- shell across the bottom. reviewr is Herdr's companion, so where it is gone
--- its pane is a shell. The plugin is kept whole in plugins/worktree-tab, to
--- be moved to a repository of its own later.
-local plugin = assert(package.path:match("^(.-)%?%.lua;")) .. "plugins/worktree-tab/lua/"
+-- (prefix+shift+g) too, laid out as Herdr's worktree spaces are: Claude Code
+-- top left, reviewr top right, a shell across the bottom. reviewr is Herdr's
+-- companion, so where it is gone its pane is a shell. The plugin is kept whole
+-- in plugins/rex-worktree-tabs, to be moved to a repository of its own later.
+local plugin = assert(package.path:match("^(.-)%?%.lua;")) .. "plugins/rex-worktree-tabs/lua/"
 package.path = plugin .. "?.lua;" .. plugin .. "?/init.lua;" .. package.path
-local worktree_tab = require("worktree_tab")
-worktree_tab.setup{
+local worktree_tabs = require("rex-worktree-tabs")
+worktree_tabs.setup{
   repos = "ghq list --full-path",
   layout = function(wt)
     local reviewr = [[command -v herdr-reviewr >/dev/null && exec herdr-reviewr; exec "$SHELL"]]
     return rex.layout.vertical(0.67,
-      rex.layout.horizontal(0.5, worktree_tab.claude(wt), worktree_tab.pane(wt, reviewr)),
-      worktree_tab.pane(wt))
+      rex.layout.horizontal(0.5, worktree_tabs.claude(wt), worktree_tabs.pane(wt, reviewr)),
+      worktree_tabs.pane(wt))
   end,
 }
-rex.bind("ctrl+s>shift+g", "worktree_tab")
-rex.bind("ctrl+cmd+n", "worktree_tab")
-rex.bind("cmd+n", "open_repo")
+rex.bind("ctrl+s>shift+g", "worktree_tabs_open")
+rex.bind("ctrl+cmd+n", "worktree_tabs_open")
+rex.bind("cmd+n", "worktree_tabs_open_repo")

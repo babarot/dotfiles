@@ -1,4 +1,4 @@
--- worktree-tab: a Rex session per repository, and in it a tab per Git
+-- rex-worktree-tabs: a Rex session per repository, and in it a tab per Git
 -- worktree, with Claude Code and whatever other panes you lay out.
 --
 -- A session is named after its repository (owner/repo) and starts with a
@@ -19,7 +19,7 @@ local SHELL = "com.superlogical.terminal.shell"
 local DIR = "/.claude/worktrees/"
 local BRANCH = "worktree-"
 
-local function fail(message) error("worktree_tab: " .. message, 0) end
+local function fail(message) error("rex-worktree-tabs: " .. message, 0) end
 
 -- Run a command on the session's host. Returns trimmed output, or nil and
 -- the error text. Rex servers before 1.0.2 have no rex.exec.session; the
@@ -181,7 +181,7 @@ kept_elsewhere() {
 keep() {
   server window new "${path##*/}" -s "$session" --focus=false -- sh -c \
     'sleep 1; printf "\033]777;notify;%s;%s\007" "$1" "$2"; sleep 2' \
-    worktree-tab "Worktree ${path##*/} is kept" "$1"
+    rex-worktree-tabs "Worktree ${path##*/} is kept" "$1"
   exit
 }
 
@@ -246,7 +246,7 @@ exec 9>/dev/null
 if pipe=$(mktemp -d) && mkfifo "$pipe/p"; then
   # In a process group of its own: Rex kills the pane's
   set -m
-  (trap '' HUP; cd / && exec sh -c "$clean_up" worktree-tab "$root" "$path" "$branch") \
+  (trap '' HUP; cd / && exec sh -c "$clean_up" rex-worktree-tabs "$root" "$path" "$branch") \
     <"$pipe/p" >/dev/null 2>&1 &
   set +m
   exec 9>"$pipe/p"
@@ -273,7 +273,7 @@ fi
 
 -- The pane Claude Code runs in. args is a list of more arguments for it.
 function M.claude(wt, args)
-  local command = { "sh", "-c", CLAUDE, "worktree-tab", wt.root, wt.path, wt.branch,
+  local command = { "sh", "-c", CLAUDE, "rex-worktree-tabs", wt.root, wt.path, wt.branch,
     CLOSE_TAB, CLEAN_UP, "claude", "--worktree", wt.name }
   for _, a in ipairs(args or {}) do command[#command + 1] = a end
   return rex.layout.block{
@@ -303,7 +303,7 @@ local function hand_over(label, dir, ...)
     window_label = label,
     layout = rex.layout.block{
       flavor = SHELL,
-      options = { cwd = dir, command = { "sh", "-c", HAND_OVER, "worktree-tab", ... } },
+      options = { cwd = dir, command = { "sh", "-c", HAND_OVER, "rex-worktree-tabs", ... } },
     },
   }
   if w == nil then fail(err or "can't open a tab") end
@@ -319,7 +319,7 @@ local function choices(ctx, repos)
   end
   if type(repos) == "string" then
     -- A login shell, as the Rex server may have been started without your PATH
-    repos = { "sh", "-c", [[exec "${SHELL:-sh}" -lc "$1"]], "worktree-tab", repos }
+    repos = { "sh", "-c", [[exec "${SHELL:-sh}" -lc "$1"]], "rex-worktree-tabs", repos }
   end
   local out, err = run(repos)
   if out == nil then fail("can't list the repositories: " .. err) end
@@ -351,14 +351,14 @@ function M.setup(opts)
   local layout = opts.layout or default_layout
 
   rex.action{
-    name = "open_repo",
-    title = "Repository: Open Its Session…",
+    name = "worktree_tabs_open_repo",
+    title = "Worktree Tabs: Open Repository…",
     description = "Go to a repository's session, or make it with a shell in the repository",
     keywords = "git project",
     args = { repo = "string?" },
     run = function(ctx, args)
       if needs_hand_over(ctx) then
-        return hand_over("open repo", nil, "open_repo", args.repo and "repo=" .. args.repo)
+        return hand_over("open repo", nil, "worktree_tabs_open_repo", args.repo and "repo=" .. args.repo)
       end
 
       local dir = args.repo
@@ -392,8 +392,8 @@ function M.setup(opts)
   }
 
   rex.action{
-    name = "worktree_tab",
-    title = "Worktree: Open in a New Tab…",
+    name = "worktree_tabs_open",
+    title = "Worktree Tabs: Open Worktree…",
     description = "Create a Git worktree, or reopen one, and start Claude Code in it",
     keywords = "git claude",
     args = { name = "string?", repo = "string?" },
@@ -427,7 +427,7 @@ function M.setup(opts)
       end
 
       if away then
-        return hand_over(name, dir, "worktree_tab", "name=" .. name, "repo=" .. dir)
+        return hand_over(name, dir, "worktree_tabs_open", "name=" .. name, "repo=" .. dir)
       end
 
       local wt = { name = name, root = root, repo = repo,

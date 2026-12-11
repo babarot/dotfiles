@@ -370,7 +370,7 @@ function M.setup(opts)
         end
         local why
         dir, why = rex.ui.pick{
-          title = "Open repository",
+          title = "Repository",
           placeholder = "Filter, or type a path",
           allow_other = true,
           items = items,
@@ -411,11 +411,13 @@ function M.setup(opts)
         local typed = ""
         repeat
           local why
+          -- The title shares the line with what is typed, so it is kept
+          -- short, and what varies in length goes to the row below
           typed, why = rex.ui.input{
-            title = problem and ("Name: " .. problem) or ("New worktree in " .. repo),
+            title = "Worktree",
             placeholder = "name (empty: make one up)",
             value = typed,
-            confirm = "Open Worktree",
+            confirm = problem and ("Try again: " .. problem) or ("Open in " .. repo),
           }
           if typed == nil then
             if why == "cancelled" then return end

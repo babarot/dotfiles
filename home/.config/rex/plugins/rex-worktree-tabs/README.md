@@ -29,7 +29,7 @@ web
   Which layout should I use?                            in its own words
 ```
 
-Claude Code running in the main checkout is listed under its branch, such as `main (waiting)`.
+An agent running in the main checkout is listed under its branch, such as `main (waiting)`. Other agents than Claude Code go by name, such as `main (codex waiting)`: any program that reports to Rex through its [Program Status Protocol](https://www.superlogical.com/rex/docs/build/program-status.md) is shown, which Codex and Copilot CLI do. The time of the last conversation is Claude Code's alone.
 
 Open repositories come first, then the ones you last talked with Claude Code about. `↑` and `↓` count commits against the default branch as last fetched.
 

@@ -48,7 +48,7 @@ A split starts in the directory of the focused pane. Rex has no directory per ta
 
 The plugin behind the repository and worktree keys, kept whole in [plugins/rex-worktree-tabs](../../home/.config/rex/plugins/rex-worktree-tabs) so it can move to its own repository; its [README](../../home/.config/rex/plugins/rex-worktree-tabs/README.md) has the options and limits. init.lua gives it the layout of Herdr's worktree spaces: Claude Code top left, reviewr top right, a shell below.
 
-Rex's own New Session, for one that belongs to no repository, is in the palette (`shift+cmd+p`).
+Rex's own New Session, for one that belongs to no repository, is in the palette (`shift+cmd+p`). So is New Window: init.lua takes its `shift+cmd+n` away, as it is too easy to hit for `cmd+n` or `ctrl+cmd+n`.
 
 It also works from a shell or an agent, in a pane of the repository:
 

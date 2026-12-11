@@ -50,3 +50,5 @@ worktree_tabs.setup{
 rex.bind("ctrl+s>shift+g", "worktree_tabs_open")
 rex.bind("ctrl+cmd+n", "worktree_tabs_open")
 rex.bind("cmd+n", "worktree_tabs_open_repo")
+-- New Window, a slip away from the keys above. It stays in the palette.
+rex.unbind("shift+cmd+n", "client.window.new")

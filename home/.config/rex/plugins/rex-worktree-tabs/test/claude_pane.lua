@@ -26,9 +26,13 @@ esac
 S.write(bin .. "/claude", [[#!/bin/sh
 echo "$*" >"$STATE/args"
 if [ "$1" != --worktree ]; then
+  # Answers as told, and waits to be ended
   echo "plain in $PWD" >>"$STATE/plain"
   touch "$STATE/trusted"
-  exit
+  [ -f "$STATE/answer" ] && cp "$STATE/answer" "$HOME/.claude.json"
+  [ -f "$STATE/answer" ] || exit
+  trap 'echo ended >>"$STATE/plain"; exit 143' TERM
+  while :; do sleep 0.1; done
 fi
 root=$PWD
 cd ".claude/worktrees/$2"
@@ -110,12 +114,25 @@ test("Claude Code fails at once: it is started plainly in the main checkout to a
   S.eq(S.read(state .. "/plain"), "plain in " .. web .. "\n")
 end)
 
+test("the plain one is ended once the repository is trusted", function()
+  S.write(S.tmp .. "/answer", '{"projects":{"' .. S.tmp .. '/src/alice/web":{"hasTrustDialogAccepted":true}}}')
+  local got, _, web = pane{
+    setup = 'cp "$TMP/answer" "$TMP/state/answer"',
+    hangs = '[ -f "$STATE/trusted" ] || { echo "not trusted"; exit 1; }; touch "$STATE/again"; ' .. HANG,
+    closing = 'until [ -f "$STATE/again" ]; do sleep 0.1; done; rm "$STATE/tab"',
+  }
+  S.eq(got, GONE)
+  S.eq(S.read(state .. "/plain"), "plain in " .. web .. "\nended\n")
+  S.sh('rm -f "$HOME/.claude.json" "$TMP/answer"')
+end)
+
 test("Claude Code fails twice: the messages stay, with a shell", function()
   local got, printed = pane{ claude = "echo 'not trusted'; exit 3" }
   S.eq(got, { worktree = true, branch = true })
   S.eq(printed, table.concat({ "not trusted", "",
     "Claude Code didn't start in the worktree. It starts in the main checkout",
-    "now, to ask what it needs, such as trusting the folder; exit it to go on.", "",
+    "now, to ask whether to trust the folder, and ends once that is answered.",
+    "If it asks something else, answer and exit it to go on.", "",
     "not trusted", "claude exited with status 3; the worktree is kept" }, "\n"))
 end)
 

@@ -36,13 +36,36 @@ status=$?
 
 # Claude Code only: one that fails at once never got to work, most often as
 # the repository was never trusted, which --worktree doesn't ask but refuses.
-# Started plainly in the main checkout it asks; then it is tried again, once.
+# Started plainly in the main checkout it asks, and is ended as soon as the
+# answer is in its settings, so that nothing is done there by mistake; then it
+# is tried again, once.
 if [ -z "$killed" ] && [ "$status" -ne 0 ] && [ $(($(date +%s) - since)) -lt 15 ]; then
   echo
   echo "Claude Code didn't start in the worktree. It starts in the main checkout"
-  echo "now, to ask what it needs, such as trusting the folder; exit it to go on."
+  echo "now, to ask whether to trust the folder, and ends once that is answered."
+  echo "If it asks something else, answer and exit it to go on."
   echo
-  (cd "$root" && "$1") 9>&-
+  # Only that one is ended, by the pid it leaves in $plain: this shell has
+  # other children, clean-up.sh among them
+  plain=$(mktemp)
+  # shellcheck disable=SC2016 # for the sh and perl below
+  sh -c '
+    while sleep 1; do
+      perl -MJSON::PP -e '\''
+        local $/;
+        open my $f, "<", ($ENV{CLAUDE_CONFIG_DIR} || $ENV{HOME}) . "/.claude.json" or exit 1;
+        my $p = eval { decode_json(<$f>)->{projects}{$ARGV[0]} };
+        exit !($p && $p->{hasTrustDialogAccepted});
+      '\'' "$2" || continue
+      pid=$(cat "$1")
+      [ -z "$pid" ] || kill -TERM "$pid"
+      exit
+    done
+  ' rex-worktree-tabs "$plain" "$root" 9>&- &
+  trusted=$!
+  sh -c 'echo "$$" >"$1"; cd "$2" && exec "$3"' rex-worktree-tabs "$plain" "$root" "$1" 9>&-
+  kill "$trusted" 2>/dev/null
+  rm -f "$plain"
   [ -n "$killed" ] || {
     "$@" 9>&-
     status=$?

@@ -25,10 +25,14 @@ esac
 -- Locks its worktree as Claude Code does, and runs the test's script in it
 S.write(bin .. "/claude", [[#!/bin/sh
 echo "$*" >"$STATE/args"
-[ "$1" = --worktree ] || exit 9
+if [ "$1" != --worktree ]; then
+  echo "plain in $PWD" >>"$STATE/plain"
+  touch "$STATE/trusted"
+  exit
+fi
 root=$PWD
 cd ".claude/worktrees/$2"
-git worktree lock --reason "claude session $2 (pid $$ start now)" .
+git worktree lock --reason "claude session $2 (pid $$ start now)" . 2>/dev/null
 touch "$STATE/up"
 . "$STATE/script"
 ]])
@@ -100,10 +104,19 @@ test("Claude Code exits and keeps it: the tab stays, without a word", function()
   S.eq(pane{ claude = "exit 0" }, { worktree = true, branch = true })
 end)
 
-test("Claude Code fails: the message stays, with a shell", function()
+test("Claude Code fails at once: it is started plainly in the main checkout to ask, and tried again", function()
+  local got, _, web = pane{ hangs = '[ -f "$STATE/trusted" ] || { echo "not trusted"; exit 1; }; ' .. HANG }
+  S.eq(got, GONE)
+  S.eq(S.read(state .. "/plain"), "plain in " .. web .. "\n")
+end)
+
+test("Claude Code fails twice: the messages stay, with a shell", function()
   local got, printed = pane{ claude = "echo 'not trusted'; exit 3" }
   S.eq(got, { worktree = true, branch = true })
-  S.eq(printed, "not trusted\nclaude exited with status 3; the worktree is kept")
+  S.eq(printed, table.concat({ "not trusted", "",
+    "Claude Code didn't start in the worktree. It starts in the main checkout",
+    "now, to ask what it needs, such as trusting the folder; exit it to go on.", "",
+    "not trusted", "claude exited with status 3; the worktree is kept" }, "\n"))
 end)
 
 test("closing the tab removes a worktree with nothing in it", function()

@@ -4,8 +4,8 @@
 #
 # $1: main checkout, $2: worktree path, $3: branch, $4: the text of
 # close-tab.lua, $5: that of clean-up.sh, the rest: the claude command.
-# A failed start (a repository whose trust dialog was never answered, say)
-# leaves a shell, so that its message can be read and acted on.
+# A start that fails twice leaves a shell, so that the message can be read
+# and acted on.
 
 root=$1 path=$2 branch=$3 close_tab=$4 clean_up=$5
 shift 5
@@ -30,8 +30,24 @@ fi
 # must not take that for an exit of its own
 killed=
 trap 'killed=1' HUP
+since=$(date +%s)
 "$@" 9>&-
 status=$?
+
+# Claude Code only: one that fails at once never got to work, most often as
+# the repository was never trusted, which --worktree doesn't ask but refuses.
+# Started plainly in the main checkout it asks; then it is tried again, once.
+if [ -z "$killed" ] && [ "$status" -ne 0 ] && [ $(($(date +%s) - since)) -lt 15 ]; then
+  echo
+  echo "Claude Code didn't start in the worktree. It starts in the main checkout"
+  echo "now, to ask what it needs, such as trusting the folder; exit it to go on."
+  echo
+  (cd "$root" && "$1") 9>&-
+  [ -n "$killed" ] || {
+    "$@" 9>&-
+    status=$?
+  }
+fi
 [ -z "$killed" ] && [ "$status" -eq 0 ] && echo exited >&9
 exec 9>&-
 [ -z "$killed" ] || exit "$status"

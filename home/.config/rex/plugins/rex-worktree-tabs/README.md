@@ -123,7 +123,7 @@ They need Lua 5.1, Git, Perl and `lsof`, but no Rex, and touch nothing outside a
 ## Limits
 
 - A session is found by its name: `owner/repo` from the `origin` remote, or the directory's name without one. Rename it and the next use makes another, so agents should not rename sessions (`rex skill setup --session-naming=false`).
-- Start `claude` once in a new repository before using this, to answer its trust dialog. Until then the Claude pane shows the error and a shell.
+- In a repository Claude Code was never trusted in, `claude --worktree` refuses to start. The Claude pane then starts `claude` in the main checkout, where it asks; exit it, and Claude Code starts in the worktree.
 - Closing only Claude Code's pane keeps the worktree, and so does closing the tab where `lsof` is missing. Open it again by name and exit.
 - After a Rex server restart, Rex resumes Claude Code itself, which still cleans up on exit, but the tab no longer closes with it, and closing the tab keeps the worktree.
 - Ignored files named in `.worktreeinclude` are not copied, as the worktree is not made by Claude Code.

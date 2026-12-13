@@ -297,6 +297,26 @@
         "url": "https://gist.github.com/babarot/c2c3436e248b21ee3c542dc3b8ead46a.git"
       }
     },
+    "rex-workspaces": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797150461,
+        "narHash": "sha256-hR9pRe0z2pYwJaw+fo08rLXbJ+6sd6aHJUe7mRPTHYM=",
+        "owner": "babarot",
+        "repo": "rex-workspaces",
+        "rev": "7e6a6014b2f597813553897d06d20408a80d2dd4",
+        "type": "github"
+      },
+      "original": {
+        "owner": "babarot",
+        "repo": "rex-workspaces",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "agent-skills": "agent-skills",
@@ -315,6 +335,7 @@
         "nix-homebrew": "nix-homebrew",
         "nixpkgs": "nixpkgs",
         "repo-cleanup": "repo-cleanup",
+        "rex-workspaces": "rex-workspaces",
         "treefmt-nix": "treefmt-nix",
         "zsh-mini-prompt": "zsh-mini-prompt"
       }

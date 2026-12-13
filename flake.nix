@@ -40,6 +40,14 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # The Rex plugin and its CLI, from one package. No release yet: it
+    # follows main, as flake.lock pins it; `nix flake update rex-workspaces`
+    # takes the latest
+    rex-workspaces = {
+      url = "github:babarot/rex-workspaces";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # Claude Code mods (plugins of hooks modules), loaded as-is
     claude-image-view = {
       url = "github:jarrodwatts/claude-image-view";

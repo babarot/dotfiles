@@ -55,3 +55,7 @@ regal/latest_version.json
 
 # minitube's claude-check: a Claude Code OAuth token, written by hand
 minitube/claude-check.env
+
+# The loader of the Rex plugin rex-workspaces, with store paths in it
+# (nix/home-manager/tools/rex-workspaces.nix)
+rex/plugins/rex-workspaces.lua

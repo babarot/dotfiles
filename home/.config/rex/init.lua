@@ -28,29 +28,34 @@ rex.bind("ctrl+7", "pane.send_key", { key = "ctrl+shift+-" }) -- 0x1f
 rex.bind("ctrl+8", "pane.send_key", { key = "backspace" })    -- 0x7f
 rex.bind("ctrl+-", "pane.send_key", { key = "ctrl+shift+-" }) -- 0x1f
 
--- A session per repository, and in it a tab per worktree. cmd+n picks the
--- repository instead of making an unnamed session, which stays in the
--- palette as New Session. The worktree tab is on the key Herdr has for it
--- (prefix+shift+g) too, laid out as Herdr's worktree spaces are: Claude Code
--- top left, reviewr top right, a shell across the bottom. reviewr is Herdr's
--- companion, so where it is gone its pane is a shell. The plugin is kept whole
--- in plugins/rex-worktree-tabs, to be moved to a repository of its own later.
-local plugin = assert(package.path:match("^(.-)%?%.lua;")) .. "plugins/rex-worktree-tabs/lua/"
-package.path = plugin .. "?.lua;" .. plugin .. "?/init.lua;" .. package.path
-local worktree_tabs = require("rex-worktree-tabs")
-worktree_tabs.setup{
-  repos = "ghq list --full-path",
-  -- Herdr's worktrees, where the work before Rex was done
-  history = function(repo) return { "~/.herdr/worktrees/" .. repo.name } end,
-  layout = function(wt)
-    local reviewr = [[command -v herdr-reviewr >/dev/null && exec herdr-reviewr; exec "$SHELL"]]
-    return rex.layout.vertical(0.67,
-      rex.layout.horizontal(0.5, worktree_tabs.claude(wt), worktree_tabs.pane(wt, reviewr)),
-      worktree_tabs.pane(wt))
-  end,
-}
-rex.bind("ctrl+s>shift+g", "worktree_tabs_open")
-rex.bind("ctrl+cmd+n", "worktree_tabs_open")
-rex.bind("cmd+n", "worktree_tabs_open_repo")
+-- A session per repository, and in it a tab per worktree (rex-workspaces).
+-- cmd+n picks the repository instead of making an unnamed session, which
+-- stays in the palette as New Session. The worktree tab is on the key Herdr
+-- has for it (prefix+shift+g) too, laid out as Herdr's worktree spaces are:
+-- Claude Code top left, reviewr top right, a shell across the bottom.
+-- reviewr is Herdr's companion, so where it is gone its pane is a shell. The
+-- plugin comes from Nix (nix/home-manager/tools/rex-workspaces.nix), which
+-- writes the loader; without it, there is no plugin.
+local dir = assert(package.path:match("^(.-)%?%.lua;")) .. "plugins/"
+local loader = io.open(dir .. "rex-workspaces.lua")
+if loader then
+  loader:close()
+  local workspaces = dofile(dir .. "rex-workspaces.lua")
+  workspaces.setup{
+    repos = "ghq list --full-path",
+    -- Herdr's worktrees, where the work before Rex was done
+    history = function(repo) return { "~/.herdr/worktrees/" .. repo.name } end,
+    layout = function(wt)
+      local reviewr = [[command -v herdr-reviewr >/dev/null && exec herdr-reviewr; exec "$SHELL"]]
+      return rex.layout.vertical(0.67,
+        rex.layout.horizontal(0.5, workspaces.pane(wt, "claude"), workspaces.pane(wt, reviewr)),
+        workspaces.pane(wt))
+    end,
+  }
+  rex.bind("ctrl+s>shift+g", "workspaces_open")
+  rex.bind("ctrl+cmd+n", "workspaces_open")
+  rex.bind("cmd+n", "workspaces_open_repo")
+end
+
 -- New Window, a slip away from the keys above. It stays in the palette.
 rex.unbind("shift+cmd+n", "client.window.new")

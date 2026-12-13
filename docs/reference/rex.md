@@ -44,16 +44,18 @@ A split starts in the directory of the focused pane. Rex has no directory per ta
 
 `ctrl+s ctrl+r` reloads init.lua.
 
-## rex-worktree-tabs
+## rex-workspaces
 
-The plugin behind the repository and worktree keys, kept whole in [plugins/rex-worktree-tabs](../../home/.config/rex/plugins/rex-worktree-tabs) so it can move to its own repository; its [README](../../home/.config/rex/plugins/rex-worktree-tabs/README.md) has the options and limits. init.lua gives it the layout of Herdr's worktree spaces: Claude Code top left, reviewr top right, a shell below.
+The plugin behind the repository and worktree keys is [babarot/rex-workspaces](https://github.com/babarot/rex-workspaces), installed with its CLI by [rex-workspaces.nix](../../nix/home-manager/tools/rex-workspaces.nix); its README has the options, when a worktree is removed, and what that doesn't protect. init.lua gives it the layout of Herdr's worktree spaces: Claude Code top left, reviewr top right, a shell below.
+
+Closing a worktree's tab removes the worktree once its work is all in Git elsewhere, and keeps it otherwise, saying why. Workspaces: Finish Worktree, in the palette, does the same from the tab and leaves the tab when something keeps it.
 
 Rex's own New Session, for one that belongs to no repository, is in the palette (`shift+cmd+p`). So is New Window: init.lua takes its `shift+cmd+n` away, as it is too easy to hit for `cmd+n` or `ctrl+cmd+n`.
 
 It also works from a shell or an agent, in a pane of the repository:
 
 ```bash
-rex do worktree_tabs_open name=fix-login
+rex do workspaces_open name=fix-login
 ```
 
 ## Not in Rex
@@ -62,4 +64,3 @@ What Herdr has here and Rex does not:
 
 - Review comments sent to the agent: reviewr's Send and the [hunk plugin](../../nix/home-manager/tools/herdr/hunk-diff.nix). `/crit` works in both.
 - Marks after a worktree's name from conditions in its folder ([worktree-status](../../nix/home-manager/tools/herdr/worktree-status.nix)).
-- A list of worktrees to remove. `git worktree list` shows the ones left behind.

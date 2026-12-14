@@ -6,7 +6,7 @@ How each Mac authenticates to GitHub and signs commits, and why. How a Mac's key
 
 | Rule | Why |
 |---|---|
-| Each Mac has a key of its own, made on that Mac | A key that leaves one Mac or is shared between them can be lost or revoked only for all of them at once. A shared 1Password vault also offered every Mac's key, and GitHub took the first one registered, even one not authorized for the org's SSO |
+| Each Mac has a key of its own, made on that Mac | A key that leaves one Mac or is shared between them can be lost or revoked only for all of them at once. A shared 1Password vault also offered every Mac's key, and GitHub used the first of them that was registered, even one not authorized for the org's SSO |
 | One key both authenticates and signs | One key per Mac to register, authorize for SSO and remove. Registering it twice on GitHub (as an authentication key and as a signing key) costs nothing |
 | Using the key asks nothing of a person | Agents commit and push while nobody is at the screen, or while the Mac is driven from another machine over Rex. A Touch ID or approval dialog there stops the work until someone comes back |
 | The key is used for GitHub only | Declared in `~/.ssh/config.d/github` with `IdentitiesOnly`, so a forwarded agent or another key is never offered first. Other hosts, such as the NAS, keep keys of their own |

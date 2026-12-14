@@ -46,6 +46,7 @@ Everything else has a home of its own. The reason for something that exists is a
 - The main-drift hook, which told Claude when origin/main moved under its branch: it often ran past its 5s timeout and never reported a drift. ([8d22ee7](https://github.com/babarot/dotfiles/commit/8d22ee7), [7ef2478](https://github.com/babarot/dotfiles/commit/7ef2478))
 - The herdr-activity sidebar row showing each session's latest tool call: more noise than help. Before that, reporting the branch from its hook gave way to patching herdr. ([7027b39](https://github.com/babarot/dotfiles/commit/7027b39), [44e84f7](https://github.com/babarot/dotfiles/commit/44e84f7), [bfd854c](https://github.com/babarot/dotfiles/commit/bfd854c), [b37be02](https://github.com/babarot/dotfiles/commit/b37be02))
 - Pinning the Claude Code model in `settings.json`: the default model is used. ([c4c1926](https://github.com/babarot/dotfiles/commit/c4c1926))
+- 1Password's SSH agent holding the GitHub key of both Macs: its approval dialog and auto-lock stopped every commit and push an agent made while nobody was at the screen, and the shared vault offered the other Mac's key to GitHub. The private Mac keeps its key on disk and the work Mac in the Secure Enclave ([github-keys.md](../concepts/github-keys.md)). ([5d665b9](https://github.com/babarot/dotfiles/commit/5d665b9), [a945a48](https://github.com/babarot/dotfiles/commit/a945a48), [b36cc0b](https://github.com/babarot/dotfiles/commit/b36cc0b))
 
 ## CI and hooks
 

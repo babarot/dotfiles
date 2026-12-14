@@ -30,6 +30,7 @@ Rules for adding a page:
 - [herdr-and-rex.md](./concepts/herdr-and-rex.md): which of the two terminals a piece of work goes in, and what corresponds to what between them
 - [modules.md](./concepts/modules.md): the `my.*` options and how they reach the Mac
 - [ai-agents.md](./concepts/ai-agents.md): how Claude Code, Codex and their skills are wired in
+- [github-keys.md](./concepts/github-keys.md): the key each Mac authenticates to GitHub and signs commits with, where it lives and why nothing prompts for it
 
 ## Reference
 

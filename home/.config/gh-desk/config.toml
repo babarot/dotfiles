@@ -101,6 +101,12 @@ repos = ["*/renovate-config", "*/gh-audit", "*/security-tools"]
 [list]
 scope = "owner"
 
+[checks]
+# policy-bot stays pending until a pull request is approved: treat it as an
+# approval check, so a merge waiting on it stops after merge.blocked_timeout
+# instead of checks.wait_timeout (6h).
+approval = ["policy-bot*"]
+
 [claude]
 language = "Japanese"
 

@@ -18,18 +18,31 @@ They provide git, which cloning this repo needs.
 xcode-select --install
 ```
 
-### Register an SSH key with GitHub
+### Make this Mac's GitHub key
 
-The key is used to clone this repo and to fetch the private `agent-skills` input.
+The key is used to clone this repo, to fetch the private `agent-skills` input, and later to sign commits. It is made in the Secure Enclave, so it never leaves this Mac and never asks for Touch ID; [github-keys.md](../concepts/github-keys.md) says why. `ssh-keygen` writes a handle to the key, not the key itself.
 
 ```bash
-ssh-keygen -t ed25519 -C "babarot@gmail.com"
-cat ~/.ssh/id_ed25519.pub | pbcopy
+sc_auth create-ctk-identity -l ssh -k p-256-ne -t none
+mkdir -p -m 700 ~/.ssh && cd ~/.ssh
+ssh-keygen -K -w /usr/lib/ssh-keychain.dylib -N ''
+mv id_ecdsa_sk_rk_ssh id_ecdsa_sk
+mv id_ecdsa_sk_rk_ssh.pub id_ecdsa_sk.pub
+pbcopy < id_ecdsa_sk.pub
 ```
 
-Paste it at https://github.com/settings/ssh/new, then check that it works:
+Add it at https://github.com/settings/ssh/new twice, once as an Authentication Key and once as a Signing Key, both named `<hostname> (Secure Enclave)`. On a work Mac, also authorize the authentication key for the org's SSO with Configure SSO.
+
+The switch declares the key for github.com in `~/.ssh/config.d/github`. `~/.ssh/config` itself stays hand-written, and has to pull that file in before its first `Host` line. A new Mac has no `~/.ssh/config` yet, so this makes it; on one that has it, put the line at the top instead:
+
+```bash
+printf 'Include config.d/*\n' >> ~/.ssh/config
+```
+
+Until the switch, ssh finds the key only through `SSH_SK_PROVIDER`. Set it in the terminal used for the rest of this page, then check that it works:
 
 ```console
+$ export SSH_SK_PROVIDER=/usr/lib/ssh-keychain.dylib
 $ ssh -T git@github.com
 Hi babarot! You've successfully authenticated, but GitHub does not provide shell access.
 ```
@@ -58,10 +71,11 @@ If the name is in the host table in [AGENTS.md](../../AGENTS.md), go on. Otherwi
 | work | `PC-M-2025-026` |
 
 1. Copy `nix/hosts/<base>.nix` to `nix/hosts/<hostname>.nix`, and `nix/hosts/<base>/` to `nix/hosts/<hostname>/` if it exists. Drop what this Mac does not need.
-2. Add `"<hostname>" = mkHost "<hostname>";` to `darwinConfigurations` in [flake.nix](../../flake.nix).
-3. `git add` the new files. Nix only sees files tracked by git.
-4. Add the Mac to the host table in [AGENTS.md](../../AGENTS.md).
-5. Commit and push once the first switch works.
+2. Put this Mac's public key (`~/.ssh/id_ecdsa_sk.pub`) in `nix/hosts/<hostname>/secure-enclave-key.nix`. Copy that file from `nix/hosts/PC-M-2025-026/` if the base does not have it, and drop the base's `github-key.nix`.
+3. Add `"<hostname>" = mkHost "<hostname>";` to `darwinConfigurations` in [flake.nix](../../flake.nix).
+4. `git add` the new files. Nix only sees files tracked by git.
+5. Add the Mac to the host table in [AGENTS.md](../../AGENTS.md).
+6. Commit and push once the first switch works.
 
 Everything outside the host files applies to every host, so the new Mac gets the shared setup as it is.
 

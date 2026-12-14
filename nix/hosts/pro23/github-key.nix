@@ -1,7 +1,7 @@
 # This Mac's GitHub key, which signs commits and authenticates to GitHub.
 # Registered on GitHub as both an authentication and a signing key.
 #
-# Unlike the work Mac (1password.nix), the private key sits on disk in
+# Unlike the work Mac (secure-enclave-key.nix), the private key sits on disk in
 # ~/.ssh/github, without a passphrase. This Mac is often driven from
 # outside (SSH, Rex over Tailscale), where 1Password's approval dialog
 # and its auto-lock land on a screen nobody is looking at, and stop every

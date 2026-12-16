@@ -12,7 +12,16 @@
 
 # Everything below is human UX: aliases, plugins, prompt, keybinds, setopts.
 # AI agents get plain zsh; what they need (PATH, env) lives in .zshenv.
-is_human || return 0
+if ! is_human; then
+    # Agents write bash, and zsh breaks it without an error: an unquoted
+    # $var stays one word, and an unmatched glob (nixpkgs#foo) aborts the
+    # command. Claude Code snapshots these options from `zsh -i` into every
+    # command it runs; scripts do not read .zshrc, so zsh scripts keep zsh's
+    # semantics. ksh_arrays is left out: it would break the zsh functions
+    # the snapshot carries.
+    setopt sh_word_split no_nomatch
+    return 0
+fi
 
 autoload -Uz add-zsh-hook
 autoload -Uz is-at-least

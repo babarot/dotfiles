@@ -153,7 +153,7 @@ in
 
     The block renders the file again whenever its width changes, back at the top.
 
-    glow does not follow edits. Show the Markdown file again: close the block, split a new one the same way, and replace its line in the views file. When the user asks for the pane or the browser as well, show it that way too, as its rule says (`markdown-preview.md`).
+    glow does not follow edits. Show the Markdown file again: close the block, split a new one the same way, and replace its line in the views file. When the user asks for the pane or the browser as well, show it that way too, as Show a Markdown file in the pane or in the browser says (`markdown-preview.md`).
 
     ## Close the Markdown views
 

@@ -1,20 +1,20 @@
 ---
 name: review-draft
-description: The confirm step before creating an issue or a PR. Shows the title and body beside the chat (glow in a Rex block, the markdown-preview pane, or the browser) and fixes them until they are approved; changes can be given in words, as inline comments in crit, or by rewriting the body in the user's own editor. Loaded from the confirm step of create-pr and create-issue (both the personal and the work ones). Not used on its own.
-allowed-tools: Read, Edit, Write, AskUserQuestion, mcp__markdown-preview__show, mcp__markdown-preview__close, Bash(echo:*), Bash(crit:*), Bash(herdr:*), Bash(rex:*), Bash(open:*), Bash(diff:*), Bash(cp:*)
+description: The confirm step before creating an issue or a PR. Shows the title and body beside the chat (glow in a Rex block, else the browser) and fixes them until they are approved; changes can be given in words, as inline comments in crit, or by rewriting the body in the user's own editor. Loaded from the confirm step of create-pr and create-issue (both the personal and the work ones). Not used on its own.
+allowed-tools: Read, Edit, Write, AskUserQuestion, mcp__markdown-preview__show, mcp__markdown-preview__close, Bash(echo:*), Bash(crit:*), Bash(herdr:*), Bash(rex:*), Bash(open:*), Bash(diff:*), Bash(cp:*), Bash(kill:*)
 ---
 
 # review-draft
 
 Show the content before an issue or a PR is created, and get it approved. This skill decides only how to show it and how to fix it. What to create, what goes in the table and the options for creating are up to the calling skill.
 
-A body pasted in the chat can be pushed off the screen by the AskUserQuestion dialog that follows, and the output of a command (`cat` and the like) is not shown to the user. So the body is shown beside the chat with Show a Markdown file, and the chat gets only the gist. It opens nothing that takes the focus, and in Rex it can be scrolled while the dialog is up.
+A body pasted in the chat can be pushed off the screen by the AskUserQuestion dialog that follows, and the output of a command (`cat` and the like) is not shown to the user. So the body is shown beside the chat with Show a Markdown file, and the chat gets only the gist. In Rex it opens in a block that does not take the focus and can be scrolled while the dialog is up; elsewhere it opens in the browser, as before.
 
 Write what you show the user (the gist, questions, reports) in the language of the conversation.
 
 ## Terminal operations
 
-This skill names terminal operations (show a Markdown file, show it again, close the Markdown views, show the user, clean up after showing, open in a new tab) as `~/.claude/rules/terminal.md` defines them. How each is done depends on the terminal Claude Code runs in (Rex, Herdr or neither), and the rules for those say how; this skill does not branch on the terminal itself. The user may be watching from another machine, so never let crit open a browser by itself: its URL goes through show the user. Append each URL shown to `$dir/run/shown`, for the cleanup in step 4.
+This skill names terminal operations (show a Markdown file, show a Markdown file in the browser, show it again, close the Markdown views, show the user, clean up after showing, open in a new tab) as `~/.claude/rules/terminal.md` defines them. How each is done depends on the terminal Claude Code runs in (Rex, Herdr or neither), and the rules for those say how; this skill does not branch on the terminal itself. The user may be watching from another machine, so never let crit open a browser by itself: its URL goes through show the user. Append each URL shown to `$dir/run/shown`, for the cleanup in step 4.
 
 ## What the caller does first
 
@@ -24,24 +24,24 @@ This skill names terminal operations (show a Markdown file, show it again, close
 
 ## Step 1: Show the preview
 
-Make `$dir/run` (`mkdir "$dir/run"`), then show `$dir/preview.md` with Show a Markdown file, its views file `$dir/run/views`. Which way it is shown (glow in a Rex block, the preview pane) is up to the rules; this skill does not pick one.
+Make `$dir/run` (`mkdir "$dir/run"`), then show `$dir/preview.md` with Show a Markdown file, its views file `$dir/run/views`. Which way it is shown (glow in a Rex block, the browser) is up to the rules; this skill does not pick one.
 
 ## Step 2: Ask
 
 In the chat, write only the gist the caller decided and where the body is shown (as the way of showing reported it). Then ask with AskUserQuestion, with the options in this order:
 
 1. The caller's options for creating (one or two; add (Recommended) to the recommended one)
-2. "Comment in crit": select lines in the browser and comment on them
-3. "Edit in the editor": rewrite the body in the user's own editor
+2. "Open in the browser": only when Show a Markdown file in the browser is available and `$dir/run/views` has no `browser` line yet
+3. "Fix": fix it in crit or in the user's own editor
 4. "Cancel"
 
-AskUserQuestion takes at most four options. When the caller has two options for creating and they do not fit, drop "Cancel" and write in the question: to cancel, type "やめる" (or its equivalent in the conversation's language).
+AskUserQuestion takes at most four options. When they do not fit, drop "Cancel" and write in the question: to cancel, type "やめる" (or its equivalent in the conversation's language). Say in the question that a fix can also be typed in words.
 
 Go on by the answer. Do not create anything until it is approved.
 
 - An option for creating: clean up in step 4, then go back to the caller's steps for creating
-- "Comment in crit": go to crit in step 3
-- "Edit in the editor": go to the editor in step 3
+- "Open in the browser": show `$dir/preview.md` with Show a Markdown file in the browser, views file `$dir/run/views`, and ask again from step 2 (the option is gone now)
+- "Fix": ask with AskUserQuestion how, with "Comment in crit" (select lines in the browser and comment on them) and "Edit in the editor" (rewrite the body in the user's own editor), then go to crit or to the editor in step 3. Free text there is a fix in words, as below
 - A request to see it another way (the browser, the pane): show it that way too, as Show a Markdown file says, and ask again from step 2
 - Free text (Type something) pointing out something to fix: fix `body.md` and `preview.md` (and the translation too, when there is one), show the Markdown file again, and ask again from step 2. For a point about the wording, write the before and after in the reply as the writing skill says; when asked to record it, call the capture of writing:feedback
 - "Cancel": clean up in step 4 and stop
@@ -93,7 +93,7 @@ for f in "$dir"/orig/body*.md; do diff -u "$f" "$dir/${f##*/}"; done
 
 Once the answer is to create or to cancel, close the preview and stop crit before creating, right after the answer to the question. Do it on a failure halfway too. When crit was not used, ignore a failure of `crit stop`.
 
-1. Close the Markdown views of `$dir/run/views`: a glow block, the pane, and a browser preview started from either, whatever was opened.
+1. Close the Markdown views of `$dir/run/views`: the glow block, the browser preview and the pane, whatever was opened.
 2. Stop crit:
 
 ```bash

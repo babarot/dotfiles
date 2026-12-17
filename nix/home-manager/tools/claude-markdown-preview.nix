@@ -52,6 +52,35 @@ let
     '';
   };
 
+  # Starts md-browser on its own, for the browser way in the rule below,
+  # and prints "<pgid> <url>". It runs in a process group of its own, so
+  # that Close the Markdown views stops it all with one kill, and a watcher
+  # in the group stops it after 30 minutes, so a session that ends halfway
+  # does not leave a server behind.
+  md-browser-start = pkgs.writeShellApplication {
+    name = "claude-markdown-preview-browser-start";
+    text = ''
+      log=$(mktemp)
+      nohup /usr/bin/perl -e 'setpgrp(0, 0); if (fork) { sleep 1800; kill "TERM", -getpgrp(); exit } exec @ARGV' \
+        ${lib.getExe md-browser} "$1" >"$log" 2>&1 </dev/null &
+      pgid=$!
+      url=
+      for _ in $(seq 40); do
+        url=$(grep -o 'http://localhost:[0-9]*/' "$log" | head -1 || true)
+        [[ -n $url ]] && break
+        sleep 0.25
+      done
+      if [[ -z $url ]]; then
+        cat "$log" >&2
+        kill -TERM -- "-$pgid" 2>/dev/null || true
+        rm -f "$log"
+        exit 1
+      fi
+      rm -f "$log"
+      echo "$pgid $url"
+    '';
+  };
+
   # The upstream plugin, with the external button set to md-browser by
   # default. Set here rather than under pluginConfigs in the hand-edited
   # settings.json, so deleting this file takes the setting too.
@@ -70,20 +99,26 @@ in
   home.file.".claude/skills/markdown-preview".source = plugin;
 
   # How the terminal operations for Markdown (home/.claude/rules/terminal.md)
-  # are done with the pane. Without it, "show me the draft" goes through
-  # Show the user, which opens a .md file in the Mac's default app
-  # (Obsidian). Here rather than in home/.claude/rules/ so that deleting
-  # this file takes it away too.
+  # are done in the browser and in the pane. Without it, "show me the
+  # draft" goes through Show the user, which opens a .md file in the Mac's
+  # default app (Obsidian). Here rather than in home/.claude/rules/ so that
+  # deleting this file takes it away too.
   home.file.".claude/rules/markdown-preview.md".text = ''
-    # Showing Markdown in the preview pane
+    # Showing Markdown in the browser and in the preview pane
 
-    The `mcp__markdown-preview__show` tool draws a Markdown file in a pane beside the chat, and follows later edits to the file. These are the terminal operations of `terminal.md` done with it. A terminal's rule that takes Show a Markdown file (Rex's) wins; then this way is used only when the user asks for the pane or the browser.
+    Two ways of showing a Markdown file, for the terminal operations of `terminal.md`. The browser (gh markdown-preview) is the default: Show a Markdown file uses it when no terminal's rule takes that operation (Rex's does, with glow). The pane is used only when the user asks for it. Both follow edits.
 
     Do not show a Markdown file with Show the user (`open`, `rex open`): that opens it in another app on the user's Mac.
 
-    - Show a Markdown file: call `mcp__markdown-preview__show` with the full path, and append `pane -` to the views file. It follows edits. When the result says the terminal is too narrow for the pane to open by itself, tell the user to press the Open button under the tool's row.
-    - Show a Markdown file in the browser (when the user asks for it): call `mcp__markdown-preview__show` with the full path and `external: true`, and append `pane -` to the views file. It starts a browser preview (gh markdown-preview), shown where the user is looking; the result gives its URL. It follows edits.
-    - Close the Markdown views, for a `pane` line: call `mcp__markdown-preview__close` once. It closes the pane and stops the browser preview with it.
+    - Show a Markdown file in the browser (also Show a Markdown file, when no terminal's rule takes it): run the command below. It prints `<pgid> <url>` and shows the URL where the user is looking (the Rex app that owns this pane, else this Mac's browser). Append `browser <pgid>` to the views file, and give the URL in the chat. When it fails, it prints why; give the gist and write the file's content in the chat instead.
+
+      ```sh
+      ${lib.getExe md-browser-start} <path>
+      ```
+
+    - Show a Markdown file in the pane (when the user asks for it): call `mcp__markdown-preview__show` with the full path, and append `pane -` to the views file. When the result says the terminal is too narrow for the pane to open by itself, tell the user to press the Open button under the tool's row.
+    - Close the Markdown views, for a `browser` line: `kill -TERM -- -<pgid>`; ignore the error when it already ended. This also closes the forward that `rex open` made for its port.
+    - Close the Markdown views, for a `pane` line: call `mcp__markdown-preview__close` once.
 
     A Markdown file the user only wants to see, outside any views file, is shown and closed the same way, without the views file.
   '';

@@ -72,11 +72,11 @@
     "claude-markdown-preview": {
       "flake": false,
       "locked": {
-        "lastModified": 1796976870,
-        "narHash": "sha256-FkEeLVCnUDsa5uiIW2l4lHYax9Gi8XzCId0IseQnk68=",
+        "lastModified": 1797489949,
+        "narHash": "sha256-ZdhvP/t2MqnO/oYstTb1fj8wt3PUmgw0ep8/ZkHRCXA=",
         "owner": "babarot",
         "repo": "claude-markdown-preview",
-        "rev": "3886617f8764ab765a49f4ead8fddfb0bcb14c3d",
+        "rev": "1e03be282f2394d04b357d0348d57212902a8d84",
         "type": "github"
       },
       "original": {

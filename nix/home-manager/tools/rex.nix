@@ -102,6 +102,22 @@ in
       while read -r id; do rex forward close "$id"; done
     ```
 
+    ## Show a Markdown file
+
+    Taken by Rex even inside Herdr, as Show the user is. Split a block beside this pane that pages the file with glow, and append `glow <block id>` to the views file. The block takes the wheel and keys of its own, so the user can scroll it while a question from Claude is open; it does not take the focus.
+
+    ```sh
+    id=$(rex split -b "$REX_BLOCK" --split=right --ratio 45 --focus=false -- \
+      sh -c 'PAGER="less -R" exec ${lib.getExe pkgs.glow} -p -w $(( $(tput cols) - 8 )) "$1"' sh <path>)
+    echo "glow $id" >>"<views file>"
+    ```
+
+    glow does not follow edits. Show the Markdown file again: close the block, split a new one the same way, and replace its line in the views file. When the user asks for the pane or the browser as well, show it that way too, as its rule says (`markdown-preview.md`).
+
+    ## Close the Markdown views
+
+    For a `glow` line: `rex block close <block id>`. A block the user already closed is gone; ignore that error.
+
     ## Open in a new tab
 
     Inside Herdr (`HERDR_ENV=1`), Herdr's rule takes this: its tab is the one the user sees. Otherwise open a tab in this session; without `--keep-open` it closes when the command ends:

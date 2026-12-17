@@ -31,6 +31,45 @@ let
     cp $src/tokyonight_night "$out/TokyoNight Night"
   '';
   jq = lib.getExe pkgs.jq;
+
+  # Pages a Markdown file with glow in a block, for Show a Markdown file in
+  # the rule below. glow wraps once, at the width it starts with, and a
+  # block's width is set by the Rex app that owns it, which can come
+  # seconds later or change at any time; so a watcher ends less when the
+  # width changes, and the file is rendered again at the new width.
+  markdown-view = pkgs.writeShellApplication {
+    name = "rex-markdown-view";
+    runtimeInputs = [
+      pkgs.glow
+      pkgs.less
+    ];
+    text = ''
+      file=$1
+      out=$(mktemp)
+      flag=$(mktemp -u)
+      trap 'rm -f "$out" "$flag"' EXIT
+      width() { stty size </dev/tty | cut -d' ' -f2; }
+      while :; do
+        cols=$(width)
+        # glamour pads every line to the width; trailing blanks would wrap
+        # into empty rows the moment the block is a little narrower
+        glow -s auto -w $(( cols > 12 ? cols - 6 : 6 )) "$file" | sed 's/[[:space:]]*$//' >"$out"
+        (
+          while sleep 0.3; do
+            [[ $(width 2>/dev/null) == "$cols" ]] && continue
+            : >"$flag"
+            /usr/bin/pkill -P $$ -x less || true
+            exit 0
+          done
+        ) &
+        watcher=$!
+        less -R -P"?e(END):%pb\%." "$out" || true
+        kill "$watcher" 2>/dev/null || true
+        [[ -e $flag ]] || exit 0
+        rm -f "$flag"
+      done
+    '';
+  };
 in
 {
   home.packages = [ rex ];
@@ -108,9 +147,11 @@ in
 
     ```sh
     id=$(rex split -b "$REX_BLOCK" --split=right --ratio 45 --focus=false -- \
-      sh -c 'PAGER="less -R" exec ${lib.getExe pkgs.glow} -p -w $(( $(tput cols) - 8 )) "$1"' sh <path>)
+      ${lib.getExe markdown-view} <path>)
     echo "glow $id" >>"<views file>"
     ```
+
+    The block renders the file again whenever its width changes, back at the top.
 
     glow does not follow edits. Show the Markdown file again: close the block, split a new one the same way, and replace its line in the views file. When the user asks for the pane or the browser as well, show it that way too, as its rule says (`markdown-preview.md`).
 

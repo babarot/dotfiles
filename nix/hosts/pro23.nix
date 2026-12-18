@@ -41,7 +41,6 @@
       '';
 
       my.masApps = {
-        "CleanMyDrive 2" = 523620159;
         "Fantastical" = 975937182;
         "LINE" = 539883307;
         "Picview" = 6452016140;

@@ -47,6 +47,9 @@ return {
           return sections
         end,
       },
+      -- Inline images in Markdown; needs a terminal with the Kitty
+      -- graphics protocol, and magick from neovim.nix
+      image = { enabled = true },
       indent = { enabled = true },
       input = { enabled = true },
       notifier = { enabled = true, timeout = 3000 },

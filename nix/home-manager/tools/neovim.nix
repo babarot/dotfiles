@@ -73,6 +73,8 @@ let
     fd
     ripgrep
     gh
+    # snacks.nvim's image module converts images with magick
+    imagemagick
     # go.nvim: GoAddTag/GoRmTag, GoIfErr, GoAddTest, GoImpl (GoFillStruct
     # is a gopls code action). Copies in ~/go/bin (GOBIN, on the user's
     # PATH) come first, so keep these out of it

@@ -46,7 +46,7 @@ A split starts in the directory of the focused pane. Rex has no directory per ta
 
 ## rex-workspaces
 
-The plugin behind the repository and worktree keys is [babarot/rex-workspaces](https://github.com/babarot/rex-workspaces), installed with its CLI by [rex-workspaces.nix](../../nix/home-manager/tools/rex-workspaces.nix); its README has the options, when a worktree is removed, and what that doesn't protect. init.lua gives it the layout of Herdr's worktree spaces: Claude Code top left, reviewr top right, a shell below.
+The plugin behind the repository and worktree keys is [babarot/rex-workspaces](https://github.com/babarot/rex-workspaces), installed with its CLI by [rex-workspaces.nix](../../nix/home-manager/tools/rex-workspaces.nix); its README has the options, when a worktree is removed, and what that doesn't protect. init.lua gives it the layout of Herdr's worktree spaces: Claude Code top left, reviewr top right, a shell below. How to write another plugin like it is in [rex-plugin.md](../guides/rex-plugin.md).
 
 Closing a worktree's tab removes the worktree once its work is all in Git elsewhere, and keeps it otherwise, saying why. Workspaces: Finish Worktree, in the palette, does the same from the tab and leaves the tab when something keeps it.
 

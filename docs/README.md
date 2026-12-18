@@ -21,6 +21,7 @@ Rules for adding a page:
 - [migrate-mac.md](./guides/migrate-mac.md): move a Mac set up by hand to this flake
 - [install-from-git.md](./guides/install-from-git.md): install a zsh plugin or a script from a git repository or gist
 - [gist-cli.md](./guides/gist-cli.md): decide whether a command of your own may live in a gist, and write, test and change one
+- [rex-plugin.md](./guides/rex-plugin.md): decide whether something for Rex should be a plugin, split it between Lua and a CLI, and install it here
 - [maintenance.md](./guides/maintenance.md): update inputs, patch a package, add a Mac, retire a skill
 
 ## Concepts

@@ -57,6 +57,10 @@ return {
               end,
             })
           end
+          -- snacks maps q to :bd, which leaves an empty buffer behind; the
+          -- dashboard is the start screen, so q quits Neovim instead. :qa
+          -- still refuses when another buffer has unsaved changes.
+          table.insert(sections, { key = 'q', hidden = true, action = function() vim.cmd('qa') end })
           return sections
         end,
       },

@@ -44,6 +44,19 @@ return {
             files.padding = 1
             table.insert(sections, files)
           end
+          -- The dashboard is read-only. Insert keys swap it for an empty
+          -- buffer to jot into, as Neovim's own intro screen allows, so a
+          -- note can be typed at once and saved with :w <name>.
+          for _, key in ipairs({ 'i', 'a', 'o', 'I', 'A', 'O' }) do
+            table.insert(sections, {
+              key = key,
+              hidden = true,
+              action = function()
+                vim.cmd('enew')
+                vim.cmd('startinsert')
+              end,
+            })
+          end
           return sections
         end,
       },

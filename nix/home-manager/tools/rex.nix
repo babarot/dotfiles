@@ -37,6 +37,10 @@ let
   # block's width is set by the Rex app that owns it, which can come
   # seconds later or change at any time; so a watcher ends less when the
   # width changes, and the file is rendered again at the new width.
+  #
+  # In a floating layer, the block also fits the layer's height to the
+  # rendered lines after each render, up to 75% of the window's height,
+  # so a short draft does not cover more of the chat than it needs.
   markdown-view = pkgs.writeShellApplication {
     name = "rex-markdown-view";
     runtimeInputs = [
@@ -49,11 +53,49 @@ let
       flag=$(mktemp -u)
       trap 'rm -f "$out" "$flag"' EXIT
       width() { stty size </dev/tty | cut -d' ' -f2; }
+      layer() {
+        ${lib.getExe rex} api call -s "$REX_BLOCK" session.view |
+          ${jq} -c --arg b "$REX_BLOCK" '.windows[].layers[]
+            | select(.kind == "floating" and any(.blocks[]; .block_id == $b))
+            | {layer_id, bounds}'
+      }
+      fit() {
+        local rows l req
+        # The block is split first and floated a moment later, so wait a
+        # little for its floating layer.
+        for _ in 1 2 3 4 5 6 7 8 9 10; do
+          l=$(layer) || return 0
+          [[ -n $l ]] && break
+          sleep 0.3
+        done
+        [[ -n $l ]] || return 0
+        # The app resizes the terminal a moment after the layer changes, so
+        # the rows read may not match the layer's height yet: resize, read
+        # again, and stop once the height no longer changes.
+        for _ in 1 2 3 4 5; do
+          sleep 0.4
+          l=$(layer) || return 0
+          [[ -n $l ]] || return 0
+          rows=$(stty size </dev/tty | cut -d' ' -f1)
+          [[ $rows -gt 0 ]] || return 0
+          # rows / h is the window's height in rows; one more row for
+          # less's prompt, and half a row so rounding never cuts the last
+          req=$(${jq} -nc --argjson l "$l" --argjson rows "$rows" \
+            --argjson need "$(( $(wc -l <"$out") + 1 ))" '
+              ($l.bounds) as [$x, $y, $w, $h]
+              | ([[$h / $rows * ($need + 0.5), 0.75] | min, 0.15] | max) as $fit
+              | if ($fit - $h | fabs) < 0.005 then empty
+                else {layer_id: $l.layer_id, bounds: [$x, $y, $w, $fit]} end')
+          [[ -n $req ]] || return 0
+          ${lib.getExe rex} api call -s "$REX_BLOCK" session.resize_layer "$req" >/dev/null || return 0
+        done
+      }
       while :; do
         cols=$(width)
         # glamour pads every line to the width; trailing blanks would wrap
         # into empty rows the moment the block is a little narrower
         glow -s auto -w $(( cols > 12 ? cols - 6 : 6 )) "$file" | sed 's/[[:space:]]*$//' >"$out"
+        fit &
         (
           while sleep 0.3; do
             [[ $(width 2>/dev/null) == "$cols" ]] && continue
@@ -143,17 +185,21 @@ in
 
     ## Show a Markdown file
 
-    Taken by Rex even inside Herdr, as Show the user is. Split a block beside this pane that pages the file with glow, and append `glow <block id>` to the views file. The block takes the wheel and keys of its own, so the user can scroll it while a question from Claude is open; it does not take the focus.
+    Taken by Rex even inside Herdr, as Show the user is. Open a floating block at the top right of this pane's window that pages the file with glow; its height fits the rendered lines, up to 75% of the window, and append `glow <block id>` to the views file. It floats so that the window's layout stays as it is. The block takes the wheel and keys of its own, so the user can scroll it while a question from Claude is open; it does not take the focus.
+
+    `rex split` cannot create a floating block, so split one first and then float it with `session.float_block`, which keeps it in this pane's window:
 
     ```sh
     id=$(rex split -b "$REX_BLOCK" --split=right --ratio 45 --focus=false -- \
       ${lib.getExe markdown-view} <path>)
+    rex api call -s "$REX_BLOCK" session.float_block \
+      "$(jq -nc --arg b "$id" '{block_id: $b, bounds: [0.5, 0.05, 0.48, 0.75]}')" >/dev/null
     echo "glow $id" >>"<views file>"
     ```
 
     The block renders the file again whenever its width changes, back at the top.
 
-    glow does not follow edits. Show the Markdown file again: close the block, split a new one the same way, and replace its line in the views file. When the user asks for the pane or the browser as well, show it that way too, as Show a Markdown file in the pane or in the browser says (`markdown-preview.md`).
+    glow does not follow edits. Show the Markdown file again: close the block, open a new one the same way, and replace its line in the views file. When the user asks for the pane or the browser as well, show it that way too, as Show a Markdown file in the pane or in the browser says (`markdown-preview.md`).
 
     ## Close the Markdown views
 

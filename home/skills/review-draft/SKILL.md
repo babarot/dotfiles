@@ -1,6 +1,6 @@
 ---
 name: review-draft
-description: The confirm step before creating an issue or a PR. Shows the title and body beside the chat (glow in a Rex block, else the browser) and fixes them until they are approved; changes can be given in words, as inline comments in crit, or by rewriting the body in the user's own editor. Loaded from the confirm step of create-pr and create-issue (both the personal and the work ones). Not used on its own.
+description: The confirm step before creating an issue or a PR. Shows the title and body beside the chat (glow in a floating Rex block, else the browser) and fixes them until they are approved; changes can be given in words, as inline comments in crit, or by rewriting the body in the user's own editor. Loaded from the confirm step of create-pr and create-issue (both the personal and the work ones). Not used on its own.
 allowed-tools: Read, Edit, Write, AskUserQuestion, mcp__markdown-preview__show, mcp__markdown-preview__close, Bash(echo:*), Bash(crit:*), Bash(herdr:*), Bash(rex:*), Bash(open:*), Bash(diff:*), Bash(cp:*), Bash(kill:*)
 ---
 
@@ -8,7 +8,7 @@ allowed-tools: Read, Edit, Write, AskUserQuestion, mcp__markdown-preview__show, 
 
 Show the content before an issue or a PR is created, and get it approved. This skill decides only how to show it and how to fix it. What to create, what goes in the table and the options for creating are up to the calling skill.
 
-A body pasted in the chat can be pushed off the screen by the AskUserQuestion dialog that follows, and the output of a command (`cat` and the like) is not shown to the user. So the body is shown beside the chat with Show a Markdown file, and the chat gets only the gist. In Rex it opens in a block that does not take the focus and can be scrolled while the dialog is up; elsewhere it opens in the browser, as before.
+A body pasted in the chat can be pushed off the screen by the AskUserQuestion dialog that follows, and the output of a command (`cat` and the like) is not shown to the user. So the body is shown beside the chat with Show a Markdown file, and the chat gets only the gist. In Rex it opens in a floating block that does not take the focus and can be scrolled while the dialog is up; elsewhere it opens in the browser, as before.
 
 Write what you show the user (the gist, questions, reports) in the language of the conversation.
 
@@ -24,7 +24,7 @@ This skill names terminal operations (show a Markdown file, show a Markdown file
 
 ## Step 1: Show the preview
 
-Make `$dir/run` (`mkdir "$dir/run"`), then show `$dir/preview.md` with Show a Markdown file, its views file `$dir/run/views`. Which way it is shown (glow in a Rex block, the browser) is up to the rules; this skill does not pick one.
+Make `$dir/run` (`mkdir "$dir/run"`), then show `$dir/preview.md` with Show a Markdown file, its views file `$dir/run/views`. Which way it is shown (glow in a floating Rex block, the browser) is up to the rules; this skill does not pick one.
 
 ## Step 2: Ask
 

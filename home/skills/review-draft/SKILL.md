@@ -19,7 +19,9 @@ This skill names terminal operations (show a Markdown file, show a Markdown file
 ## What the caller does first
 
 - Make a temporary directory `dir=$(mktemp -d)`, write the body to `body.md` (`body-1.md` and so on when there are several), and the whole thing to confirm to `preview.md`. The content of `preview.md` is up to the caller
-- When the body is in English and `preview.md` has a Japanese translation, the translation is only in `preview.md`, never in `body.md`
+- When the body (or the title) is in English and the conversation is in Japanese, `preview.md` has a Japanese translation after the original, so the user can review the meaning as they read. The translation is only in `preview.md`, never in `body.md`
+  - Right under the translation's heading, put this line, so it is clear that the translation is not posted: `> 確認用の訳です。投稿されません。`
+  - When the caller's layout for `preview.md` has no translation, add one at the end under `# 日本語訳` (after a `# 原文` heading before the body, as the separator), with that line. Translate close to the original, and leave code blocks, commands and identifiers as they are
 - Decide the options for creating (one or two, such as "Create as draft") and the gist to write in the chat
 
 ## Step 1: Show the preview

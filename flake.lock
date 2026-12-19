@@ -226,6 +226,27 @@
         "type": "github"
       }
     },
+    "leaf-reader": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797621842,
+        "narHash": "sha256-HyBMgnLF5WJy1qNs4GnjJrmLKw/7vTx9qUqkENc2xXE=",
+        "owner": "DeepanshuMishraa",
+        "repo": "leaf",
+        "rev": "e558aca03427f0d4588438511b26c9db5b04a0bd",
+        "type": "github"
+      },
+      "original": {
+        "owner": "DeepanshuMishraa",
+        "ref": "v0.22.1",
+        "repo": "leaf",
+        "type": "github"
+      }
+    },
     "nix-darwin": {
       "inputs": {
         "nixpkgs": [
@@ -331,6 +352,7 @@
         "herdr-space-switch": "herdr-space-switch",
         "herdr-worktree-ctl": "herdr-worktree-ctl",
         "home-manager": "home-manager",
+        "leaf-reader": "leaf-reader",
         "nix-darwin": "nix-darwin",
         "nix-homebrew": "nix-homebrew",
         "nixpkgs": "nixpkgs",

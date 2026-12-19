@@ -106,7 +106,7 @@ in
   home.file.".claude/rules/markdown-preview.md".text = ''
     # Showing Markdown in the browser and in the preview pane
 
-    Two ways of showing a Markdown file, for the terminal operations of `terminal.md`. The browser (gh markdown-preview) is the default: Show a Markdown file uses it when no terminal's rule takes that operation (Rex's does, with glow). The pane is used only when the user asks for it. Both follow edits.
+    Two ways of showing a Markdown file, for the terminal operations of `terminal.md`. The browser (gh markdown-preview) is the default: Show a Markdown file uses it when no terminal's rule takes that operation (Rex's does, with leaf). The pane is used only when the user asks for it. Both follow edits.
 
     Do not show a Markdown file with Show the user (`open`, `rex open`): that opens it in another app on the user's Mac.
 

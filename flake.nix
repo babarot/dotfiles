@@ -39,6 +39,12 @@
       url = "github:tomasz-tomczyk/crit/v0.20.3";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # DeepanshuMishraa/leaf (its crate is leaf-reader), the Markdown reader
+    # rex.nix shows drafts with. Not the leaf of leaf.nix (RivoLink/leaf)
+    leaf-reader = {
+      url = "github:DeepanshuMishraa/leaf/v0.22.1";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     # The Rex plugin and its CLI, from one package. No release yet: it
     # follows main, as flake.lock pins it; `nix flake update rex-workspaces`

@@ -59,3 +59,7 @@ minitube/claude-check.env
 # The loader of the Rex plugin rex-workspaces, with store paths in it
 # (nix/home-manager/tools/rex-workspaces.nix)
 rex/plugins/rex-workspaces.lua
+
+# The loader of rexdiff, with store paths in it
+# (nix/home-manager/tools/rexdiff.nix)
+rex/plugins/rexdiff.lua

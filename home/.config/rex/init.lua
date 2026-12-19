@@ -28,27 +28,45 @@ rex.bind("ctrl+7", "pane.send_key", { key = "ctrl+shift+-" }) -- 0x1f
 rex.bind("ctrl+8", "pane.send_key", { key = "backspace" })    -- 0x7f
 rex.bind("ctrl+-", "pane.send_key", { key = "ctrl+shift+-" }) -- 0x1f
 
+-- Plugins come from Nix (nix/home-manager/tools/<name>.nix), which writes a
+-- loader into plugins/; without its file there, the plugin is left out.
+local dir = assert(package.path:match("^(.-)%?%.lua;")) .. "plugins/"
+local function plugin(name)
+  local path = dir .. name .. ".lua"
+  local loader = io.open(path)
+  if not loader then return nil end
+  loader:close()
+  return dofile(path)
+end
+
+-- rexdiff: the agent's diff beside it, toggled with shift+cmd+r. Set up
+-- as herdr-reviewr is in Herdr (plugins/config/persiyanov.reviewr).
+local rexdiff = plugin("rexdiff")
+if rexdiff then
+  rexdiff.setup{
+    placement = "overlay",
+    direction = "down",
+    default_scope = "uncommitted",
+    file_list = "bottom",
+  }
+end
+
 -- A session per repository, and in it a tab per worktree (rex-workspaces).
 -- cmd+n picks the repository instead of making an unnamed session, which
 -- stays in the palette as New Session. The worktree tab is on the key Herdr
 -- has for it (prefix+shift+g) too, laid out as Herdr's worktree spaces are:
--- Claude Code top left, reviewr top right, a shell across the bottom.
--- reviewr is Herdr's companion, so where it is gone its pane is a shell. The
--- plugin comes from Nix (nix/home-manager/tools/rex-workspaces.nix), which
--- writes the loader; without it, there is no plugin.
-local dir = assert(package.path:match("^(.-)%?%.lua;")) .. "plugins/"
-local loader = io.open(dir .. "rex-workspaces.lua")
-if loader then
-  loader:close()
-  local workspaces = dofile(dir .. "rex-workspaces.lua")
+-- Claude Code top left, rexdiff top right, a shell across the bottom.
+-- Without rexdiff, its pane is a shell.
+local workspaces = plugin("rex-workspaces")
+if workspaces then
   workspaces.setup{
     repos = "ghq list --full-path",
     -- Herdr's worktrees, where the work before Rex was done
     history = function(repo) return { "~/.herdr/worktrees/" .. repo.name } end,
     layout = function(wt)
-      local reviewr = [[command -v herdr-reviewr >/dev/null && exec herdr-reviewr; exec "$SHELL"]]
+      local review = rexdiff and rexdiff.command() or nil
       return rex.layout.vertical(0.67,
-        rex.layout.horizontal(0.5, workspaces.pane(wt, "claude"), workspaces.pane(wt, reviewr)),
+        rex.layout.horizontal(0.5, workspaces.pane(wt, "claude"), workspaces.pane(wt, review)),
         workspaces.pane(wt))
     end,
   }

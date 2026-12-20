@@ -121,14 +121,25 @@ in
 
     Taken by Rex even inside Herdr, as Show the user is. Open a floating block at the top right of this pane's window that shows the file with leaf, and append `leaf <block id>` to the views file. It floats so that the window's layout stays as it is. The block takes the wheel and keys of its own, so the user can scroll it while a question from Claude is open; it does not take the focus.
 
+    Calling it again for the same views file opens no second block: when its `leaf` line names a block that is still open, that block is kept, since leaf follows edits. A line whose block the user closed is dropped, and a new block is opened.
+
     `rex split` cannot create a floating block, so split one first and then float it with `session.float_block`, which keeps it in this pane's window:
 
     ```sh
-    id=$(rex split -b "$REX_BLOCK" --split=right --ratio 45 --focus=false -- \
-      ${leaf-reader} <path>)
-    rex api call -s "$REX_BLOCK" session.float_block \
-      "$(jq -nc --arg b "$id" '{block_id: $b, bounds: [0.5, 0.05, 0.48, 0.75]}')" >/dev/null
-    echo "leaf $id" >>"<views file>"
+    views="<views file>"
+    old=$(awk '$1 == "leaf" { print $2 }' "$views" 2>/dev/null)
+    if [ -n "$old" ] && rex block inspect "$old" >/dev/null 2>&1; then
+      echo "leaf $old is still open"
+    else
+      if [ -n "$old" ]; then
+        grep -v '^leaf ' "$views" >"$views.tmp"; mv "$views.tmp" "$views"
+      fi
+      id=$(rex split -b "$REX_BLOCK" --split=right --ratio 45 --focus=false -- \
+        ${leaf-reader} <path>)
+      rex api call -s "$REX_BLOCK" session.float_block \
+        "$(jq -nc --arg b "$id" '{block_id: $b, bounds: [0.5, 0.05, 0.48, 0.75]}')" >/dev/null
+      echo "leaf $id" >>"$views"
+    fi
     ```
 
     leaf follows edits: it reloads the file when it is saved, so Show the Markdown file again needs nothing for a `leaf` line. When the user asks for the pane or the browser as well, show it that way too, as Show a Markdown file in the pane or in the browser says (`markdown-preview.md`).

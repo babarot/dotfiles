@@ -24,12 +24,16 @@ let
     exec "$bin" "$@"
   '';
 
-  # A Rex terminal sets BROWSER=rex-open for the programs it starts, so a
-  # tool that opens a page (gh, gh-desk) opens it where the user is
-  # looking, such as on an iPhone. The app ships `rex` alone, so this name
-  # runs `rex open`.
+  # The browser of every zsh (BROWSER, below), so that a tool that opens a
+  # page (gh, gh-desk) opens it where the user is looking: in a Rex pane,
+  # the Rex app that owns it, such as on an iPhone; elsewhere, this Mac's
+  # browser. Rex's help says its terminals set BROWSER=rex-open, but they
+  # do not, and the app ships `rex` alone.
   rex-open = pkgs.writeShellScriptBin "rex-open" ''
-    exec ${lib.getExe rex} open "$@"
+    if [[ -n ''${REX_BLOCK:-} ]]; then
+      exec ${lib.getExe rex} open "$@"
+    fi
+    exec /usr/bin/open "$@"
   '';
 
   # Rex has no theme directory: a Ghostty theme file is imported into the
@@ -60,6 +64,7 @@ in
     rex
     rex-open
   ];
+  my.env.BROWSER = "rex-open";
 
   # Import the themes the app does not have yet, by name. Importing needs
   # the running app, so with Rex closed this does nothing and the next

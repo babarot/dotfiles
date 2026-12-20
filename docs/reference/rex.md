@@ -1,44 +1,44 @@
 # Rex
 
-What is set up here for Rex beyond what it does out of the box, with its keys next to Herdr's. When to use it instead of Herdr is in [herdr-and-rex.md](../concepts/herdr-and-rex.md). What is built around the app is in [rex.nix](../../nix/home-manager/tools/rex.nix), and its settings in [init.lua](../../home/.config/rex/init.lua).
+What is set up here for Rex beyond what it does out of the box: its keys, its plugins, and what agents are told about it. How they are used day to day is [workflow.md](../concepts/workflow.md). What is built around the app is in [rex.nix](../../nix/home-manager/tools/rex.nix), and its settings in [init.lua](../../home/.config/rex/init.lua).
 
 ## Keys
 
-Rex has no prefix of its own. init.lua puts Herdr's `ctrl+s` in front of the keys most used there, and pressing it twice sends a literal `ctrl+s`. The other keys are Rex's defaults. `rex keymap` lists what init.lua sets, and `shift+cmd+p` finds any action by name.
+Rex has no prefix of its own. init.lua puts `ctrl+s`, Herdr's prefix, in front of the keys most used there, and pressing it twice sends a literal `ctrl+s`. The other keys are Rex's defaults. `rex keymap` lists what init.lua sets, and `shift+cmd+p` finds any action by name.
 
 ### Repositories and worktrees
 
-| Key | Does | From | In Herdr |
-|---|---|---|---|
-| `cmd+n` | Pick a repository and go to its session, made if there is none. If it is open, then pick: go there (Return), a new worktree (type its name) or one it has | init.lua | `prefix+shift+n` |
-| `ctrl+s shift+g`, `shift+cmd+n` | Ask for a name and open a worktree in a tab of its repository's session | init.lua | `prefix+shift+g` |
+| Key | Does | From |
+|---|---|---|
+| `cmd+n` | Pick a repository and go to its session, made if there is none. If it is open, then pick: go there (Return), a new worktree (type its name) or one it has | init.lua |
+| `ctrl+s shift+g`, `shift+cmd+n` | Ask for a name and open a worktree in a tab of its repository's session | init.lua |
 
 ### Sessions and tabs
 
-| Key | Does | From | In Herdr |
-|---|---|---|---|
-| `cmd+k` | Pick a session | Rex | `prefix+f` |
-| `cmd+.` | Show what every agent is doing, the blocked ones first | Rex | the sidebar |
-| `cmd+/` | Show or hide the sidebar | Rex | `prefix+b` |
-| `cmd+t` | New tab | Rex | `prefix+c` |
-| `ctrl+s n`, `ctrl+s ctrl+l` | Next tab | init.lua | the same |
-| `ctrl+s p`, `ctrl+s ctrl+h` | Previous tab | init.lua | the same |
-| `cmd+1` ... `cmd+9` | Go to that tab | Rex | `prefix+1` ... `prefix+9` |
-| `alt+cmd+w` | Close the tab | Rex | `prefix+shift+x` |
-| `shift+cmd+t` | Reopen what was closed last | Rex | none |
+| Key | Does | From |
+|---|---|---|
+| `cmd+k` | Pick a session | Rex |
+| `cmd+.` | Show what every agent is doing, the blocked ones first | Rex |
+| `cmd+/` | Show or hide the sidebar | Rex |
+| `cmd+t` | New tab | Rex |
+| `ctrl+s n`, `ctrl+s ctrl+l` | Next tab | init.lua |
+| `ctrl+s p`, `ctrl+s ctrl+h` | Previous tab | init.lua |
+| `cmd+1` ... `cmd+9` | Go to that tab | Rex |
+| `alt+cmd+w` | Close the tab | Rex |
+| `shift+cmd+t` | Reopen what was closed last | Rex |
 
 ### Panes
 
-| Key | Does | From | In Herdr |
-|---|---|---|---|
-| `ctrl+s o`, `ctrl+o` | Next pane | init.lua | the same |
-| `alt+cmd+arrow` | Go to the pane in that direction | Rex | `prefix+h/j/k/l` |
-| `ctrl+s v`, `ctrl+s \|` | Split side by side | init.lua | the same |
-| `shift+cmd+d` | Split stacked | Rex | `prefix+-` |
-| `ctrl+s x`, `ctrl+s q` | Close the pane | init.lua | the same |
-| `shift+cmd+enter` | Zoom the pane, or unzoom | Rex | `prefix+z` |
-| `ctrl+s shift+h/j/k/l` | Resize one step | init.lua | the same |
-| `shift+cmd+c` | Copy mode | Rex | `prefix+[` |
+| Key | Does | From |
+|---|---|---|
+| `ctrl+s o`, `ctrl+o` | Next pane | init.lua |
+| `alt+cmd+arrow` | Go to the pane in that direction | Rex |
+| `ctrl+s v`, `ctrl+s \|` | Split side by side | init.lua |
+| `shift+cmd+d` | Split stacked | Rex |
+| `ctrl+s x`, `ctrl+s q` | Close the pane | init.lua |
+| `shift+cmd+enter` | Zoom the pane, or unzoom | Rex |
+| `ctrl+s shift+h/j/k/l` | Resize one step | init.lua |
+| `shift+cmd+c` | Copy mode | Rex |
 
 A split starts in the directory of the focused pane. Rex has no directory per tab.
 
@@ -46,7 +46,7 @@ A split starts in the directory of the focused pane. Rex has no directory per ta
 
 ## rex-workspaces
 
-The plugin behind the repository and worktree keys is [babarot/rex-workspaces](https://github.com/babarot/rex-workspaces), installed with its CLI by [rex-workspaces.nix](../../nix/home-manager/tools/rex-workspaces.nix); its README has the options, when a worktree is removed, and what that doesn't protect. init.lua gives it the layout of Herdr's worktree spaces: Claude Code top left, reviewr top right, a shell below. How to write another plugin like it is in [rex-plugin.md](../guides/rex-plugin.md).
+The plugin behind the repository and worktree keys is [babarot/rex-workspaces](https://github.com/babarot/rex-workspaces), installed with its CLI by [rex-workspaces.nix](../../nix/home-manager/tools/rex-workspaces.nix); its README has the options, when a worktree is removed, and what that doesn't protect. init.lua gives a worktree's tab Claude Code top left, rexdiff top right and a shell across the bottom. How to write another plugin like it is in [rex-plugin.md](../guides/rex-plugin.md).
 
 Closing a worktree's tab removes the worktree once its work is all in Git elsewhere, and keeps it otherwise, saying why. Workspaces: Finish Worktree, in the palette, does the same from the tab and leaves the tab when something keeps it.
 
@@ -58,9 +58,19 @@ It also works from a shell or an agent, in a pane of the repository:
 rex do workspaces_open name=fix-login
 ```
 
-## Not in Rex
+## rexdiff
 
-What Herdr has here and Rex does not:
+[rexdiff](https://github.com/rednafi/rexdiff) shows the agent's diff in a pane and pastes line comments into the agent. [rexdiff.nix](../../nix/home-manager/tools/rexdiff.nix) installs it and writes its loader; init.lua sets it up as an overlay below the agent that opens on the uncommitted edits, toggled with `shift+cmd+r`, and puts it top right in every worktree's tab.
 
-- Review comments sent to the agent: reviewr's Send and the [hunk plugin](../../nix/home-manager/tools/herdr/hunk-diff.nix). `/crit` works in both.
-- Marks after a worktree's name from conditions in its folder ([worktree-status](../../nix/home-manager/tools/herdr/worktree-status.nix)).
+## What agents are told
+
+What every agent is told about Rex, without reading these docs:
+
+| What | Loaded | From |
+|---|---|---|
+| The rex skill: Rex's own guide to its CLI, printed by the installed Rex | when an agent uses Rex | [rex.nix](../../nix/home-manager/tools/rex.nix) |
+| Rex's SessionStart hook: which pane, session and server the agent runs in | at the start of an agent in a Rex pane | [settings.json](../../home/.claude/settings.json) |
+| The rule `rex-workspaces.md`: how the user works in Rex (a session per repository, a tab per worktree, when a worktree goes) | in every session | [rex-workspaces.nix](../../nix/home-manager/tools/rex-workspaces.nix) |
+| The rule `terminal-rex.md`: how skills show pages, Markdown and tabs, and copy, in a Rex pane | in every session; applies in a Rex pane | [rex.nix](../../nix/home-manager/tools/rex.nix) |
+
+What Herdr has and Rex does not is in [herdr-and-rex.md](../concepts/herdr-and-rex.md).

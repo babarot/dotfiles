@@ -74,7 +74,7 @@ On every switch, an activation script runs `herdr plugin link` on each store pat
 
 ## my.herdrWorktreeStatus
 
-[tools/herdr/worktree-status.nix](../../nix/home-manager/tools/herdr/worktree-status.nix), imported by herdr.nix, so the option exists only while herdr does. Marks in herdr's sidebar for worktree workspaces, by token name: a shell condition, the repos it runs in and the mark it puts. Set per Mac in `nix/hosts/<host>/`, guarded so the Mac still builds without herdr; what the marks are for is in [workflow.md](./workflow.md#naming-a-workspace).
+[tools/herdr/worktree-status.nix](../../nix/home-manager/tools/herdr/worktree-status.nix), imported by herdr.nix, so the option exists only while herdr does. Marks in herdr's sidebar for worktree workspaces, by token name: a shell condition, the repos it runs in and the mark it puts. Set per Mac in `nix/hosts/<host>/`, guarded so the Mac still builds without herdr; what the marks are for is in [herdr-and-rex.md](./herdr-and-rex.md#what-herdr-is-still-there-for).
 
 ## my.masApps
 

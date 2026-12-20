@@ -325,15 +325,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1797434675,
-        "narHash": "sha256-hYUDTf61P7aAis//O75UqR/bAo/XSL90wTgkmVfrXas=",
+        "lastModified": 1797773994,
+        "narHash": "sha256-UtusBBVSZjHP54oxxSop/amDw1seDPBH6g0huwPPbwk=",
         "owner": "babarot",
         "repo": "rex-workspaces",
-        "rev": "ce4485a2f5d23f3496494769583fd7d786939011",
+        "rev": "aebff1d7e0ca10050fccfac44d24f9a10f77ef85",
         "type": "github"
       },
       "original": {
         "owner": "babarot",
+        "ref": "v0.3.0",
         "repo": "rex-workspaces",
         "type": "github"
       }

@@ -56,7 +56,11 @@ end
 -- stays in the palette as New Session. The worktree tab is on the key Herdr
 -- has for it (prefix+shift+g) too, laid out as Herdr's worktree spaces are:
 -- Claude Code top left, rexdiff top right, a shell across the bottom.
--- Without rexdiff, its pane is a shell.
+-- Without rexdiff, its pane is a shell. The agent's pane is labeled agent,
+-- and starts on vars.prompt when it is given, so that a script or another
+-- agent can open a tab with a request already in it:
+--   rex do workspaces_open --args '{"name":..,"repo":..,"vars":{"prompt":..}}'
+-- The prompt goes as one argument after --, never through a shell.
 -- New Window gives its shift+cmd+n to the worktree tab; it stays in the
 -- palette.
 rex.unbind("shift+cmd+n", "client.window.new")
@@ -68,8 +72,10 @@ if workspaces then
     history = function(repo) return { "~/.herdr/worktrees/" .. repo.name } end,
     layout = function(wt)
       local review = rexdiff and rexdiff.command() or nil
+      local prompt = wt.vars and wt.vars.prompt
+      local agent = prompt and { "claude", "--", prompt } or "claude"
       return rex.layout.vertical(0.67,
-        rex.layout.horizontal(0.5, workspaces.pane(wt, "claude"), workspaces.pane(wt, review)),
+        rex.layout.horizontal(0.5, workspaces.pane(wt, agent, { label = "agent" }), workspaces.pane(wt, review)),
         workspaces.pane(wt))
     end,
   }

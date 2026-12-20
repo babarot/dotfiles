@@ -22,6 +22,11 @@ This skill names terminal operations (show a Markdown file, show a Markdown file
 - When the body (or the title) is in English and the conversation is in Japanese, `preview.md` has a Japanese translation after the original, so the user can review the meaning as they read. The translation is only in `preview.md`, never in `body.md`
   - Right under the translation's heading, put this line, so it is clear that the translation is not posted: `> 確認用の訳です。投稿されません。`
   - When the caller's layout for `preview.md` has no translation, add one at the end under `# 日本語訳` (after a `# 原文` heading before the body, as the separator), with that line. Translate close to the original, and leave code blocks, commands and identifiers as they are
+- When there are several bodies, lay out `preview.md` so that where one body ends and the next begins can be seen at a glance, whatever the caller's layout says. Pasted one after another, the bodies' titles and their own headings look alike, and the boundaries are lost
+  - After the caller's table, a list of the bodies: number, title, and what each is for (the repositories it goes to, and the like)
+  - Each body under a heading of its own, `# 1. <title>`, `# 2. <title>` and so on, with what it is for in a line under the heading, and `---` between bodies. leaf's outline (`t`) then lists the bodies, and the user can jump between them
+  - The body's own headings are moved down so that the highest is `###`. Only in `preview.md`; `body-N.md` keeps them as they are
+  - A translation goes inside each body's section, under `## 原文` and `## 日本語訳`, never one translation of all the bodies at the end
 - Decide the options for creating (one or two, such as "Create as draft") and the gist to write in the chat
 
 ## Step 1: Show the preview

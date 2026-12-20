@@ -8,6 +8,10 @@
 vim.filetype.add({
   extension = {
     gotmpl  = 'gotmpl',
+    -- Neovim has no mdx filetype or parser and guesses 'conf'. As markdown,
+    -- render-markdown, the markdown parser and prettier all work on it; the
+    -- JSX lines are left as plain text.
+    mdx     = 'markdown',
     tape    = 'vhs',
     tf      = 'terraform',
     tfvars  = 'terraform',

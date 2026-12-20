@@ -11,7 +11,7 @@ Rex has no prefix of its own. init.lua puts Herdr's `ctrl+s` in front of the key
 | Key | Does | From | In Herdr |
 |---|---|---|---|
 | `cmd+n` | Pick a repository and go to its session, made if there is none. If it is open, then pick: go there (Return), a new worktree (type its name) or one it has | init.lua | `prefix+shift+n` |
-| `ctrl+s shift+g`, `ctrl+cmd+n` | Ask for a name and open a worktree in a tab of its repository's session | init.lua | `prefix+shift+g` |
+| `ctrl+s shift+g`, `shift+cmd+n` | Ask for a name and open a worktree in a tab of its repository's session | init.lua | `prefix+shift+g` |
 
 ### Sessions and tabs
 
@@ -50,7 +50,7 @@ The plugin behind the repository and worktree keys is [babarot/rex-workspaces](h
 
 Closing a worktree's tab removes the worktree once its work is all in Git elsewhere, and keeps it otherwise, saying why. Workspaces: Finish Worktree, in the palette, does the same from the tab and leaves the tab when something keeps it.
 
-Rex's own New Session, for one that belongs to no repository, is in the palette (`shift+cmd+p`). So is New Window: init.lua takes its `shift+cmd+n` away, as it is too easy to hit for `cmd+n` or `ctrl+cmd+n`.
+Rex's own New Session, for one that belongs to no repository, is in the palette (`shift+cmd+p`). So is New Window: init.lua gives its `shift+cmd+n` to the worktree tab.
 
 It also works from a shell or an agent, in a pane of the repository:
 

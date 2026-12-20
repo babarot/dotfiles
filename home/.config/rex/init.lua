@@ -57,6 +57,9 @@ end
 -- has for it (prefix+shift+g) too, laid out as Herdr's worktree spaces are:
 -- Claude Code top left, rexdiff top right, a shell across the bottom.
 -- Without rexdiff, its pane is a shell.
+-- New Window gives its shift+cmd+n to the worktree tab; it stays in the
+-- palette.
+rex.unbind("shift+cmd+n", "client.window.new")
 local workspaces = plugin("rex-workspaces")
 if workspaces then
   workspaces.setup{
@@ -71,9 +74,7 @@ if workspaces then
     end,
   }
   rex.bind("ctrl+s>shift+g", "workspaces_open")
-  rex.bind("ctrl+cmd+n", "workspaces_open")
+  rex.bind("shift+cmd+n", "workspaces_open")
   rex.bind("cmd+n", "workspaces_open_repo")
 end
 
--- New Window, a slip away from the keys above. It stays in the palette.
-rex.unbind("shift+cmd+n", "client.window.new")

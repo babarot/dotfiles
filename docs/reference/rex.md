@@ -52,10 +52,13 @@ Closing a worktree's tab removes the worktree once its work is all in Git elsewh
 
 Rex's own New Session, for one that belongs to no repository, is in the palette (`shift+cmd+p`). So is New Window: init.lua gives its `shift+cmd+n` to the worktree tab.
 
-It also works from a shell or an agent, in a pane of the repository:
+It also works from a shell or an agent, in a pane of the repository, or from anywhere with `repo`. Run that way, it leaves what is on screen alone, and prints the new tab as JSON, its panes included; the agent's pane is labeled `agent`. A prompt in `vars` starts the agent on it (init.lua's layout), so a request can be handed to a new tab in one step:
 
 ```bash
 rex do workspaces_open name=fix-login
+jq -n --arg repo "$HOME/src/github.com/babarot/dotfiles" --rawfile prompt request.md \
+  '{name: "fix-login", repo: $repo, vars: {prompt: $prompt}}' |
+  rex do workspaces_open --args - --json
 ```
 
 ## rexdiff

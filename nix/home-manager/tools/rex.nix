@@ -24,6 +24,14 @@ let
     exec "$bin" "$@"
   '';
 
+  # A Rex terminal sets BROWSER=rex-open for the programs it starts, so a
+  # tool that opens a page (gh, gh-desk) opens it where the user is
+  # looking, such as on an iPhone. The app ships `rex` alone, so this name
+  # runs `rex open`.
+  rex-open = pkgs.writeShellScriptBin "rex-open" ''
+    exec ${lib.getExe rex} open "$@"
+  '';
+
   # Rex has no theme directory: a Ghostty theme file is imported into the
   # app, which keeps it in its defaults (Workspace.customThemes) and names it
   # after the file. So the files are copied under the names to show.
@@ -48,7 +56,10 @@ let
       "leaf";
 in
 {
-  home.packages = [ rex ];
+  home.packages = [
+    rex
+    rex-open
+  ];
 
   # Import the themes the app does not have yet, by name. Importing needs
   # the running app, so with Rex closed this does nothing and the next

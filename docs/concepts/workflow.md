@@ -1,39 +1,39 @@
 # Workflow
 
-How work gets done day to day: each change gets its own git worktree and herdr workspace, agents (Claude Code, Codex) work in it, I review their changes in panes next to them, and the branch lands in main. The pieces are set up in [herdr.nix](../../nix/home-manager/tools/herdr.nix), its plugins next to it, and [config.toml](../../home/.config/herdr/config.toml).
+How work gets done day to day: each change gets its own git worktree, in a tab of its repository's Rex session, an agent (Claude Code, Codex) works in it, I read its diff in a pane beside it, and the branch lands in main. The pieces are [rex.nix](../../nix/home-manager/tools/rex.nix), the plugins beside it ([rex-workspaces.nix](../../nix/home-manager/tools/rex-workspaces.nix), [rexdiff.nix](../../nix/home-manager/tools/rexdiff.nix)) and [init.lua](../../home/.config/rex/init.lua); the keys are in [rex.md](../reference/rex.md).
 
-This page describes the work in herdr. Short tasks, and work from another machine, go in Rex instead, where a worktree is a tab that closes with Claude Code: [herdr-and-rex.md](./herdr-and-rex.md) says which to use when.
+Herdr is still set up and still works, but the work is done in Rex. What Herdr is kept for, and how its terms map onto Rex's, is in [herdr-and-rex.md](./herdr-and-rex.md).
 
-## One workspace per worktree
+## A session per repository
 
-A worktree stays open for a whole feature, and each one gets its own herdr workspace. herdr creates the worktrees itself.
+Each repository has one Rex session, named `owner/repo`, that stays open. Its first tab is a shell in the main checkout, for pulling, landing and looking around; changes are made in worktree tabs beside it. `cmd+n` picks a repository and goes to its session, making it if there is none, so the sessions keep this shape without arranging them by hand.
 
-When herdr creates or opens a worktree workspace, a plugin ([herdr/worktree-layout.nix](../../nix/home-manager/tools/herdr/worktree-layout.nix)) lays it out with Claude Code, a reviewr pane beside it and a shell below them, all in the worktree. Reopening a worktree picks up Claude's conversation where it left off, and a workspace someone already arranged is left alone.
+Rex's Claude Code hook would have an agent rename its session after the work it did; the hook in [settings.json](../../home/.claude/settings.json) turns that off (`--feature-session-naming=false`), so the session keeps the repository's name and the task's name stays on its tab. "Integrate with available agents" stays off in Rex's settings, since the skill and the hook are declared here.
 
-herdr's integrations for Claude Code and Codex are installed on every switch, so herdr resumes their conversations after its server restarts.
+## A tab per worktree
 
-## Naming a workspace
+A piece of work gets a worktree of its own and a tab for it, made by [rex-workspaces](https://github.com/babarot/rex-workspaces) (`shift+cmd+n`, or picked from `cmd+n`). The worktree is made outside the repository, at `~/.rex/worktrees/<owner>/<repo>/<id>`, on a branch named after the made-up ID; the name typed names only the tab. init.lua lays the tab out with Claude Code top left, rexdiff top right and a shell across the bottom, all in the worktree. A worktree that needs a second screen gets another pane, or another tab opened in the same directory.
 
-A worktree workspace is named after what it is for, when it is created or later. The branch changes as the work moves on, so the name does not follow it.
+A worktree ends when its tab closes. rex-workspaces's watcher removes the worktree and its branch once the work is all in Git elsewhere (landed or pushed) and nothing is running in it; otherwise it keeps them, with a notification that says why, and the repository picker shows the worktree as kept. Opening it again from the picker and closing it once the reason is gone removes it. Workspaces: Finish Worktree, in the palette, does the same from inside the tab. The exact conditions, and what they do not protect, are in rex-workspaces's README.
 
-herdr is patched ([herdr/](../../nix/home-manager/tools/herdr), one patch per change, each described in [herdr.nix](../../nix/home-manager/tools/herdr.nix)) so a named worktree workspace still shows its branch and its worktree directory, which other sessions go by.
+## Asking another repository
 
-A worktree workspace can also carry marks after its name, each put by a condition that holds in its folder. A launchd agent ([herdr/worktree-status.nix](../../nix/home-manager/tools/herdr/worktree-status.nix)) runs every condition, a line of shell set per Mac, in each worktree every 10 seconds, and reports the marks with a TTL, so they go away when the agent stops. On the private Mac, a green mark shows which worktrees have a minitube devstack running.
-
-## Keys
-
-The bindings, including the ones for the review plugins, are in [config.toml](../../home/.config/herdr/config.toml) with a comment on each; [herdr.md](../reference/herdr.md) lists them together with herdr's defaults, by what they act on, along with the patches on herdr. Two habits matter more than any one key: marking the panes in use with a leading `*` or `!` in their name, so they stand out among agents left idle, and jumping to the pane of the latest notification instead of hunting for it.
+Work often turns up that belongs to another repository: a fix to a plugin while setting up dotfiles, a skill change while working elsewhere. It is not done from the session that found it, but in a worktree tab of that repository's session, where it lands the way any other work does. An agent already working there gets the request with [peer-message](../../home/skills/peer-message/SKILL.md) ("向こうのセッションに送って"), which sends it with SendMessage. Rex's agent overview (`cmd+.`) shows each agent working or waiting next to the others.
 
 ## Review
 
-All of them show an agent's changes and send line comments back to it.
+All of these show an agent's changes and send line comments back to it.
 
-- [reviewr](../../nix/home-manager/tools/herdr/reviewr.nix): the pane the layout opens below the agent, files on the left and the diff on the right. It opens on the uncommitted edits; `b` switches to everything on the branch against main.
-- [hunk-diff](../../nix/home-manager/tools/herdr/hunk-diff.nix): opens hunk on the focused agent's worktree and sends the comments to that agent. An agent can also drive hunk itself with its skill.
-- [tuicr](../../nix/home-manager/tools/tuicr.nix): a review TUI the agent opens in a herdr pane through its skill, then reads the comments from.
+- [rexdiff](../../nix/home-manager/tools/rexdiff.nix): the pane the layout opens beside the agent, toggled with `shift+cmd+r`. It opens on the uncommitted edits and pastes line comments into the agent.
 - [crit](../../nix/home-manager/tools/crit.nix): `/crit` makes the agent start crit itself and wait for Finish Review, so every round's comments reach it directly. It also reviews plans and pages, not only code.
 
-All of these are built by Nix; herdr plugins are registered with `herdr plugin link` on every switch ([herdr/plugins.nix](../../nix/home-manager/tools/herdr/plugins.nix)), so both Macs run the same versions.
+Herdr's review tools (reviewr's Send, [hunk-diff](../../nix/home-manager/tools/herdr/hunk-diff.nix), [tuicr](../../nix/home-manager/tools/tuicr.nix) in a Herdr pane) send comments through Herdr, so they do not reach an agent in Rex.
+
+## From another machine
+
+The sessions live on the Mac that hosts them, and the Rex app on the other Mac or the iPhone opens them over Tailscale. A page an agent shows, a URL from `gh` or a local server, opens in the app in use, not on the host: the rule for skills' terminal operations in Rex (`terminal-rex.md`, written by [rex.nix](../../nix/home-manager/tools/rex.nix)) and `BROWSER=rex-open` take care of that.
+
+Rex reads keys and actions from the `init.lua` of the Mac whose app is in use, not of the Mac that hosts the session. Both Macs share the file through this repository, but each has to pull it and run `rex config reload` for a change to take effect. A `rex` command typed in a pane runs on the session's host instead, so the two can behave differently after a change that only one of them has.
 
 ## Landing
 

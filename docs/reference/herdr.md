@@ -1,6 +1,6 @@
 # herdr
 
-What is set up here for herdr beyond what it does out of the box: the keys in effect for panes, tabs and spaces (what herdr's sidebar shows; its API and docs call them workspaces), the commands that do the same from a shell, the patches on herdr itself, and the companions built around it. How they are used day to day is [workflow.md](../concepts/workflow.md).
+What is set up here for herdr beyond what it does out of the box: the keys in effect for panes, tabs and spaces (what herdr's sidebar shows; its API and docs call them workspaces), the commands that do the same from a shell, the patches on herdr itself, and the companions built around it. The work moved to Rex ([workflow.md](../concepts/workflow.md)); what Herdr is still kept for is in [herdr-and-rex.md](../concepts/herdr-and-rex.md).
 
 ## Keys
 

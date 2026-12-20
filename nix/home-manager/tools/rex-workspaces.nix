@@ -23,4 +23,23 @@ in
     end
     return workspaces
   '';
+
+  # How the user works in Rex, for every agent: loaded in every session,
+  # so that an agent anywhere (another repository, a Herdr pane, a plain
+  # terminal) has the same picture of the user's sessions and tabs. The
+  # shape comes from this plugin, so the rule goes with this file.
+  home.file.".claude/rules/rex-workspaces.md".text = ''
+    # How the user works in Rex
+
+    The user's work is done in Rex, Superlogical's terminal and multiplexer (the rex skill has its CLI's guide), laid out by the rex-workspaces plugin. The Rex CLI calls a tab a window and a pane a block.
+
+    - A Rex session is one repository, named `owner/repo`, and stays open. Its first tab is a shell in the main checkout, for pulling and landing.
+    - Every other tab is one piece of work, in a Git worktree of its own at `~/.rex/worktrees/<owner>/<repo>/<id>`, on a branch named after the ID. The tab's name says what the work is. Its panes, as `~/.config/rex/init.lua` lays them out, are an agent (Claude Code), the agent's diff and a shell.
+    - A worktree is removed by rex-workspaces when its tab is closed, once its work is all in Git elsewhere (landed or pushed) and nothing runs in it. Do not remove it or its branch yourself.
+    - Sessions run on one Mac and are opened from the Rex app on the other Mac or an iPhone over Tailscale, so the user may not be at the machine you run on. The terminal operations of `terminal.md` take care of that.
+
+    When `REX_BLOCK` is set, you are the agent in one of these tabs: work in its worktree only. When the user asks to have work done in another repository, it is done in that repository's session, not from this tab; an agent already working there is reached with peer-message.
+
+    How this came about, and the keys, are in babarot/dotfiles: `docs/concepts/workflow.md` and `docs/reference/rex.md`.
+  '';
 }

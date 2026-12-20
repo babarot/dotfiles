@@ -1,6 +1,6 @@
 # AI agents
 
-How Claude Code, Codex and other coding agents are wired into this machine: where they come from, where they read settings and skills, and what a switch writes for them. The daily loop of worktrees, Herdr panes, review and landing is in [workflow.md](./workflow.md); the `my.*` options used below are described in [modules.md](./modules.md).
+How Claude Code, Codex and other coding agents are wired into this machine: where they come from, where they read settings and skills, and what a switch writes for them. The daily loop of Rex sessions, worktree tabs, review and landing is in [workflow.md](./workflow.md); the `my.*` options used below are described in [modules.md](./modules.md).
 
 ## At a glance
 
@@ -57,9 +57,11 @@ A skill meant to run only on request says so twice: `disable-model-invocation` i
 
 Repo-only skills, such as `nvim-plugin-audit`, live in [.claude/skills/](../../.claude/skills) and are not linked into `~`.
 
-## Herdr
+## Rex and Herdr
 
-Herdr is where the agents run. [herdr.nix](../../nix/home-manager/tools/herdr.nix) reinstalls Herdr's Claude Code and Codex integrations on every switch, so Herdr can resume their conversations after its server restarts. They add a hook to each agent's settings (including this repo's `home/.claude/settings.json`) that does nothing outside Herdr.
+Rex is where the agents run. Every Claude Code session gets the same picture of it, wherever it runs, from a rule loaded in every session: how the user works in Rex, from [rex-workspaces.nix](../../nix/home-manager/tools/rex-workspaces.nix). Rex's SessionStart hook in [settings.json](../../home/.claude/settings.json) tells an agent in a Rex pane where it is, and the rex skill from [rex.nix](../../nix/home-manager/tools/rex.nix) how to drive Rex; the hook keeps the agent from renaming its session ([workflow.md](./workflow.md#a-session-per-repository)). Skills reach the user's screen through the terminal operations of `~/.claude/rules/terminal.md`, done in Rex as `terminal-rex.md` says. [rex.md](../reference/rex.md#what-agents-are-told) lists all of it.
+
+Herdr, still set up ([herdr-and-rex.md](./herdr-and-rex.md)), keeps its integration too: [herdr.nix](../../nix/home-manager/tools/herdr.nix) reinstalls Herdr's Claude Code and Codex integrations on every switch, so Herdr can resume their conversations after its server restarts. They add a hook to each agent's settings (including this repo's `home/.claude/settings.json`) that does nothing outside Herdr.
 
 ## Shell
 

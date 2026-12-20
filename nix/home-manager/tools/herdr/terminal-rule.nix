@@ -1,12 +1,15 @@
 # How the terminal operations that skills name (home/.claude/rules/terminal.md,
 # from claude-code.nix) are done in herdr. A companion of herdr.nix, so that
 # deleting herdr.nix takes it away too; it is loaded in every session, and
-# applies only when HERDR_ENV=1.
+# applies only when HERDR_ENV=1, apart from the line saying where the
+# work is done now.
 {
   home.file.".claude/rules/terminal-herdr.md".text = ''
     # Terminal operations in Herdr
 
-    Applies when `HERDR_ENV=1`: Claude Code runs in a Herdr pane. Where this file and `terminal.md` differ, this file wins for the operations below. Show the user, clean up and copy for the user are not covered here: when `REX_BLOCK` is set as well (Herdr running in a Rex tab), Rex's rule takes them; otherwise `terminal.md` does.
+    Herdr is kept set up, but the user's work is done in Rex; Herdr's worktrees from before are under `~/.herdr/worktrees`.
+
+    The rest applies when `HERDR_ENV=1`: Claude Code runs in a Herdr pane. Where this file and `terminal.md` differ, this file wins for the operations below. Show the user, clean up and copy for the user are not covered here: when `REX_BLOCK` is set as well (Herdr running in a Rex tab), Rex's rule takes them; otherwise `terminal.md` does.
 
     ## Open in a new tab
 

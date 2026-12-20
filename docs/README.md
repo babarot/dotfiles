@@ -27,8 +27,8 @@ Rules for adding a page:
 ## Concepts
 
 - [dependencies.md](./concepts/dependencies.md): why deleting a tool's file removes all of it and breaks nothing else (cohesion, loose coupling, reproducibility)
-- [workflow.md](./concepts/workflow.md): worktrees, herdr workspaces, review and landing
-- [herdr-and-rex.md](./concepts/herdr-and-rex.md): which of the two terminals a piece of work goes in, and what corresponds to what between them
+- [workflow.md](./concepts/workflow.md): a Rex session per repository, a tab per worktree, handing work to another repository, review and landing
+- [herdr-and-rex.md](./concepts/herdr-and-rex.md): what Herdr is still kept for now that the work is in Rex, and what corresponds to what between them
 - [modules.md](./concepts/modules.md): the `my.*` options and how they reach the Mac
 - [ai-agents.md](./concepts/ai-agents.md): how Claude Code, Codex and their skills are wired in
 - [github-keys.md](./concepts/github-keys.md): the key each Mac authenticates to GitHub and signs commits with, where it lives and why nothing prompts for it
@@ -37,5 +37,5 @@ Rules for adding a page:
 
 - [where-things-go.md](./reference/where-things-go.md): where each kind of thing is declared (tools, sets, apps, settings, skills, patches)
 - [decisions.md](./reference/decisions.md): what was tried or used and dropped, and why, so it is not brought back
-- [herdr.md](./reference/herdr.md): what is set up for herdr: its keys for panes, tabs, spaces and copy mode, the commands that switch spaces, the patches on it and its companions
-- [rex.md](./reference/rex.md): what is set up for Rex: its keys next to herdr's, the worktree plugin, and what only herdr has
+- [herdr.md](./reference/herdr.md): what is set up for herdr, kept beside Rex: its keys for panes, tabs, spaces and copy mode, the commands that switch spaces, the patches on it and its companions
+- [rex.md](./reference/rex.md): what is set up for Rex: its keys, rex-workspaces, rexdiff and the skills built on them

@@ -47,10 +47,11 @@
     };
 
     # The Rex plugin and its CLI, from one package, at a release: init.lua
-    # relies on what a release adds (panes and vars of workspaces_open in
-    # v0.3.0), so a new one is taken by changing the tag here
+    # and the skill rex-workspaces.nix takes from it rely on what a release
+    # adds (panes and vars of workspaces_open in v0.3.0, workspaces_repos
+    # and the skill in v0.4.0), so a new one is taken by changing the tag here
     rex-workspaces = {
-      url = "github:babarot/rex-workspaces/v0.3.0";
+      url = "github:babarot/rex-workspaces/v0.4.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

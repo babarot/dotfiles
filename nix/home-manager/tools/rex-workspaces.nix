@@ -24,6 +24,11 @@ in
     return workspaces
   '';
 
+  # The plugin's own skill: hands a request to a new agent in a worktree tab
+  # of another repository's session. From the same package, so it always
+  # matches the plugin it drives.
+  my.skills.rex-workspaces = "${pkg}/share/rex-workspaces/skills/rex-workspaces";
+
   # How the user works in Rex, for every agent: loaded in every session,
   # so that an agent anywhere (another repository, a Herdr pane, a plain
   # terminal) has the same picture of the user's sessions and tabs. The
@@ -38,7 +43,7 @@ in
     - A worktree is removed by rex-workspaces when its tab is closed, once its work is all in Git elsewhere (landed or pushed) and nothing runs in it. Do not remove it or its branch yourself.
     - Sessions run on one Mac and are opened from the Rex app on the other Mac or an iPhone over Tailscale, so the user may not be at the machine you run on. The terminal operations of `terminal.md` take care of that.
 
-    When `REX_BLOCK` is set, you are the agent in one of these tabs: work in its worktree only. When the user asks to have work done in another repository, it is done in that repository's session, not from this tab; an agent already working there is reached with peer-message.
+    When `REX_BLOCK` is set, you are the agent in one of these tabs: work in its worktree only. When the user asks to have work done in another repository, it is done in that repository's session, not from this tab: a new tab with an agent started on the request, with the rex-workspaces skill, or an agent already working there, with peer-message.
 
     How this came about, and the keys, are in babarot/dotfiles: `docs/concepts/workflow.md` and `docs/reference/rex.md`.
   '';

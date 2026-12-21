@@ -72,6 +72,7 @@ What every agent is told about Rex, without reading these docs:
 | What | Loaded | From |
 |---|---|---|
 | The rex skill: Rex's own guide to its CLI, printed by the installed Rex | when an agent uses Rex | [rex.nix](../../nix/home-manager/tools/rex.nix) |
+| The rex-workspaces skill: hand a request to a new agent in a worktree tab of another repository's session (`workspaces_repos`, then `workspaces_open` with `vars.prompt`) | when the user asks another repository to do something | [rex-workspaces.nix](../../nix/home-manager/tools/rex-workspaces.nix), from the plugin's package |
 | Rex's SessionStart hook: which pane, session and server the agent runs in | at the start of an agent in a Rex pane | [settings.json](../../home/.claude/settings.json) |
 | The rule `rex-workspaces.md`: how the user works in Rex (a session per repository, a tab per worktree, when a worktree goes) | in every session | [rex-workspaces.nix](../../nix/home-manager/tools/rex-workspaces.nix) |
 | The rule `terminal-rex.md`: how skills show pages, Markdown and tabs, and copy, in a Rex pane | in every session; applies in a Rex pane | [rex.nix](../../nix/home-manager/tools/rex.nix) |

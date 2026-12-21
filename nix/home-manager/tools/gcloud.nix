@@ -1,4 +1,9 @@
-{ pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   # gke-gcloud-auth-plugin lets kubectl authenticate to GKE clusters
   gcloud = pkgs.google-cloud-sdk.withExtraComponents [
@@ -21,7 +26,7 @@ in
   # whichever was logged in last. gcloud-login saves each configuration's ADC
   # under adc/<configuration>.json, and gcloud-change copies it back into
   # place. cp -p keeps the mtime, which gcloud-login counts the time left from.
-  home.packages = [
+  config.home.packages = [
     gcloud
 
     # gcloud-change: switch gcloud configurations with fzf, ADC included. With
@@ -134,6 +139,11 @@ in
     })
   ];
 
-  my.human.aliases.ohayo = "gcloud-login";
-  my.human.aliases.gchan = "gcloud-change";
+  # ohayo is wanted on the work Mac only; its host file turns it on.
+  options.my.gcloud.ohayo = lib.mkEnableOption "the ohayo alias for gcloud-login";
+
+  config.my.human.aliases = {
+    ohayo = lib.mkIf config.my.gcloud.ohayo "gcloud-login";
+    gchan = "gcloud-change";
+  };
 }

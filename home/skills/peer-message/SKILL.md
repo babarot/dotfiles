@@ -1,6 +1,6 @@
 ---
 name: peer-message
-description: Send a request or a reply with SendMessage to another Claude Code session on the same Mac (another worktree, another repository). Finds a name that can be sent to when the target is given as a session ID or a worktree path, writes the request in a fixed shape, tells the user at once when sending fails, and keeps a promise to report later somewhere that outlasts the session. Use for "別のセッションに送って", "3b0db076 のセッションに依頼して", "〜の worktree の Claude に頼んで", "向こうのセッションに返事して", and when a cross-session-message from another session needs a reply or a promise to report later.
+description: Send a request or a reply with SendMessage to another Claude Code session on the same Mac (another worktree, another repository). Finds a name that can be sent to when the target is given as a session ID or a worktree path, writes the request in a fixed shape, tells the user at once when sending fails, and keeps a promise to report later somewhere that outlasts the session. Use for "別のセッションに送って", "3b0db076 のセッションに依頼して", "〜の worktree の Claude に頼んで", "向こうのセッションに返事して", and when a cross-session-message from another session needs a reply or a promise to report later. Not for handing new work to another repository with no agent on it yet, which the rex-workspaces skill opens a tab for where it is installed.
 allowed-tools: Bash, ListAgents, SendMessage, ToolSearch
 argument-hint: "[target (session ID, worktree path or name)] [request]"
 ---

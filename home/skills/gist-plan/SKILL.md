@@ -55,7 +55,7 @@ Saving a change below means commit for a local plan, and commit and push for a G
 - When a decision is fundamental (how data is stored, combined or shown), explain it first in a local HTML page with diagrams, current design against the proposal, written with the teach-me skill. Write it into the plan only after the user says they understand it.
 - Ask the user once per plan, with AskUserQuestion, which reviewers to use: Fable, Codex, or both. Record the answer in the session rules of `00-index.md`.
 - Review loop:
-  - Codex: call it as CLAUDE.md says (the model, "only fatal issues", `resume --last` from the second round). Give it the paths in the plan directory, not the Gist URL; it may have no network.
+  - Codex: call it as CLAUDE.md says (the model, "only fatal issues", and from the second round `resume` with the session ID of the first review, never `--last`). Give it the paths in the plan directory, not the Gist URL; it may have no network.
   - Fable: an Agent with `model: fable`, given the same local paths.
   - Fix what they raise, save, and review again until neither finds a fatal issue. When they disagree, decide, and tell the user which side was taken and why.
 - Show the user the reviewed design, and say in one line that the plan can also be drawn as figures (`80-diagrams.html`) or written up as a design doc for reviewers (the design-doc skill). Do either only when asked. Write no code outside the plan until the user approves the design and says to start implementing.

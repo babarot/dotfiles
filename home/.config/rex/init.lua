@@ -60,7 +60,11 @@ end
 -- and starts on vars.prompt when it is given, so that a script or another
 -- agent can open a tab with a request already in it:
 --   rex do workspaces_open --args '{"name":..,"repo":..,"vars":{"prompt":..}}'
--- The prompt goes as one argument after --, never through a shell.
+-- The pane's program is sh, which runs claude and then becomes a shell in
+-- the worktree: Rex closes a pane when its program ends, so with claude as
+-- the program, quitting it would take the pane along. The prompt goes to
+-- claude as one argument after --; sh passes it on as "$@" and never parses
+-- it.
 -- New Window gives its shift+cmd+n to the worktree tab; it stays in the
 -- palette.
 rex.unbind("shift+cmd+n", "client.window.new")
@@ -73,7 +77,11 @@ if workspaces then
     layout = function(wt)
       local review = rexdiff and rexdiff.command() or nil
       local prompt = wt.vars and wt.vars.prompt
-      local agent = prompt and { "claude", "--", prompt } or "claude"
+      local agent = { "sh", "-c", 'claude "$@"; exec "${SHELL:-/bin/sh}" -l', "sh" }
+      if prompt then
+        agent[#agent + 1] = "--"
+        agent[#agent + 1] = prompt
+      end
       return rex.layout.vertical(0.67,
         rex.layout.horizontal(0.5, workspaces.pane(wt, agent, { label = "agent" }), workspaces.pane(wt, review)),
         workspaces.pane(wt))

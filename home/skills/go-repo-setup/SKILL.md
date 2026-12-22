@@ -31,7 +31,7 @@ What to look at, and the signs of each part. Several have more than one variant 
 | Part | Where to look |
 |---|---|
 | Task runner | `mise.toml`: the task names most repositories share are what CI and AGENTS.md rely on; tools pinned in `[tools]`. A `Makefile` is the older way. |
-| Tests and CI | the test workflow (`test.yaml` or `build.yaml`): which jobs, which events (`paths-ignore`, `schedule`, `workflow_call`); `.golangci.yaml`, `.octocov.yaml`, `.ghalint.yaml` |
+| Tests and CI | the test workflow (`test.yaml` or `build.yaml`): which jobs, which events (`paths-ignore`, `schedule`, `workflow_call`); `.golangci.yaml`, `.octocov.yaml`. The check of the workflows themselves (`arbitre.yaml` and its config) is synced |
 | Release | `release.yaml`: whether it runs the tests first and what it does before tagpr; `.tagpr` is synced, with its `versionFile` from the manifest's `vars`; `.goreleaser.yaml`; where the version is kept (`VERSION` and `-X main.version`, or `internal/version/version.go`) |
 | Demos | `*.tape`, and the script that records them (`mise run demo`); more than one layout exists, and copies of the same layout differ |
 | Docs | the site, if any (mise tasks such as `site:*` or `docs:*`, a Pages workflow); docs kept true by tests (`arch_test.go` against `docs/architecture.md`, docs written by golden tests with `-update`); ADRs in `docs/adr`; `AGENTS.md` |
@@ -48,7 +48,7 @@ What to look at, and the signs of each part. Several have more than one variant 
 ### Bring it in line
 
 1. Work in a worktree of the target. Take each file from the lead and adapt it as above. Fix what the new checks find, and update dependencies when govulncheck asks for it, in commits of their own.
-2. Check before committing: the mise tasks, `actionlint`, `ghalint run`, `goreleaser check`, and a build that prints the version.
+2. Check before committing: the mise tasks, arbitre (the arbitre skill says how to run it), `goreleaser check`, and a build that prints the version.
 3. When a part is synced (and not `create_only`), change github-config instead, in a pull request of its own; its CI posts the `gh infra plan`. Run `gh infra plan <repo>.yaml` first and check it shows only what is meant.
 4. When the target's pull request adds files github-config is about to sync, make their content identical to what the sync would write, and say in both pull requests that the target's goes first. Merged the other way round, the sync opens a pull request that conflicts with it.
 5. Something every repository should get the same is a candidate for a template in github-config rather than one more copy: tell the user when `compare` shows one variant everywhere but in the module path or the repository name.

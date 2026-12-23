@@ -10,7 +10,22 @@ Arguments: `$ARGUMENTS`
 
 This session supervises; workers do the work, one unit each, in a worktree tab of its own. The supervisor writes no code. It splits, hands over, checks, decides the order, merges or lands, and is where the user is asked things. The user should be able to follow the whole run from this session and open a tab only when they want to.
 
-Used along the way: gist-plan (where the plan is kept), rex-workspaces (opening a tab with a request), peer-message (messages between sessions). This skill says only what differs for supervision.
+## What it needs
+
+This skill says only what differs for supervision, and leaves the rest to these.
+
+| What | For | Without it |
+|---|---|---|
+| Claude Code, with SendMessage and ListAgents | Messages between this session and the workers | Required: say so and stop |
+| rex-workspaces (skill and plugin), in Rex | Opening a tab with a request in it | Required: say so and stop. Do not do the work here or in subagents instead |
+| A plan: a directory outside the repository that this session and the workers can write to | The split, the agreement, the designs, the state; it outlasts this conversation | Required, whoever made it |
+| gist-plan | Making and keeping that plan | Optional. A directory that already holds the work (an audit's report, say) is used as it is, with `50-supervision.md` and the design files added. For a new plan gist-plan is the default; without it, make a local directory with `git init` |
+| peer-message | The shape of messages, and what to do when sending fails | Optional: use SendMessage directly, and tell the user at once when it fails |
+| create-pr, which loads review-draft | Creating a PR; showing its text first when that was agreed | Optional, and not used where work is landed. Without it, `gh pr create`, with the text shown by Show a Markdown file |
+| `git land` (an alias in babarot's `~/.gitconfig`) | Landing | Only where work is landed. Without it, ask how to land |
+| The reviewer (Fable by default) | Reviews | Required once agreed: stop and report, never replace it |
+
+Check the required ones and those this run will use before proposing (step 3), and put what is missing in the proposal.
 
 ## Who decides what
 
@@ -52,7 +67,7 @@ When it has its own steps for deciding, reviewing or recording consent:
 - At most five workers at a time, fewer when they share something heavy.
 - When the findings are not checked yet, say so in the request: the worker first confirms that the finding still holds, and reports instead of fixing when it does not.
 
-Keep it in a plan, with gist-plan. If there is none yet, propose where to keep one as part of step 3 instead of asking separately; the same goes for gist-plan's question about reviewers.
+Keep it in the plan. If there is none yet, propose where to keep one as part of step 3 instead of asking separately; with gist-plan, the same goes for its question about reviewers.
 
 ## 3. Propose, and start once agreed
 
@@ -117,7 +132,7 @@ On <date> the user answered "<answer>" to: "<question in full>". <What of it is 
 - Leave out the steps that the repository's own harness replaces, and point to the harness instead.
 - Quote the approval word for word, or write that there is none. When the agreement is to create PRs without showing the text, it lets the worker push its branch and create its draft PR without the confirm step of create-pr. Otherwise the worker does neither (step 7).
 - Each worker changes one file in the plan, its own, and commits only that path. Pull and push of the plan, and every other file, are the supervisor's.
-- The plan leaves no trace in the repository (gist-plan, section 2). Put that in the request too, IDs included.
+- The plan leaves no trace in the repository: no file, code comment, commit message or PR names it, its place or its IDs. Put that in the request too.
 
 After opening, find the new session in ListAgents and subscribe with SendMessage's `notify_when_idle`, so that a tab that stops without a report is noticed. Renew the subscription after each message to it. If the row cannot be told apart, do it when its first report arrives. Do not poll.
 
@@ -185,4 +200,4 @@ Where the user is asked:
 ## 8. Resume and finish
 
 - Resume: read the plan's supervision file, check each unit against its tab, branch and PR, and correct the table. If the session is another one now, put its ID and name in the plan and tell the running workers where to report. The agreement still holds for its units; show it in two lines before going on.
-- Finish: when every unit is merged, landed or deferred, report what went in, what was deferred and why, and what the user still has to do by hand. List the tabs that can be closed; closing them is the user's, and rex-workspaces then removes the worktrees. Close the plan as gist-plan says.
+- Finish: when every unit is merged, landed or deferred, report what went in, what was deferred and why, and what the user still has to do by hand. List the tabs that can be closed; closing them is the user's, and rex-workspaces then removes the worktrees. Close a gist-plan plan as that skill says; leave any other as it is.

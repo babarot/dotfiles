@@ -1,2 +1,3 @@
+# Needs Claude Code's messages between sessions, which Codex does not have
 policy:
-  allow_implicit_invocation: true
+  allow_implicit_invocation: false

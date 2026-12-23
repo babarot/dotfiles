@@ -51,7 +51,7 @@
     # adds (panes and vars of workspaces_open in v0.3.0, workspaces_repos
     # and the skill in v0.4.0), so a new one is taken by changing the tag here
     rex-workspaces = {
-      url = "github:babarot/rex-workspaces/v0.4.0";
+      url = "github:babarot/rex-workspaces/v0.4.1";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

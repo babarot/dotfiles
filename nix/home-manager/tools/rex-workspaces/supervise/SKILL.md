@@ -98,11 +98,11 @@ The request has the sections rex-workspaces gives (first line, Background, Reque
 4. Report "design done" to the supervising session, and wait for "go".
 5. Write the failing test first, then implement. Do not widen the scope.
 6. Have <reviewer> review the diff, and record it the same way.
-7. <PR: push, create a draft PR, wait until the required checks pass; if they do not run on a draft, report without them> / <land: commit locally, bring the branch up to date with main, run the checks>. Report with <PR URL or commit>, the reviews, and what the user will notice.
+7. <PR: push, create a draft PR, wait until the required checks pass; if they do not run on a draft, report without them> / <PR whose text the user wants to see: commit locally, write the title and the body to files outside the repository, and report their paths; the supervisor pushes and creates the PR, and you go on with its CI> / <land: commit locally, bring the branch up to date with main, run the checks>. Report with <PR URL or commit>, the reviews, and what the user will notice.
 Do not merge, land or push to main: the supervisor does.
 
 Report instead of going on when: a decision is not in the spec, the scope has to grow, the design turns out not to hold, or a hook or permission stops you.
-When one of these needs the user, report it here rather than asking in your tab, except <what the repository wants asked in the tab; or what has to be looked at there, such as a screen>.
+When one of these needs the user, report it here rather than asking in your tab, except <what stays in the tab, from the table in step 7>. For a mock or a screen, report the file's path or the URL.
 
 ## Reporting
 SendMessage to "<this session's name, the first line of ListAgents>" (worktree <path>). If sending fails, tell the user in your tab.
@@ -115,7 +115,7 @@ On <date> the user answered "<answer>" to: "<question in full>". <What of it is 
 ```
 
 - Leave out the steps that the repository's own harness replaces, and point to the harness instead.
-- Quote the approval word for word, or write that there is none. It lets the worker push its branch and create its PR without the confirm step of create-pr, when the agreement says so.
+- Quote the approval word for word, or write that there is none. When the agreement is to create PRs without showing the text, it lets the worker push its branch and create its draft PR without the confirm step of create-pr. Otherwise the worker does neither (step 7).
 - Each worker changes one file in the plan, its own, and commits only that path. Pull and push of the plan, and every other file, are the supervisor's.
 - The plan leaves no trace in the repository (gist-plan, section 2). Put that in the request too, IDs included.
 
@@ -163,10 +163,23 @@ Afterwards see that what the merge set off (CI on main, a deploy) succeeded. If 
 
 ## 7. Talking to the user
 
+Where the user is asked:
+
+| What | Where | How |
+|---|---|---|
+| The text of a PR | Here | review-draft, on the files the worker wrote |
+| A decision about the spec, a merge | Here | AskUserQuestion, with the background and a recommendation |
+| A mock or a screen to approve | Here | Show the user, with the path or URL the worker reported, then AskUserQuestion |
+| What the repository's harness records as the user's own words | The worker's tab | Only say which tab waits, and for what |
+| A permission prompt, a login | The worker's tab | The same |
+| A look that takes many rounds to settle | The worker's tab | Say so, and let them talk there; the worker reports what was decided |
+
+- The text of a PR is confirmed only when the agreement says that the user sees it, or when it goes to someone else's repository. Follow create-pr for that repository from this session, with the worker's branch, title and body. Once approved, push the branch and create the PR from here: an approval passed on in a message does not count as the user's in the worker's session. Then give the worker the URL, and the text if it was changed.
+- One dialog at a time. The others wait in the plan's table, and the units that do not depend on the answer go on.
+
 - Report when something changed for them: a unit merged, a question, a tab that waits for them, a problem. Lead with that, then one table of the units. Not every message between sessions.
 - Say what they will notice in use, not only what the code does.
-- Gather questions: ask those that are ready together, each with a recommendation and enough background to answer without opening the tab. Meanwhile go on with the units that do not depend on the answer.
-- Something to look at (a screen, a mock) is shown from here when it can be, else name the tab.
+- Gather small questions that are ready at the same time into one dialog, each with enough background to answer without opening the tab.
 - A change to the way of working: write it in the plan with the date, and send it to every running worker it concerns.
 
 ## 8. Resume and finish

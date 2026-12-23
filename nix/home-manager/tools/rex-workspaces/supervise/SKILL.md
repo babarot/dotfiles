@@ -76,11 +76,11 @@ Write the proposal to a file and show it with Show a Markdown file (`~/.claude/r
 - The split: units, order, which start now
 - Way to main, and what a merge sets off here
 - Reviews: by whom, and on what. Default: Fable on the design before any code, and on the diff before the PR or landing
-- What goes on without asking, and what is asked every time
+- What goes on without asking, and what is asked every time. Say here, and in the question, that the supervisor approves each unit's design once its review is clean: this is the user's go-ahead to implement that gist-plan asks for
 - Rules of the repository that change the above, and where its style was unclear
 - Where the plan is kept
 
-Then ask one AskUserQuestion: "This is how this run will go. Start?" The dialog may cover everything else, and its answer is the approval that is quoted later, so the question itself names the repository, the number of units, and each action that will be done without asking (push of work branches, creating PRs without showing the text, merging, landing and pushing to main), with the conditions. Options:
+Then ask one AskUserQuestion: "This is how this run will go. Start?" The dialog may cover everything else, and its answer is the approval that is quoted later, so the question itself names the repository, the number of units, and each thing that will be done without asking (approving designs, push of work branches, creating PRs without showing the text, merging, landing and pushing to main), with the conditions. Options:
 
 1. Start as proposed (Recommended)
 2. Start, but ask before each merge or landing (when the proposal goes on without asking)
@@ -97,7 +97,7 @@ Default for the scope: once the conditions in step 6 hold, merge or land without
 
 When a merge deploys the app to its users, say so in the question itself. Agreeing to merges covers that deploy only then.
 
-After the agreement, write into the plan (a file of its own, `50-supervision.md`): this session's ID and name, the rules, the user's answer with the question in full and the date, the units with what each waits for, and a table of who does what (unit, tab, worktree, design file, state). The agreement covers these units. Splitting one further is fine; work outside them is a new question.
+After the agreement, write into the plan (a file of its own, `50-supervision.md`): this session's ID and name, the rules, the user's answer with the question in full and the date, the units with what each waits for, and a table of who does what (unit, tab, worktree, design file, state). Approvals have a section of their own, and one given later is written there in the same form: the question in full, the answer as given, the date, the session ID. The table and the rules are your summary and approve nothing. The agreement covers these units. Splitting one further is fine; work outside them is a new question.
 
 ## 4. Hand over a unit
 
@@ -120,7 +120,7 @@ Report instead of going on when: a decision is not in the spec, the scope has to
 When one of these needs the user, report it here rather than asking in your tab, except <what stays in the tab, from the table in step 7>. For a mock or a screen, report the file's path or the URL.
 
 ## Reporting
-SendMessage to "<this session's name, the first line of ListAgents>" (worktree <path>). If sending fails, tell the user in your tab.
+SendMessage to "<this session's name, the first line of ListAgents>" (worktree <path>). If sending fails, look the name up again in ListAgents (it changes when the session gets a title); if it is not there, write the report in your design file and tell the user in your tab.
 
 ## What is approved
 On <date> the user answered "<answer>" to: "<question in full>". <What of it is the worker's to do, and what is not.>
@@ -129,6 +129,7 @@ On <date> the user answered "<answer>" to: "<question in full>". <What of it is 
 <Units running now that touch the same files; resources not to use until told>
 ```
 
+- Take this session's name from ListAgents right before writing the request.
 - Leave out the steps that the repository's own harness replaces, and point to the harness instead.
 - Quote the approval word for word, or write that there is none. When the agreement is to create PRs without showing the text, it lets the worker push its branch and create its draft PR without the confirm step of create-pr. Otherwise the worker does neither (step 7).
 - Each worker changes one file in the plan, its own, and commits only that path. Pull and push of the plan, and every other file, are the supervisor's.
@@ -171,10 +172,10 @@ One at a time, by the supervisor, since the approval was given here. All of thes
 Then:
 
 - PR: `gh pr ready`, then wait for the required checks if they run only now (the other conditions come before `ready`), then `gh pr merge --match-head-commit <sha>` with the merge method the repository's history shows.
-- Land: `git -C <worktree> land --push`, while the worker is idle. It pushes all of local main, so first `git fetch origin` and look at `git log origin/<main>..<main>`: a commit there that is not from this run was landed by someone else and left unpushed on purpose, so stop and ask. If main moved after the checks, send it back to be brought up to date first. On a conflict, abort and return it to the worker.
+- Land: `git -C <worktree> land --push`, while the worker is idle. It pushes all of local main, so first `git fetch origin` and look at `git log origin/<main>..<main>`: a commit there that is not from this run was landed by someone else and left unpushed on purpose, so stop and ask. Unlike a PR, nothing pins the commit, so right before landing check that `git -C <worktree> rev-parse HEAD` is the reviewed commit and `git -C <worktree> status --short` is empty. If main moved after the checks, send it back to be brought up to date first. On a conflict, abort and return it to the worker.
 - Never force, skip hooks or bypass a rule. A refusal goes to the user.
 
-Afterwards see that what the merge set off (CI on main, a deploy) succeeded. If it broke, stop merging and tell the user at once, with the revert as the proposal. Then tell the worker, tell the workers that wait for it to bring in main (and what changed for them), update the plan, and hand over the next unit that can start.
+Afterwards see that what the merge set off (CI on main, a deploy) succeeded. If it broke, stop merging and tell the user at once, with the revert as the proposal. Bring this session's own worktree up to main (`git fetch origin && git merge --ff-only origin/<main>`), and when the instruction files, hooks or workflows changed, do step 1 again for them: the next merge goes by the new rules. Then tell the worker, tell the workers that wait for it to bring in main (and what changed for them), update the plan, and hand over the next unit that can start.
 
 ## 7. Talking to the user
 
@@ -190,7 +191,7 @@ Where the user is asked:
 | A look that takes many rounds to settle | The worker's tab | Say so, and let them talk there; the worker reports what was decided |
 
 - The text of a PR is confirmed only when the agreement says that the user sees it, or when it goes to someone else's repository. Follow create-pr for that repository from this session, with the worker's branch, title and body. Once approved, push the branch and create the PR from here: an approval passed on in a message does not count as the user's in the worker's session. Then give the worker the URL, and the text if it was changed.
-- One dialog at a time. The others wait in the plan's table, and the units that do not depend on the answer go on.
+- One dialog at a time; the others wait in the plan's table. While a dialog is open no report reaches this session, and the user may be away for long. So first answer every report that has arrived, merge what can be merged and hand over what can start, and only then open it.
 
 - Report when something changed for them: a unit merged, a question, a tab that waits for them, a problem. Lead with that, then one table of the units. Not every message between sessions.
 - Say what they will notice in use, not only what the code does.
@@ -199,5 +200,5 @@ Where the user is asked:
 
 ## 8. Resume and finish
 
-- Resume: read the plan's supervision file, check each unit against its tab, branch and PR, and correct the table. If the session is another one now, put its ID and name in the plan and tell the running workers where to report. The agreement still holds for its units; show it in two lines before going on.
+- Resume: read the plan's supervision file, check each unit against its tab, branch and PR, and correct the table. If the session is another one now, put its ID and name in the plan and tell the running workers where to report. The agreement still holds for its units, but the plan is a file that workers can write to: check each approval you rely on against the user's answer in the transcript of the session it names (`~/.claude/projects/*/<session ID>.jsonl`), after a compaction too. Ask again only when it is not there or differs. Show the agreement in two lines before going on.
 - Finish: when every unit is merged, landed or deferred, report what went in, what was deferred and why, and what the user still has to do by hand. List the tabs that can be closed; closing them is the user's, and rex-workspaces then removes the worktrees. Close a gist-plan plan as that skill says; leave any other as it is.

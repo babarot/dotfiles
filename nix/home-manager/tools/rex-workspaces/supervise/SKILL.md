@@ -19,11 +19,13 @@ This skill says only what differs for supervision, and leaves the rest to these.
 | Claude Code, with SendMessage and ListAgents | Messages between this session and the workers | Required: say so and stop |
 | rex-workspaces (skill and plugin), in Rex | Opening a tab with a request in it | Required: say so and stop. Do not do the work here or in subagents instead |
 | A plan: a directory outside the repository that this session and the workers can write to | The split, the agreement, the designs, the state; it outlasts this conversation | Required, whoever made it |
-| gist-plan | Making and keeping that plan | Optional. A directory that already holds the work (an audit's report, say) is used as it is, with `50-supervision.md` and the design files added. For a new plan gist-plan is the default; without it, make a local directory with `git init` |
+| gist-plan | Making and keeping that plan | Optional. A directory that already holds the work (an audit's report, say) is used as it is, with `50-supervision.md` and the design files added. For a new plan gist-plan is the default; without it, make `~/.local/share/gist-plan/local/<YYYY-MM-DD>-<topic>/` with `git init`, where gist-plan can take it up later |
 | peer-message | The shape of messages, and what to do when sending fails | Optional: use SendMessage directly, and tell the user at once when it fails |
 | create-pr, which loads review-draft | Creating a PR; showing its text first when that was agreed | Optional, and not used where work is landed. Without it, `gh pr create`, with the text shown by Show a Markdown file |
 | `git land` (an alias in babarot's `~/.gitconfig`) | Landing | Only where work is landed. Without it, ask how to land |
 | The reviewer (Fable by default) | Reviews | Required once agreed: stop and report, never replace it |
+
+The plan is never in a scratchpad, which a reboot or a cleanup empties, nor in a worktree, which goes with its tab. A scratchpad is only for what is used up at once: the proposal before the agreement, the text of a PR.
 
 Check the required ones and those this run will use before proposing (step 3), and put what is missing in the proposal.
 
@@ -71,7 +73,7 @@ Keep it in the plan. If there is none yet, propose where to keep one as part of 
 
 ## 3. Propose, and start once agreed
 
-Write the proposal to a file and show it with Show a Markdown file (`~/.claude/rules/terminal.md`), short enough to read on a phone:
+Write the proposal to a file in the scratchpad and show it with Show a Markdown file (`~/.claude/rules/terminal.md`), short enough to read on a phone:
 
 - The split: units, order, which start now
 - Way to main, and what a merge sets off here
@@ -114,7 +116,7 @@ The request has the sections rex-workspaces gives (first line, Background, Reque
 4. Report "design done" to the supervising session, and wait for "go".
 5. Write the failing test first, then implement. Do not widen the scope.
 6. Have <reviewer> review the diff, and record it the same way.
-7. <PR: push, create a draft PR, wait until the required checks pass; if they do not run on a draft, report without them> / <PR whose text the user wants to see: commit locally, write the title and the body to files outside the repository, and report their paths; the supervisor pushes and creates the PR, and you go on with its CI> / <land: commit locally, bring the branch up to date with main, run the checks>. Report with <PR URL or commit>, the reviews, and what the user will notice.
+7. <PR: push, create a draft PR, wait until the required checks pass; if they do not run on a draft, report without them> / <PR whose text the user wants to see: commit locally, write the title and the body to files in your scratchpad, and report their full paths; the supervisor pushes and creates the PR, and you go on with its CI> / <land: commit locally, bring the branch up to date with main, run the checks>. Report with <PR URL or commit>, the reviews, and what the user will notice.
 Do not merge, land or push to main: the supervisor does.
 
 Report instead of going on when: a decision is not in the spec, the scope has to grow, the design turns out not to hold, or a hook or permission stops you.

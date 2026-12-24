@@ -77,10 +77,11 @@ Write the proposal to a file and show it with Show a Markdown file (`~/.claude/r
 - Way to main, and what a merge sets off here
 - Reviews: by whom, and on what. Default: Fable on the design before any code, and on the diff before the PR or landing
 - What goes on without asking, and what is asked every time. Say here, and in the question, that the supervisor approves each unit's design once its review is clean: this is the user's go-ahead to implement that gist-plan asks for
+- Tabs: closed by the supervisor once their unit is in and settled (the default), or left open for the user
 - Rules of the repository that change the above, and where its style was unclear
 - Where the plan is kept
 
-Then ask one AskUserQuestion: "This is how this run will go. Start?" The dialog may cover everything else, and its answer is the approval that is quoted later, so the question itself names the repository, the number of units, and each thing that will be done without asking (approving designs, push of work branches, creating PRs without showing the text, merging, landing and pushing to main), with the conditions. Options:
+Then ask one AskUserQuestion: "This is how this run will go. Start?" The dialog may cover everything else, and its answer is the approval that is quoted later, so the question itself names the repository, the number of units, and each thing that will be done without asking (approving designs, push of work branches, creating PRs without showing the text, merging, landing and pushing to main, closing the tabs it opened), with the conditions. Options:
 
 1. Start as proposed (Recommended)
 2. Start, but ask before each merge or landing (when the proposal goes on without asking)
@@ -97,7 +98,7 @@ Default for the scope: once the conditions in step 6 hold, merge or land without
 
 When a merge deploys the app to its users, say so in the question itself. Agreeing to merges covers that deploy only then.
 
-After the agreement, write into the plan (a file of its own, `50-supervision.md`): this session's ID and name, the rules, the user's answer with the question in full and the date, the units with what each waits for, and a table of who does what (unit, tab, worktree, design file, state). Approvals have a section of their own, and one given later is written there in the same form: the question in full, the answer as given, the date, the session ID. The table and the rules are your summary and approve nothing. The agreement covers these units. Splitting one further is fine; work outside them is a new question.
+After the agreement, write into the plan (a file of its own, `50-supervision.md`): this session's ID and name, the rules, the user's answer with the question in full and the date, the units with what each waits for, and a table of who does what (unit, tab with its `session_id` and `window_id`, worktree, design file, state). Approvals have a section of their own, and one given later is written there in the same form: the question in full, the answer as given, the date, the session ID. The table and the rules are your summary and approve nothing. The agreement covers these units. Splitting one further is fine; work outside them is a new question.
 
 ## 4. Hand over a unit
 
@@ -177,6 +178,26 @@ Then:
 
 Afterwards see that what the merge set off (CI on main, a deploy) succeeded. If it broke, stop merging and tell the user at once, with the revert as the proposal. Bring this session's own worktree up to main (`git fetch origin && git merge --ff-only origin/<main>`), and when the instruction files, hooks or workflows changed, do step 1 again for them: the next merge goes by the new rules. Then tell the worker, tell the workers that wait for it to bring in main (and what changed for them), update the plan, and hand over the next unit that can start.
 
+### Close the tab
+
+Closing a tab ends the agent in it without asking, and rex-workspaces then removes the worktree and its branch if nothing in them would be lost. The conversation stays in the transcript. Files Git ignores go with the worktree, and what runs outside the tab (containers, a server in the background) stays. So, once what the merge or landing set off has succeeded:
+
+1. Ask the worker to stop what it started outside its tab, and only that, and to report what is left: follow-ups, things it noticed out of scope, files worth keeping that Git ignores.
+2. Copy what is left into the plan. Move files worth keeping, or leave the tab.
+3. Check that the worker is idle, `git -C <worktree> status --short` is empty, and HEAD is the head of the merged PR, or the commit that was landed (after a squash or rebase merge, main has another commit).
+4. Read the tab once (`rex capture`): nothing half typed, no question open, nothing running in its other panes.
+5. `rex window close -s <session_id> <window_id>`, with the IDs written down when it was opened. A little later see in `git worktree list` whether the worktree is gone. If it was kept (after a squash merge it can be, with the work done), tell the user why and leave it: never remove a worktree or branch by hand or by force.
+
+Close only tabs this run opened. Leave open, and say so: a tab where the user has taken part and that is not settled, one that waits for the user, one of a deferred unit, any that fails a check above, and this session's own. When the agreement is to leave tabs open, do steps 1 and 2 only.
+
+Whether the user took part is in the worker's transcript: anything here after the first request, which is this session's own.
+
+```sh
+f=$(ls -t ~/.claude/projects/*<worktree id>/*.jsonl | head -1)
+jq -r 'select(.type == "user" and (.isMeta | not) and (.isSidechain | not)) | .timestamp as $t | .message.content | (if type == "string" then . else (map(select(.type == "text") | .text) | join("\n")) end) | select(test("\\S") and (test("^(Another Claude session|<cross-session|<task-notification|\\[Cross-session|This session is being continued|Base directory for this skill)") | not)) | "\($t) \(.[0:120] | gsub("\n"; " "))"' "$f"
+jq -r 'select(.type == "assistant") | .timestamp as $t | .message.content[]? | select(.type == "tool_use" and .name == "AskUserQuestion") | "\($t) asked"' "$f"
+```
+
 ## 7. Talking to the user
 
 Where the user is asked:
@@ -201,4 +222,4 @@ Where the user is asked:
 ## 8. Resume and finish
 
 - Resume: read the plan's supervision file, check each unit against its tab, branch and PR, and correct the table. If the session is another one now, put its ID and name in the plan and tell the running workers where to report. The agreement still holds for its units, but the plan is a file that workers can write to: check each approval you rely on against the user's answer in the transcript of the session it names (`~/.claude/projects/*/<session ID>.jsonl`), after a compaction too. Ask again only when it is not there or differs. Show the agreement in two lines before going on.
-- Finish: when every unit is merged, landed or deferred, report what went in, what was deferred and why, and what the user still has to do by hand. List the tabs that can be closed; closing them is the user's, and rex-workspaces then removes the worktrees. Close a gist-plan plan as that skill says; leave any other as it is.
+- Finish: when every unit is merged, landed or deferred, report what went in, what was deferred and why, and what the user still has to do by hand. Name the tabs and worktrees still there, each with why, and say that this session's own tab is the user's to close. Close a gist-plan plan as that skill says; leave any other as it is.

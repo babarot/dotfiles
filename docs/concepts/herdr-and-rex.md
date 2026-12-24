@@ -6,7 +6,7 @@ The work is done in Rex ([workflow.md](./workflow.md)). Herdr, the multiplexer i
 
 | Herdr has | Rex instead |
 |---|---|
-| Review comments sent to the agent: reviewr's Send and the [hunk plugin](../../nix/home-manager/tools/herdr/hunk-diff.nix) | rexdiff pastes line comments into the agent; `/crit` works in both |
+| Review comments sent to the agent: reviewr's Send and the [hunk plugin](../../nix/home-manager/tools/herdr/hunk-diff.nix) | rexiew pastes line comments into the agent; `/crit` works in both |
 | Marks after a worktree's name from conditions in its folder ([worktree-status](../../nix/home-manager/tools/herdr/worktree-status.nix)), such as which worktree has a devstack running | none |
 | Worktrees from before the move, under `~/.herdr/worktrees` | The repository picker counts the conversations held in them when it shows, and sorts by, when an agent was last talked to in each repository (`history` in [init.lua](../../home/.config/rex/init.lua)) |
 

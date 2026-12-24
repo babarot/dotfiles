@@ -39,15 +39,16 @@ local function plugin(name)
   return dofile(path)
 end
 
--- rexdiff: the agent's diff beside it, toggled with shift+cmd+r. Set up
--- as herdr-reviewr is in Herdr (plugins/config/persiyanov.reviewr).
-local rexdiff = plugin("rexdiff")
-if rexdiff then
-  rexdiff.setup{
+-- rexiew: the agent's diff beside it, toggled with shift+cmd+r. In a tab
+-- whose layout has a rexiew, the key makes that pane as large as the tab
+-- and puts it back; elsewhere it opens one over the tab and closes it. What
+-- rexiew shows (the scope it opens on, where the list of files is) is in
+-- its own ~/.config/rexiew/config.toml.
+local rexiew = plugin("rexiew")
+if rexiew then
+  rexiew.setup{
+    key = "shift+cmd+r",
     placement = "overlay",
-    direction = "down",
-    default_scope = "uncommitted",
-    file_list = "bottom",
   }
 end
 
@@ -55,8 +56,8 @@ end
 -- cmd+n picks the repository instead of making an unnamed session, which
 -- stays in the palette as New Session. The worktree tab is on the key Herdr
 -- has for it (prefix+shift+g) too, laid out as Herdr's worktree spaces are:
--- Claude Code top left, rexdiff top right, a shell across the bottom.
--- Without rexdiff, its pane is a shell. The agent's pane is labeled agent,
+-- Claude Code top left, rexiew top right, a shell across the bottom.
+-- Without rexiew, its pane is a shell. The agent's pane is labeled agent,
 -- and starts on vars.prompt when it is given, so that a script or another
 -- agent can open a tab with a request already in it:
 --   rex do workspaces_open --args '{"name":..,"repo":..,"vars":{"prompt":..}}'
@@ -75,7 +76,7 @@ if workspaces then
     -- Herdr's worktrees, where the work before Rex was done
     history = function(repo) return { "~/.herdr/worktrees/" .. repo.name } end,
     layout = function(wt)
-      local review = rexdiff and rexdiff.command() or nil
+      local review = rexiew and rexiew.command() or nil
       local prompt = wt.vars and wt.vars.prompt
       local agent = { "sh", "-c", 'claude "$@"; exec "${SHELL:-/bin/sh}" -l', "sh" }
       if prompt then

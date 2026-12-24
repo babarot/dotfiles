@@ -46,7 +46,7 @@ A split starts in the directory of the focused pane. Rex has no directory per ta
 
 ## rex-workspaces
 
-The plugin behind the repository and worktree keys is [babarot/rex-workspaces](https://github.com/babarot/rex-workspaces), installed with its CLI by [rex-workspaces.nix](../../nix/home-manager/tools/rex-workspaces.nix); its README has the options, when a worktree is removed, and what that doesn't protect. init.lua gives a worktree's tab Claude Code top left, rexdiff top right and a shell across the bottom. How to write another plugin like it is in [rex-plugin.md](../guides/rex-plugin.md).
+The plugin behind the repository and worktree keys is [babarot/rex-workspaces](https://github.com/babarot/rex-workspaces), installed with its CLI by [rex-workspaces.nix](../../nix/home-manager/tools/rex-workspaces.nix); its README has the options, when a worktree is removed, and what that doesn't protect. init.lua gives a worktree's tab Claude Code top left, rexiew top right and a shell across the bottom. How to write another plugin like it is in [rex-plugin.md](../guides/rex-plugin.md).
 
 Closing a worktree's tab removes the worktree once its work is all in Git elsewhere, and keeps it otherwise, saying why. Workspaces: Finish Worktree, in the palette, does the same from the tab and leaves the tab when something keeps it.
 
@@ -61,9 +61,14 @@ jq -n --arg repo "$HOME/src/github.com/babarot/dotfiles" --rawfile prompt reques
   rex do workspaces_open --args - --json
 ```
 
-## rexdiff
+## rexiew
 
-[rexdiff](https://github.com/rednafi/rexdiff) shows the agent's diff in a pane and pastes line comments into the agent. [rexdiff.nix](../../nix/home-manager/tools/rexdiff.nix) installs it and writes its loader; init.lua sets it up as an overlay below the agent that opens on the uncommitted edits, toggled with `shift+cmd+r`, and puts it top right in every worktree's tab.
+[rexiew](https://github.com/babarot/rexiew) shows the agent's diff in a pane and pastes line comments into the agent. [rexiew.nix](../../nix/home-manager/tools/rexiew.nix) installs it and puts its Rex module next to init.lua, which puts it top right in every worktree's tab and binds `shift+cmd+r`:
+
+- In a worktree's tab, the key goes to the rexiew of the layout and makes it as large as the tab; pressed again, it puts the panes back and returns to where it was pressed.
+- In a tab without one, such as the first tab's shell, it opens rexiew over the tab, and closes it again.
+
+What rexiew shows is set in [config.toml](../../home/.config/rexiew/config.toml): it opens on the uncommitted edits (its default) with the list of files at the bottom. `,` in rexiew changes the settings that are a choice, and `s` there saves them to that file. Run `rex config reload` after a switch that brings a new rexiew: the module has the store path of the old one until then.
 
 ## What agents are told
 

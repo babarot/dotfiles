@@ -1,0 +1,4 @@
+#:schema https://raw.githubusercontent.com/babarot/rexiew/main/docs/config.schema.json
+
+[file_list]
+position = "bottom"

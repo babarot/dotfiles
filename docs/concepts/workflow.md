@@ -1,6 +1,6 @@
 # Workflow
 
-How work gets done day to day: each change gets its own git worktree, in a tab of its repository's Rex session, an agent (Claude Code, Codex) works in it, I read its diff in a pane beside it, and the branch lands in main. The pieces are [rex.nix](../../nix/home-manager/tools/rex.nix), the plugins beside it ([rex-workspaces.nix](../../nix/home-manager/tools/rex-workspaces.nix), [rexdiff.nix](../../nix/home-manager/tools/rexdiff.nix)) and [init.lua](../../home/.config/rex/init.lua); the keys are in [rex.md](../reference/rex.md).
+How work gets done day to day: each change gets its own git worktree, in a tab of its repository's Rex session, an agent (Claude Code, Codex) works in it, I read its diff in a pane beside it, and the branch lands in main. The pieces are [rex.nix](../../nix/home-manager/tools/rex.nix), the plugins beside it ([rex-workspaces.nix](../../nix/home-manager/tools/rex-workspaces.nix), [rexiew.nix](../../nix/home-manager/tools/rexiew.nix)) and [init.lua](../../home/.config/rex/init.lua); the keys are in [rex.md](../reference/rex.md).
 
 Herdr is still set up and still works, but the work is done in Rex. What Herdr is kept for, and how its terms map onto Rex's, is in [herdr-and-rex.md](./herdr-and-rex.md).
 
@@ -12,7 +12,7 @@ Rex's Claude Code hook would have an agent rename its session after the work it 
 
 ## A tab per worktree
 
-A piece of work gets a worktree of its own and a tab for it, made by [rex-workspaces](https://github.com/babarot/rex-workspaces) (`shift+cmd+n`, or picked from `cmd+n`). The worktree is made outside the repository, at `~/.rex/worktrees/<owner>/<repo>/<id>`, on a branch named after the made-up ID; the name typed names only the tab. init.lua lays the tab out with Claude Code top left, rexdiff top right and a shell across the bottom, all in the worktree. A worktree that needs a second screen gets another pane, or another tab opened in the same directory.
+A piece of work gets a worktree of its own and a tab for it, made by [rex-workspaces](https://github.com/babarot/rex-workspaces) (`shift+cmd+n`, or picked from `cmd+n`). The worktree is made outside the repository, at `~/.rex/worktrees/<owner>/<repo>/<id>`, on a branch named after the made-up ID; the name typed names only the tab. init.lua lays the tab out with Claude Code top left, rexiew top right and a shell across the bottom, all in the worktree. A worktree that needs a second screen gets another pane, or another tab opened in the same directory.
 
 A worktree ends when its tab closes. rex-workspaces's watcher removes the worktree and its branch once the work is all in Git elsewhere (landed or pushed) and nothing is running in it; otherwise it keeps them, with a notification that says why, and the repository picker shows the worktree as kept. Opening it again from the picker and closing it once the reason is gone removes it. Workspaces: Finish Worktree, in the palette, does the same from inside the tab. The exact conditions, and what they do not protect, are in rex-workspaces's README.
 
@@ -29,7 +29,7 @@ The new tab does not take the screen. Rex's agent overview (`cmd+.`) shows each 
 
 All of these show an agent's changes and send line comments back to it.
 
-- [rexdiff](../../nix/home-manager/tools/rexdiff.nix): the pane the layout opens beside the agent, toggled with `shift+cmd+r`. It opens on the uncommitted edits and pastes line comments into the agent.
+- [rexiew](../../nix/home-manager/tools/rexiew.nix): the pane the layout opens beside the agent, made as large as the tab and put back with `shift+cmd+r`. It opens on the uncommitted edits and pastes line comments into the agent.
 - [crit](../../nix/home-manager/tools/crit.nix): `/crit` makes the agent start crit itself and wait for Finish Review, so every round's comments reach it directly. It also reviews plans and pages, not only code.
 
 Herdr's review tools (reviewr's Send, [hunk-diff](../../nix/home-manager/tools/herdr/hunk-diff.nix), [tuicr](../../nix/home-manager/tools/tuicr.nix) in a Herdr pane) send comments through Herdr, so they do not reach an agent in Rex.

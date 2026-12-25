@@ -1,4 +1,4 @@
-# gazo: my image hosting on Cloudflare (babarot/r2-image-hosting). There is
+# gazo: my image hosting on Cloudflare (babarot/gazo-placing). There is
 # nothing to install: Claude Code reaches it through its remote MCP server.
 { pkgs, ... }:
 let
@@ -10,7 +10,7 @@ let
       name = "gazo";
       description = "gazo's remote MCP server: upload images and get their URLs";
       author.name = "babarot";
-      homepage = "https://github.com/babarot/r2-image-hosting";
+      homepage = "https://github.com/babarot/gazo-placing";
       mcpServers.gazo = {
         type = "http";
         url = "https://mcp.gazo.dev/mcp";

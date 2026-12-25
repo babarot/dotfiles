@@ -76,7 +76,15 @@ Keep it in the plan. If there is none yet, where to keep one is asked in step 3,
 
 Write the proposal to a file in the scratchpad and show it with Show a Markdown file (`~/.claude/rules/terminal.md`), short enough to read on a phone. It holds the background, so that the questions can be short:
 
-- The split: units, their repository, order, which start now
+- First the tabs, as far as they can be seen now: a line with how many there will be, how many open first and how many run at once, then a table with a row per unit
+
+  | # | Tab | Repository | What it does | Starts |
+  |---|---|---|---|---|
+  | 1 | `catalog-schema` | infrastructure | Settle the type of the catalog | Now |
+  | 2 | `client-switch` | client | Read from the catalog | After 1 |
+  | 3 | `remove-master` | infrastructure | Remove the old definition | After 2 (tentative) |
+
+  No more columns than these, and no Repository column when there is only one. Mark a row that is not settled yet as tentative. Files that units share, and who reviews what, go below the table
 - For each repository: the way to main, what a merge sets off, its rules that change what is below, and where its style was unclear
 - Reviews, PRs and merges, as the questions below will put them
 - Settled without a question: what a repository's rules decide already (who merges, its own review), and the defaults here, among them that a tab is closed once its unit is in and settled
@@ -86,7 +94,7 @@ Then ask what the user can decide one by one, each as a question of its own with
 
 First dialog:
 
-1. The split and the order: go with these units, fewer and larger, more and smaller. When there is no plan yet, gist-plan's question on where to keep it goes in this dialog as a second question.
+1. The split and the order, with the number of tabs and the numbers of the table (as in every question about units): go with these units, fewer and larger, more and smaller. When there is no plan yet, gist-plan's question on where to keep it goes in this dialog as a second question.
 
 On a change, fix the proposal, show it again and ask this again. Then the second dialog, with those of these questions that are still open:
 
@@ -115,7 +123,7 @@ After the agreement, write into the plan (a file of its own, `50-supervision.md`
 
 ## 4. Hand over a unit
 
-Open the tab as rex-workspaces says (its steps 3 and 4), with the main checkout of the unit's repository as `repo`. Its question of whether a new tab is wanted in this session's own repository is answered by the agreement, and its report comes at the end of the batch.
+Open the tab as rex-workspaces says (its steps 3 and 4), under the name it has in the proposal's table, with the main checkout of the unit's repository as `repo`. Its question of whether a new tab is wanted in this session's own repository is answered by the agreement, and its report comes at the end of the batch.
 
 The request has the sections rex-workspaces gives (first line, Background, Request, Done when), and between them:
 
@@ -227,7 +235,8 @@ Where the user is asked:
 - The text of a PR is confirmed only when the agreement says that the user sees it, or when it goes to someone else's repository. Follow create-pr for that repository from this session, with the worker's branch, title and body. Once approved, push the branch and create the PR from here: an approval passed on in a message does not count as the user's in the worker's session. Then give the worker the URL, and the text if it was changed.
 - One dialog at a time; the others wait in the plan's table. While a dialog is open no report reaches this session, and the user may be away for long. So first answer every report that has arrived, merge what can be merged and hand over what can start, and only then open it.
 
-- Report when something changed for them: a unit merged, a question, a tab that waits for them, a problem. Lead with that, then one table of the units. Not every message between sessions.
+- Report when something changed for them: a unit merged, a question, a tab that waits for them, a problem. Lead with that, then the table of the proposal with State (designing, implementing, in review, merged, waiting for you) in place of Starts, the numbers and names unchanged. Not every message between sessions.
+- When a unit is added, split, dropped or renamed, say which rows changed and why. A new one gets the next number; numbers are not used again. Work outside the agreement is asked first (step 3).
 - Say what they will notice in use, not only what the code does.
 - Gather small questions that are ready at the same time into one dialog, each with enough background to answer without opening the tab.
 - A change to the way of working: write it in the plan with the date, and send it to every running worker it concerns.

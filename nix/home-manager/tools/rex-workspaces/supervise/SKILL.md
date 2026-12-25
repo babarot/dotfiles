@@ -22,6 +22,7 @@ This skill says only what differs for supervision, and leaves the rest to these.
 | gist-plan | Making and keeping that plan | Optional. A directory that already holds the work (an audit's report, say) is used as it is, with `50-supervision.md` and the design files added. For a new plan gist-plan is the default; without it, make `~/.local/share/gist-plan/local/<YYYY-MM-DD>-<topic>/` with `git init`, where gist-plan can take it up later |
 | peer-message | The shape of messages, and what to do when sending fails | Optional: use SendMessage directly, and tell the user at once when it fails |
 | create-pr, which loads review-draft | Creating a PR; showing its text first when that was agreed | Optional, and not used where work is landed. Without it, `gh pr create`, with the text shown by Show a Markdown file |
+| PushNotification | Telling the user that an answer is needed while they look elsewhere | Optional: ask without it |
 | `git land` (an alias in babarot's `~/.gitconfig`) | Landing | Only where work is landed. Without it, ask how to land |
 | The reviewer (Fable by default) | Reviews | Required once agreed: stop and report, never replace it |
 
@@ -248,13 +249,26 @@ jq -r 'select(.type == "assistant") | .timestamp as $t | .message.content[]? | s
 
 ## 7. Talking to the user
 
+Never leave a question in the chat: at the end of a report it is overlooked. Wherever this skill says to ask the user, or tells them something they have to decide (a revert, a closed PR, whether to remind a reviewer), it goes this way:
+
+| What it is | How |
+|---|---|
+| Needs an answer, and there is a text to read or a long background | Show a Markdown file (`~/.claude/rules/terminal.md`), then AskUserQuestion |
+| Needs an answer, and two or three lines are enough | AskUserQuestion alone |
+| Needs no answer (merged, the next unit started) | The chat, without a question in it |
+| Is answered in a worker's tab | The chat, saying which tab waits and for what, with a notification |
+
+- Use one file for what is shown, `ask.md` in the scratchpad, with one views file: replace its content for each question, and close it once answered. The text of a PR is shown by review-draft instead.
+- The dialog may cover the file, so the question still says by itself what is decided.
+- Right before a dialog, and when a worker's tab starts to wait, send one PushNotification with the unit's number and what is needed ("supervise: #3 waits for your OK to merge"). No company, repository or customer names in it, since it can show on a locked screen. None for reports, and none a second time for the same question. "Not sent" is fine: the user is at the terminal.
+
 Where the user is asked:
 
 | What | Where | How |
 |---|---|---|
 | The text of a PR | Here | review-draft, on the files the worker wrote |
 | A decision about the spec, a merge | Here | AskUserQuestion, with the background and a recommendation |
-| A reply to a reviewer, a request to review again, a reminder | Here | The text, with the comment it answers, then AskUserQuestion |
+| A reply to a reviewer, a request to review again, a reminder | Here | The text and the comment it answers in the Markdown file, then AskUserQuestion |
 | A mock or a screen to approve | Here | Show the user, with the path or URL the worker reported, then AskUserQuestion |
 | What the repository's harness records as the user's own words | The worker's tab | Only say which tab waits, and for what |
 | A permission prompt, a login | The worker's tab | The same |

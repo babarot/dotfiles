@@ -191,7 +191,7 @@ An idle notice comes only when a turn ends, so it misses a worker that waits at 
 bash <this skill's directory>/watch-workers.sh <plan directory>/.watch <worktree>=<session_id>/<window_id> [...]
 ```
 
-It looks every 5 minutes at when each worker, or a subagent of it, last wrote to its transcript, and exits only when one has been silent for 20 minutes or its tab is gone. Leave out workers that wait for something: "go", an answer, an approver, or a command of their own in the background. Stop it by its task ID and start it again when that list changes, and start it again after dealing with its output. Beyond this and the notices do not look: no loop of your own, no "are you done?", no reading along.
+It looks every minute, and exits only when a worker has waited for the user for 2 minutes, when neither it nor a subagent of it has written to its transcript for 20, or when its tab is gone. Leave out workers that wait for something: "go", an answer, an approver, or a command of their own in the background. Stop it by its task ID and start it again when that list changes, and start it again after dealing with its output. Beyond this and the notices do not look: no loop of your own, no "are you done?", no reading along.
 
 ## 5. When a report comes
 
@@ -201,6 +201,7 @@ Read the state in the plan first; this conversation may have been compacted. The
 - Diff done: for a PR, first look at it yourself: the head is the one in the report, `gh pr checks` has nothing running, and each failure and each comment, inline ones too (`gh api repos/<owner>/<repo>/pulls/<n>/comments`), is accounted for in the report. If something is left, send it back to the worker instead of fixing it or passing it on to the user. Then go to step 6.
 - A question: answer it when the plan or the code settles it. When it is a matter of what the user wants, ask them. Never answer in the user's name.
 - An idle notice without a report: read the tab once (`rex capture`, as rex-workspaces step 4). If it waits for the user, tell them which tab and what it asks. Never type into it.
+- The watch says WAITING: read the tab once, the same way. Tell the user which tab, the exact command or question, what it would do (what an `rm` deletes, and whether Git still has it) and whether you would allow it, with a notification. They answer in the tab. Never answer for them, send keys, run the command yourself or have the worker reach the same end another way. Go on with the other units meanwhile. When the user says no, agree with them on what the worker does instead, and send it that.
 - The watch says QUIET: read the tab once, the same way. A permission prompt or a question goes to the user, with the tab. A long build, test or review that is still running is fine: start the watch again, which leaves that worker alone for another 20 minutes. When it looks hung, tell the user what it hangs in and since when, and ask whether to stop it; do not stop it yourself.
 - The watch says GONE: someone closed the tab. Look at what is left (the worktree, the branch, the PR, the design file), and ask the user whether to open the unit again or drop it.
 - The watch says ERROR: Rex did not answer. Say so, and start it again once it does.

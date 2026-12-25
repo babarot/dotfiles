@@ -7,9 +7,8 @@
 #
 # A sign of life is a write to the worker's transcript, or to one of its
 # subagents'. That a session waits for the user (a permission prompt, a
-# question) is read from the file Claude Code keeps for each running session.
-# That file is not documented: if it changes, QUIET still catches the worker,
-# only later.
+# question) is what Claude Code reports to the terminal, and Rex keeps as the
+# pane's program_status.
 #
 # Seconds that can be set: INTERVAL between looks (60), WAITING for the user
 # before it is reported (120, as they may be answering right now), QUIET without
@@ -28,20 +27,21 @@ mkdir -p "$dir" || exit 2
 interval=${INTERVAL:-60}
 waiting=${WAITING:-120}
 quiet=${QUIET:-1200}
-claude=${CLAUDE_CONFIG_DIR:-$HOME/.claude}
-projects=$claude/projects
+projects=${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects
 start=$(date +%s)
 awake=$start
 failures=0
 
-# When the session in worktree $1 began to wait for the user, and for what;
-# nothing when it does not wait
+# When the agent in tab $2 of Rex session $1 began to wait for the user, and
+# for what; nothing when it does not wait
 waits() {
-  local file pid since what
-  for file in "$claude"/sessions/*.json; do
-    IFS=$'\t' read -r pid since what < <(jq -r --arg tree "$1" 'select(.status == "waiting" and .cwd == $tree) | [.pid, ((.statusUpdatedAt // 0) / 1000 | floor), .waitingFor // "input"] | @tsv' "$file" 2>/dev/null)
-    if [ -n "${pid:-}" ] && kill -0 "$pid" 2>/dev/null; then
-      printf '%s\t%s\n' "$since" "$what"
+  local block at what
+  for block in $(rex block ls -s "$1" -w "$2" -q --short=false 2>/dev/null); do
+    IFS=$'\t' read -r at what < <(rex block call -s "$1" -b "$block" program_status 2>/dev/null |
+      jq -r 'first(.records[]? | select(.state == "blocked" and .effective_app == "claude-code")) | [(.updated_at | sub("\\.[0-9]+"; "") | sub("Z$"; "+0000") | sub(":(?<m>[0-9]{2})$"; .m)), ([.kind, .msg] | map(select(. != null and . != "")) | join(": "))] | @tsv' 2>/dev/null)
+    if [ -n "${at:-}" ]; then
+      # BSD date, by path, as with stat below
+      printf '%s\t%s\n' "$(/bin/date -j -f %Y-%m-%dT%H:%M:%S%z "$at" +%s)" "$what"
       return
     fi
   done
@@ -72,11 +72,10 @@ while :; do
       continue
     fi
 
-    IFS=$'\t' read -r since what < <(waits "$tree")
+    IFS=$'\t' read -r since what < <(waits "${tab%%/*}" "${tab#*/}")
     if [ -n "${since:-}" ]; then
       if [ $((now - since)) -ge "$waiting" ] && [ "$(cat "$dir/$key.waiting" 2>/dev/null)" != "$since" ]; then
-        in=$(doing "$key")
-        echo "WAITING $tree: for the user since $(((now - since) / 60)) minutes ($what${in:+, $in})"
+        echo "WAITING $tree: for the user since $(((now - since) / 60)) minutes${what:+ ($what)}"
         echo "$since" >"$dir/$key.waiting"
         found=1
       fi

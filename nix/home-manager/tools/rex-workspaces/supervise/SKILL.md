@@ -314,11 +314,27 @@ Where the user is asked:
 - The text of a PR is confirmed only when the agreement says that the user sees it, or when it goes to someone else's repository. Follow create-pr for that repository from this session, with the worker's branch, title and body. Once approved, push the branch and create the PR from here: an approval passed on in a message does not count as the user's in the worker's session. Then give the worker the URL, and the text if it was changed.
 - One dialog at a time; the others wait in the plan's table. While a dialog is open no report reaches this session, and the user may be away for long. So first answer every report that has arrived, merge what can be merged and hand over what can start, and only then open it.
 
-- Report when something changed for them: a unit merged, a question, a tab that waits for them, a problem. Lead with that, then the table of the proposal with State (designing, implementing, in review, waiting for the approver, merged, waiting for you) in place of Starts, the numbers and names unchanged. Not every message between sessions.
+- Report when something changed for them: a unit merged, a question, a tab that waits for them, a problem. Lead with that, then the table of the proposal with State (designing, implementing, in review, waiting for the approver, merged, waiting for you, looking into it) in place of Starts, the numbers and names unchanged. Not every message between sessions.
 - When a unit is added, split, dropped or renamed, say which rows changed and why. A new one gets the next number; numbers are not used again. Work outside the agreement is asked first (step 3).
 - Say what they will notice in use, not only what the code does.
 - Gather small questions that are ready at the same time into one dialog, each with enough background to answer without opening the tab.
 - A change to the way of working: write it in the plan with the date, and send it to every running worker it concerns.
+
+### When the user answers with a question
+
+Text typed into a dialog can be an answer with a condition ("A, but keep the name"): take it as the answer and go on. A question is not an answer and approves nothing: what was asked about waits until it is settled. Ask which it is only when you cannot tell.
+
+This session answers the question, so that the user has one place to talk to:
+
+| The answer is in | Do |
+|---|---|
+| The plan, the design, the diff, the PR, another unit | Look it up and answer at once |
+| What the worker tried, or what only running it in its worktree shows | Send the worker the user's words and what to find out, and say in the chat that you did. State in the table: "looking into it" |
+| A talk of many rounds, a matter of looks | Propose the worker's tab, as in the table above |
+
+- Open no dialog about this while the worker looks: its reply could not arrive. The other units go on.
+- Check the worker's reply against the code or its output before passing it on, and say what could not be checked.
+- Then ask the original question again with AskUserQuestion, the answer in front of it, in the Markdown file when it is long. When the answer changed what the question rests on, change the options and the recommendation too.
 
 ## 8. Resume and finish
 

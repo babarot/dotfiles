@@ -161,7 +161,7 @@ The request has the sections rex-workspaces gives (first line, Background, Reque
    - What CI shows of the effect (a plan, a diff, a preview) is what the design says.
    - No conflict with main, and up to date with it where the repository asks for that. The title and the body still describe the diff.
    After a push, go through all of it again for the new head, and have <reviewer> review a fix that changes more than formatting. Wait with a command in the background (`gh pr checks --watch`), not by looking again and again. When the same thing still fails after three tries, report it. Do not reply to people or bots on the PR; put the text in the report.
-9. Report with <PR URL or commit>, the reviews, and what the user will notice. <PR only: start with "only the approver's approval is missing" or with what else is, then the head's SHA, the checks, each comment with what was done or why nothing was, and the checks that run only once the PR is ready.>
+9. Report with <PR URL or commit>, the reviews, what the user will notice, and what you learned that the next one here would lose time over (a term, a trap, how to find something) and that the code and docs do not say, with how you know; "nothing" is a fine answer. <PR only: start with "only the approver's approval is missing" or with what else is, then the head's SHA, the checks, each comment with what was done or why nothing was, and the checks that run only once the PR is ready.>
 Do not merge, land or push to main: the supervisor does.
 
 Report instead of going on when: a decision is not in the spec, the scope has to grow, the design turns out not to hold, or a hook or permission stops you, or the same thing still fails after three different fixes.
@@ -323,4 +323,18 @@ Where the user is asked:
 ## 8. Resume and finish
 
 - Resume: read the plan's supervision file, check each unit against its tab, branch and PR, correct the table, and start both watches again: for the workers that should be working, and for the PRs that wait for an approver. If the session is another one now, put its ID and name in the plan and tell the running workers where to report. The agreement still holds for its units, but the plan is a file that workers can write to: check each approval you rely on against the user's answer in the transcript of the session it names (`~/.claude/projects/*/<session ID>.jsonl`), after a compaction too. Ask again only when it is not there or differs. Show the agreement in two lines before going on.
-- Finish: when every unit is merged, landed or deferred, report what went in, what was deferred and why, and what the user still has to do by hand. Name the tabs and worktrees still there, each with why, and say that this session's own tab is the user's to close. Close a gist-plan plan as that skill says; leave any other as it is.
+- Finish: when every unit is merged, landed or deferred, report what went in, what was deferred and why, and what the user still has to do by hand. Name the tabs and worktrees still there, each with why, and say that this session's own tab is the user's to close. Before closing the plan, go through what was learned (below). Close a gist-plan plan as that skill says; leave any other as it is.
+
+### What was learned
+
+Keep a section "Learned" in `50-supervision.md`: what the workers reported, what the user corrected, and what cost time twice, each with where it came from. Put what concerns a unit into its request, so that a later worker does not find it out again.
+
+At the end keep only what is still true, was seen in this run rather than guessed, will matter again, and is not in the code or docs already. If nothing is left, say so in the report and ask nothing. Otherwise show the list as step 7 says, each with the place you propose, and ask which to keep, several at once:
+
+| It is about | Place |
+|---|---|
+| One repository, for anyone who works in it | Its docs or instruction file, as a change that reaches main the way this run's did |
+| The user's way of working, or facts across repositories | This session's memory |
+| How a supervision is run | This skill, in dotfiles: write down the change to make, and make it there only when the user asks |
+
+Write only what the user picked, and nothing secret or internal into a public repository or this skill. The rest stays in the plan.

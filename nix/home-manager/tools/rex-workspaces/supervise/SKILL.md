@@ -164,7 +164,7 @@ The request has the sections rex-workspaces gives (first line, Background, Reque
 9. Report with <PR URL or commit>, the reviews, and what the user will notice. <PR only: start with "only the approver's approval is missing" or with what else is, then the head's SHA, the checks, each comment with what was done or why nothing was, and the checks that run only once the PR is ready.>
 Do not merge, land or push to main: the supervisor does.
 
-Report instead of going on when: a decision is not in the spec, the scope has to grow, the design turns out not to hold, or a hook or permission stops you.
+Report instead of going on when: a decision is not in the spec, the scope has to grow, the design turns out not to hold, or a hook or permission stops you, or the same thing still fails after three different fixes.
 When one of these needs the user, report it here rather than asking in your tab, except <what stays in the tab, from the table in step 7>. For a mock or a screen, report the file's path or the URL.
 
 ## Reporting
@@ -183,7 +183,15 @@ On <date> the user answered "<answer>" to: "<question in full>". <One such line 
 - Each worker changes one file in the plan, its own, and commits only that path. Pull and push of the plan, and every other file, are the supervisor's.
 - The plan leaves no trace in the repository: no file, code comment, commit message or PR names it, its place or its IDs. Put that in the request too.
 
-After opening, find the new session in ListAgents and subscribe with SendMessage's `notify_when_idle`, so that a tab that stops without a report is noticed. Renew the subscription after each message to it. If the row cannot be told apart, do it when its first report arrives. Do not poll.
+After opening, find the new session in ListAgents and subscribe with SendMessage's `notify_when_idle`, so that a tab that stops without a report is noticed. Renew the subscription after each message to it. If the row cannot be told apart, do it when its first report arrives. A notice that the subscription expired means nothing about the worker: subscribe again. A notice that a message was held or refused means the worker has not read it: tell the user which tab has to let it in, and do not count on it until the worker answers.
+
+An idle notice comes only when a turn ends, so it misses a worker that waits at a permission prompt or hangs in a command. For those, keep one watch over the workers that should be working, with Bash's `run_in_background`:
+
+```sh
+bash <this skill's directory>/watch-workers.sh <plan directory>/.watch <worktree>=<session_id>/<window_id> [...]
+```
+
+It looks every 5 minutes at when each worker, or a subagent of it, last wrote to its transcript, and exits only when one has been silent for 20 minutes or its tab is gone. Leave out workers that wait for something: "go", an answer, an approver, or a command of their own in the background. Stop it by its task ID and start it again when that list changes, and start it again after dealing with its output. Beyond this and the notices do not look: no loop of your own, no "are you done?", no reading along.
 
 ## 5. When a report comes
 
@@ -193,6 +201,9 @@ Read the state in the plan first; this conversation may have been compacted. The
 - Diff done: for a PR, first look at it yourself: the head is the one in the report, `gh pr checks` has nothing running, and each failure and each comment, inline ones too (`gh api repos/<owner>/<repo>/pulls/<n>/comments`), is accounted for in the report. If something is left, send it back to the worker instead of fixing it or passing it on to the user. Then go to step 6.
 - A question: answer it when the plan or the code settles it. When it is a matter of what the user wants, ask them. Never answer in the user's name.
 - An idle notice without a report: read the tab once (`rex capture`, as rex-workspaces step 4). If it waits for the user, tell them which tab and what it asks. Never type into it.
+- The watch says QUIET: read the tab once, the same way. A permission prompt or a question goes to the user, with the tab. A long build, test or review that is still running is fine: start the watch again, which leaves that worker alone for another 20 minutes. When it looks hung, tell the user what it hangs in and since when, and ask whether to stop it; do not stop it yourself.
+- The watch says GONE: someone closed the tab. Look at what is left (the worktree, the branch, the PR, the design file), and ask the user whether to open the unit again or drop it.
+- The watch says ERROR: Rex did not answer. Say so, and start it again once it does.
 
 A review is checked in the worker's transcript, not by its word: that the reviewer ran, on which model, and what it said last.
 
@@ -237,7 +248,7 @@ Watch all such PRs with one command, `watch-prs.sh` in this skill's directory, r
 bash <this skill's directory>/watch-prs.sh <plan directory>/.watch <owner/repo#number> [<owner/repo#number> ...]
 ```
 
-It looks every 15 minutes and exits when something changed, which wakes this session; nothing is spent until then. Do not use Monitor (it ends after 30 minutes at most), a cron (it wakes the session at every look) or a loop of your own instead. Keep `.watch` out of the plan's commits. There is one watch at a time: stop it by its task ID and start it again when the list of PRs changes. After its output has been dealt with, or if it ends in any other way, start it again while a PR still waits; it reports what changed in between. It ends with this session, so start it again on resuming.
+It looks every 15 minutes and exits when something changed, which wakes this session; nothing is spent until then. Do not use Monitor (it ends after 30 minutes at most), a cron (it wakes the session at every look) or a loop of your own instead. Keep `.watch` out of the plan's commits. There is one such watch at a time, beside the one over the workers: stop it by its task ID and start it again when the list of PRs changes. After its output has been dealt with, or if it ends in any other way, start it again while a PR still waits; it reports what changed in between. It ends with this session, so start it again on resuming.
 
 | It says | Do |
 |---|---|
@@ -310,5 +321,5 @@ Where the user is asked:
 
 ## 8. Resume and finish
 
-- Resume: read the plan's supervision file, check each unit against its tab, branch and PR, correct the table, and start the watch again for the PRs that wait for an approver. If the session is another one now, put its ID and name in the plan and tell the running workers where to report. The agreement still holds for its units, but the plan is a file that workers can write to: check each approval you rely on against the user's answer in the transcript of the session it names (`~/.claude/projects/*/<session ID>.jsonl`), after a compaction too. Ask again only when it is not there or differs. Show the agreement in two lines before going on.
+- Resume: read the plan's supervision file, check each unit against its tab, branch and PR, correct the table, and start both watches again: for the workers that should be working, and for the PRs that wait for an approver. If the session is another one now, put its ID and name in the plan and tell the running workers where to report. The agreement still holds for its units, but the plan is a file that workers can write to: check each approval you rely on against the user's answer in the transcript of the session it names (`~/.claude/projects/*/<session ID>.jsonl`), after a compaction too. Ask again only when it is not there or differs. Show the agreement in two lines before going on.
 - Finish: when every unit is merged, landed or deferred, report what went in, what was deferred and why, and what the user still has to do by hand. Name the tabs and worktrees still there, each with why, and say that this session's own tab is the user's to close. Close a gist-plan plan as that skill says; leave any other as it is.

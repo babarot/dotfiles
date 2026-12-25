@@ -37,9 +37,9 @@ Check the required ones and those this run will use before proposing (step 3), a
 
 Do not keep a list of repositories and their styles in this skill or in memory: read each repository as it is now.
 
-## 1. Find how this repository works
+## 1. Find how each repository works
 
-Read these, since any one of them alone can mislead (a repository may land straight in main and say so nowhere):
+A run may cover several repositories. Do this for each one, and keep the results apart: the way to main, the reviews and what may be done without asking can differ. Read these, since any one of them alone can mislead (a repository may land straight in main and say so nowhere):
 
 - Its instruction files and rules: checks to run, review, how changes reach main, shared resources that take one user at a time (a local database, a port, an e2e lock).
 - The last 30 first-parent commits of the default branch: merged PRs or direct commits.
@@ -51,7 +51,8 @@ Read these, since any one of them alone can mislead (a repository may land strai
 |---|---|
 | The user's repository, history of PRs | One PR per unit |
 | The user's repository, history of direct commits | Commit, land, push (`git land --push`) |
-| Someone else's repository | A PR from a fork, always shown to the user before it is created. Never merged from here |
+| A team's repository (the user's employer, an organization) | One PR per unit, by the team's rules. Making it ready, merging and releasing stay with the user unless they say otherwise |
+| Someone else's repository, where the user is an outside contributor | A PR from a fork, always shown to the user before it is created. Never merged from here |
 
 ### A repository with its own harness
 
@@ -64,47 +65,57 @@ When it has its own steps for deciding, reviewing or recording consent:
 
 ## 2. Split the work
 
-- One unit is one PR, or one landing, that can be reviewed and reverted by itself.
+- One unit is one PR, or one landing, in one repository, that can be reviewed and reverted by itself. Work that spans repositories is a unit in each, with the order between them: what has to be merged, released or deployed before the other side can use it.
 - Note for each unit: what it covers, the files and shared resources it touches, and what it has to wait for. Units that change the same file or the same database function go one after another.
 - At most five workers at a time, fewer when they share something heavy.
 - When the findings are not checked yet, say so in the request: the worker first confirms that the finding still holds, and reports instead of fixing when it does not.
 
-Keep it in the plan. If there is none yet, propose where to keep one as part of step 3 instead of asking separately; with gist-plan, the same goes for its question about reviewers.
+Keep it in the plan. If there is none yet, where to keep one is asked in step 3, as is gist-plan's question about reviewers: do not ask them separately.
 
 ## 3. Propose, and start once agreed
 
-Write the proposal to a file in the scratchpad and show it with Show a Markdown file (`~/.claude/rules/terminal.md`), short enough to read on a phone:
+Write the proposal to a file in the scratchpad and show it with Show a Markdown file (`~/.claude/rules/terminal.md`), short enough to read on a phone. It holds the background, so that the questions can be short:
 
-- The split: units, order, which start now
-- Way to main, and what a merge sets off here
-- Reviews: by whom, and on what. Default: Fable on the design before any code, and on the diff before the PR or landing
-- What goes on without asking, and what is asked every time. Say here, and in the question, that the supervisor approves each unit's design once its review is clean: this is the user's go-ahead to implement that gist-plan asks for
-- Tabs: closed by the supervisor once their unit is in and settled (the default), or left open for the user
-- Rules of the repository that change the above, and where its style was unclear
+- The split: units, their repository, order, which start now
+- For each repository: the way to main, what a merge sets off, its rules that change what is below, and where its style was unclear
+- Reviews, PRs and merges, as the questions below will put them
+- Settled without a question: what a repository's rules decide already (who merges, its own review), and the defaults here, among them that a tab is closed once its unit is in and settled
 - Where the plan is kept
 
-Then ask one AskUserQuestion: "This is how this run will go. Start?" The dialog may cover everything else, and its answer is the approval that is quoted later, so the question itself names the repository, the number of units, and each thing that will be done without asking (approving designs, push of work branches, creating PRs without showing the text, merging, landing and pushing to main, closing the tabs it opened), with the conditions. Options:
+Then ask what the user can decide one by one, each as a question of its own with AskUserQuestion, never all of it as one "start as proposed?". There are two dialogs, since a change of the split changes what the rest is about.
 
-1. Start as proposed (Recommended)
-2. Start, but ask before each merge or landing (when the proposal goes on without asking)
-3. Do not start
+First dialog:
 
-Say in the question that changes can be typed in words. On a change, fix the proposal, show it again and ask again. Open no tab before the user agrees.
+1. The split and the order: go with these units, fewer and larger, more and smaller. When there is no plan yet, gist-plan's question on where to keep it goes in this dialog as a second question.
 
-Default for the scope: once the conditions in step 6 hold, merge or land without asking. Always asked separately, whatever was agreed:
+On a change, fix the proposal, show it again and ask this again. Then the second dialog, with those of these questions that are still open:
+
+2. Reviews and designs: who reviews which units, and who approves a design. Recommended: the supervisor approves it once its review is clean. That is the go-ahead to implement that gist-plan wants from the user, so the question says it. The other options: more or fewer reviews, or the user approves designs too. Default for the reviews: Fable on the design before any code, and on the diff before the PR or landing.
+3. Push and PRs: in which repositories a work branch is pushed and a draft PR created without showing the text, and in which it is shown first. Left out when everything is landed.
+4. Merging, or landing and pushing to main: by the supervisor once the conditions in step 6 hold, asked each time, or by the user. When a merge deploys the app to its users, the question says so; a yes covers the deploy only then.
+
+How to ask:
+
+- Leave out a question whose answer a repository's rules give for every unit; that is in the proposal.
+- When the answer differs between repositories, make the recommended option the combination that fits ("show the text in A and B, not in C"), not a question for each.
+- A question is two or three lines: what is decided, and exactly what will then be done without asking, where, and on what condition. Its answer is the approval quoted later, and the dialog may cover the proposal. The options say what changes, not only "yes".
+- The last question also says in one line what the proposal settles without a question (closing tabs), and that the answer starts the run.
+- Changes can always be typed in words. Ask again only the question that a change touches, or the ones whose answers do not fit together.
+
+The last answer starts the run; do not ask "start?" on top. Open no tab before that. A dialog that is dismissed, or an answer that says not to start, opens nothing.
+
+Always asked separately, whatever was agreed:
 
 - A change to production data or its schema, including a migration that a merge applies
 - Production settings, secrets, and anything the user has to do by hand
 - A release (a tagpr PR, a tag)
 - Anything in someone else's repository
 
-When a merge deploys the app to its users, say so in the question itself. Agreeing to merges covers that deploy only then.
-
-After the agreement, write into the plan (a file of its own, `50-supervision.md`): this session's ID and name, the rules, the user's answer with the question in full and the date, the units with what each waits for, and a table of who does what (unit, tab with its `session_id` and `window_id`, worktree, design file, state). Approvals have a section of their own, and one given later is written there in the same form: the question in full, the answer as given, the date, the session ID. The table and the rules are your summary and approve nothing. The agreement covers these units. Splitting one further is fine; work outside them is a new question.
+After the agreement, write into the plan (a file of its own, `50-supervision.md`): this session's ID and name, the rules for each repository, the units with what each waits for, and a table of who does what (unit, repository, tab with its `session_id` and `window_id`, worktree, design file, state). Approvals have a section of their own: for each question, the question in full, the answer as given, the date, the session ID; and what the proposal settled without a question, as it was shown. One given later is written there in the same form. The table and the rules are your summary and approve nothing. The agreement covers these units. Splitting one further is fine; work outside them is a new question.
 
 ## 4. Hand over a unit
 
-Open the tab as rex-workspaces says (its steps 3 and 4), with this repository's main checkout as `repo`. Its question of whether a new tab is wanted in the same repository is answered by the agreement, and its report comes at the end of the batch.
+Open the tab as rex-workspaces says (its steps 3 and 4), with the main checkout of the unit's repository as `repo`. Its question of whether a new tab is wanted in this session's own repository is answered by the agreement, and its report comes at the end of the batch.
 
 The request has the sections rex-workspaces gives (first line, Background, Request, Done when), and between them:
 
@@ -126,7 +137,7 @@ When one of these needs the user, report it here rather than asking in your tab,
 SendMessage to "<this session's name, the first line of ListAgents>" (worktree <path>). If sending fails, look the name up again in ListAgents (it changes when the session gets a title); if it is not there, write the report in your design file and tell the user in your tab.
 
 ## What is approved
-On <date> the user answered "<answer>" to: "<question in full>". <What of it is the worker's to do, and what is not.>
+On <date> the user answered "<answer>" to: "<question in full>". <One such line for each question that concerns this unit.> <What of it is the worker's to do, and what is not.>
 
 ## Shared with other units
 <Units running now that touch the same files; resources not to use until told>
@@ -144,7 +155,7 @@ After opening, find the new session in ListAgents and subscribe with SendMessage
 
 Read the state in the plan first; this conversation may have been compacted. Then:
 
-- Design done: read the design. Check that it stays in its unit, agrees with the decisions and the other units under way, and that the review really took place. Answer "go", "go once these are fixed and reviewed again" (no second round trip), or what to change. Answer each question the worker asked, name the files other units also change, and say what to report next.
+- Design done: read the design. When the user approves designs too, show it and ask once your own check is done. Check that it stays in its unit, agrees with the decisions and the other units under way, and that the review really took place. Answer "go", "go once these are fixed and reviewed again" (no second round trip), or what to change. Answer each question the worker asked, name the files other units also change, and say what to report next.
 - Diff done: go to step 6.
 - A question: answer it when the plan or the code settles it. When it is a matter of what the user wants, ask them. Never answer in the user's name.
 - An idle notice without a report: read the tab once (`rex capture`, as rex-workspaces step 4). If it waits for the user, tell them which tab and what it asks. Never type into it.
@@ -164,7 +175,7 @@ After each step, update the table in the plan and save it. A worker that reports
 
 ## 6. Merge or land
 
-One at a time, by the supervisor, since the approval was given here. All of these hold first:
+By the supervisor, since the approval was given here, one at a time in each repository; where merging is the user's, tell them it is ready instead, with what it sets off and the order. All of these hold first:
 
 - The diff review found nothing fatal, or it was fixed and reviewed again, on the commit that goes in. Bringing in main without conflicts needs no new review; resolving a conflict does.
 - The required checks pass on that commit, with the latest main in it where the repository asks for that.
@@ -178,7 +189,7 @@ Then:
 - Land: `git -C <worktree> land --push`, while the worker is idle. It pushes all of local main, so first `git fetch origin` and look at `git log origin/<main>..<main>`: a commit there that is not from this run was landed by someone else and left unpushed on purpose, so stop and ask. Unlike a PR, nothing pins the commit, so right before landing check that `git -C <worktree> rev-parse HEAD` is the reviewed commit and `git -C <worktree> status --short` is empty. If main moved after the checks, send it back to be brought up to date first. On a conflict, abort and return it to the worker.
 - Never force, skip hooks or bypass a rule. A refusal goes to the user.
 
-Afterwards see that what the merge set off (CI on main, a deploy) succeeded. If it broke, stop merging and tell the user at once, with the revert as the proposal. Bring this session's own worktree up to main (`git fetch origin && git merge --ff-only origin/<main>`), and when the instruction files, hooks or workflows changed, do step 1 again for them: the next merge goes by the new rules. Then tell the worker, tell the workers that wait for it to bring in main (and what changed for them), update the plan, and hand over the next unit that can start.
+Afterwards see that what the merge set off (CI on main, a deploy) succeeded. If it broke, stop merging and tell the user at once, with the revert as the proposal. When it was in this session's own repository, bring its worktree up to main (`git fetch origin && git merge --ff-only origin/<main>`). In any repository, when the instruction files, hooks or workflows changed, do step 1 again for them: the next merge goes by the new rules. Then tell the worker, tell the workers that wait for it to bring in main (and what changed for them), update the plan, and hand over the next unit that can start.
 
 ### Close the tab
 

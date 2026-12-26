@@ -40,6 +40,11 @@ shape='{
 }'
 # Before the first look: open, waiting for a review, nothing said
 none='{"state":"OPEN","draft":false,"decision":"REVIEW_REQUIRED","merge":"-","failed":[],"said":[]}'
+# The first look only remembers what is there (a draft, CLEAN, comments the
+# supervisor has read), and reports what still asks for something
+unremarkable='.state = "OPEN" | .failed = []
+  | if .decision | IN("APPROVED", "CHANGES_REQUESTED") then .decision = "REVIEW_REQUIRED" else . end
+  | if .merge | IN("BEHIND", "DIRTY") then .merge = "-" else . end'
 # shellcheck disable=SC2016
 diff='
   [ (if .state != $old.state then "state \(.state)" else empty end),
@@ -55,9 +60,15 @@ while :; do
   ok=1
   for pr in "$@"; do
     file=$dir/$(printf %s "$pr" | tr '/#' '__').json
-    old=$(cat "$file" 2>/dev/null) && [ -n "$old" ] || old=$none
+    old=$(cat "$file" 2>/dev/null)
+    first=
+    [ -n "$old" ] || {
+      first=1
+      old=$none
+    }
     if raw=$(gh pr view "${pr##*#}" -R "${pr%#*}" --json state,isDraft,reviewDecision,mergeStateStatus,statusCheckRollup,comments,reviews 2>&1) &&
       new=$(jq -c --arg me "$me" --argjson old "$old" "$shape | if .merge == \"-\" then .merge = \$old.merge else . end" <<<"$raw" 2>&1) &&
+      { [ -z "$first" ] || old=$(jq -c "$unremarkable" <<<"$new"); } &&
       what=$(jq -r --argjson old "$old" "$diff" <<<"$new" 2>&1); then
       if [ -n "$what" ]; then
         echo "CHANGED $pr: $what"

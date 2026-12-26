@@ -164,6 +164,8 @@ The request has the sections rex-workspaces gives (first line, Background, Reque
 9. Report with <PR URL or commit>, the reviews, what the user will notice, and what you learned that the next one here would lose time over (a term, a trap, how to find something) and that the code and docs do not say, with how you know; "nothing" is a fine answer. <PR only: start with "only the approver's approval is missing" or with what else is, then the head's SHA, the checks, each comment with what was done or why nothing was, and the checks that run only once the PR is ready.>
 Do not merge, land or push to main: the supervisor does.
 
+Whenever your state changes, write it as one line, before the work of that state: `echo "<state>" >"<plan directory>/.watch/state-<n>"`. The states: <in the user's language: designing / design in review / waiting for the supervisor / implementing / diff in review / waiting for CI / finished>. The user sees it while the supervisor cannot answer. It does not replace a report.
+
 Report instead of going on when: a decision is not in the spec, the scope has to grow, the design turns out not to hold, or a hook or permission stops you, or the same thing still fails after three different fixes.
 When one of these needs the user, report it here rather than asking in your tab, except <what stays in the tab, from the table in step 7>. For a mock or a screen, report the file's path or the URL.
 
@@ -180,7 +182,7 @@ On <date> the user answered "<answer>" to: "<question in full>". <One such line 
 - Take this session's name from ListAgents right before writing the request.
 - Leave out the steps that the repository's own harness replaces, and point to the harness instead.
 - Quote the approval word for word, or write that there is none. When the agreement is to create PRs without showing the text, it lets the worker push its branch and create its draft PR without the confirm step of create-pr. Otherwise the worker does neither (step 7).
-- Each worker changes one file in the plan, its own, and commits only that path. Pull and push of the plan, and every other file, are the supervisor's.
+- Each worker changes one file in the plan, its own (and the line with its state in `.watch`, which is not committed), and commits only that path. Pull and push of the plan, and every other file, are the supervisor's.
 - The plan leaves no trace in the repository: no file, code comment, commit message or PR names it, its place or its IDs. Put that in the request too.
 
 After opening, find the new session in ListAgents and subscribe with SendMessage's `notify_when_idle`, so that a tab that stops without a report is noticed. Renew the subscription after each message to it. If the row cannot be told apart, do it when its first report arrives. A notice that the subscription expired means nothing about the worker: subscribe again. A notice that a message was held or refused means the worker has not read it: tell the user which tab has to let it in, and do not count on it until the worker answers.
@@ -218,7 +220,7 @@ jq -r 'select(.type == "user") | .message.content | if type == "string" then . e
 
 A reviewer run from the shell (`codex exec`, a harness) is among the Bash calls and their output instead.
 
-After each step, update the table in the plan and save it, then `index.md` from it (step 7). A worker that reports a shared resource as free: check that it is, then tell the next one.
+After each step, update the table in the plan and save it, then `index.src.md` from it (step 7). A worker that reports a shared resource as free: check that it is, then tell the next one.
 
 ## 6. Merge or land
 
@@ -313,7 +315,7 @@ Where the user is asked:
 | A look that takes many rounds to settle | The worker's tab | Say so, and let them talk there; the worker reports what was decided |
 
 - The text of a PR is confirmed only when the agreement says that the user sees it, or when it goes to someone else's repository. Follow create-pr for that repository from this session, with the worker's branch, title and body. Once approved, push the branch and create the PR from here: an approval passed on in a message does not count as the user's in the worker's session. Then give the worker the URL, and the text if it was changed.
-- A dialog stops this session until it is answered, for an hour if the user is away: no report arrives, and no worker gets its "go". So open one only for a question that holds up work now, or when no worker is running and nothing can be started. A question for a unit that is not open yet, or whose worker can go on with the rest, waits: put it in `index.md` under "Waiting for you", marked as holding nothing up, and ask those, one subject after another, once a dialog has to open anyway. The user can answer them in the chat at any time.
+- A dialog stops this session until it is answered, for an hour if the user is away: no report arrives, and no worker gets its "go". So open one only for a question that holds up work now, or when no worker is running and nothing can be started. A question for a unit that is not open yet, or whose worker can go on with the rest, waits: put it in `index.md` under "Questions", marked as holding nothing up, and ask those, one subject after another, once a dialog has to open anyway. The user can answer them in the chat at any time.
 - One dialog at a time. First answer every report that has arrived, merge what can be merged and hand over what can start, and only then open it.
 
 - Report when something changed for them: a unit merged, a question, a tab that waits for them, a problem. In the chat, write only what changed and what it means for them; where everything stands is in `index.md`, not in a table in the chat. Not every message between sessions.
@@ -325,31 +327,38 @@ Where the user is asked:
 
 One view stays open beside the chat from the start of the run to its end, and only one: the user moves and folds it, and a second block would lie elsewhere. It shows `view.md` in the scratchpad, which holds a copy of `index.md`, or of the question while one is open. The user may run several supervisions, so `index.md` says first what this one is.
 
-Open it once with Show a Markdown file on `view.md`, views file `views`. To put another page in it, copy the page over `view.md`; leaf stays on a page reached through a link and where it was scrolled to, so then send it back to the top:
+The supervisor writes `index.src.md`, and `overview.sh` in this skill's directory makes `index.md` from it: `{{state:<n>}}` becomes the line that worker n wrote last, with its time, and `{{updated}}` the time of the last change.
 
-```bash
-cat "$dir/ask-1.md" > "$dir/view.md"
-id=$(awk '$1 == "leaf" { print $2 }' "$dir/views")
-if [ -n "$id" ]; then rex send -b "$id" HHHHHHHH; sleep 1; rex send -b "$id" g; fi
+```sh
+# Put a page in the view, at its top: index.md, ask-1.md, ...
+bash <this skill's directory>/overview.sh show <scratchpad> <plan directory>/.watch index.md
+# With run_in_background, from the start of the run to its end
+bash <this skill's directory>/overview.sh watch <scratchpad> <plan directory>/.watch
 ```
 
-`index.md` itself:
+Open the view once: `show` with `index.md`, then Show a Markdown file on `view.md`, views file `views` in the same directory. From then on only `show`. The watch keeps the states true while a dialog holds this session; it wakes nobody, and is stopped by its task ID at the end. Only the display goes on during a dialog: a worker that waits for "go" still waits.
+
+`index.src.md`:
 
 ```markdown
 # <What the run is for, in a few words>
 
-<n> of <total> units merged. Updated <HH:MM>.
+<n> of <total> units merged. Updated {{updated}}.
 
-## Waiting for you
-| | What | What it holds up |
+## Questions
+| | What | Answer, or what it holds up |
 |---|---|---|
-| Now | [<question>](ask-1.md) | <units, or "nothing"> |
-| Next | [<question>](ask-2.md) | |
-| In the tab `<name>` | <what it asks> | |
+| ✅ | [<question>](ask-1.md) | <the answer in a few words> |
+| 👉 | [<question>](ask-2.md) | <units, or "nothing"> |
+| Next | [<question>](ask-3.md) | |
+| Tab `<name>` | <what it asks there> | |
+
+[Answered before](answered.md)
 
 ## Under way
 | # | Work | Repository | State |
 |---|---|---|---|
+| 6 | <work> | <repository> | {{state:6}} |
 
 ## Not started
 <One line for each: number, work, what it waits for>
@@ -358,9 +367,9 @@ if [ -n "$id" ]; then rex send -b "$id" HHHHHHHH; sleep 1; rex send -b "$id" g; 
 <One line for all: number and work>
 ```
 
-- State is one of: designing, implementing, in review, waiting for the approver, waiting for you, looking into it. Numbers and names stay those of the proposal. No Repository column when there is only one, and "nothing" under a heading that is empty.
-- The plan's `50-supervision.md` is what is true, and this is a short copy of it for the user. Write it from there whenever a state changes, right before each question and after each answer. It is for a glance: no history, no reasons.
-- After writing `index.md`, copy it over `view.md` too unless a question is open. For a change of state send no keys: they would take the user away from what they are reading.
+- An answered question keeps its row, with ✅ and the answer, and its file, with the answer in a line under the title. When the next round of questions comes, move the rows of the round before to `answered.md`, newest first, so that the overview stays short. The numbers of the files go on through the whole run (`ask-7.md`); "1/3" in a question counts its round.
+- The states are those in the request, and what only this session knows: waiting for you, waiting for the approver, looking into it. Write those to the same `state-<n>` file. Numbers and names stay those of the proposal. No Repository column when there is only one, and "nothing" under a heading that is empty.
+- The plan's `50-supervision.md` is what is true, and this is a short copy of it for the user. Write `index.src.md` from there, and run `show` or let the watch pick it up, whenever something else than a state changes, right before each question and after each answer. It is for a glance: no history, no reasons.
 - When the user closed the view, leave it closed until the next question, until they ask, or until the session is resumed.
 
 ### One subject at a time
@@ -368,7 +377,7 @@ if [ -n "$id" ]; then rex send -b "$id" HHHHHHHH; sleep 1; rex send -b "$id" g; 
 The user has not read the designs, and runs several of these. A dialog that mixes units, or a file that has to be searched for the part a question is about, costs them more than one more dialog does.
 
 - A dialog is about one subject: one unit's decision, one experiment, one PR's text. Two or three questions go together only when they are about that same subject. The exception is approvals of one kind that need no reading, such as merging PRs whose text and behavior the user has already seen.
-- Write the files of all the subjects that are ready first, `ask-1.md`, `ask-2.md` and so on in the scratchpad. Then for each: bring `index.md` up to date, put the question in the view as above (Show a Markdown file again when it was closed), the dialog, and at once the next. After the last one, put `index.md` back the same way. Do not link one question to another.
+- Write the files of all the subjects that are ready first, `ask-1.md`, `ask-2.md` and so on in the scratchpad. Then for each: bring `index.md` up to date, put the question in the view with `show` (Show a Markdown file again when it says that the view is not open), the dialog, and at once the next. After each answer mark its row with ✅, and after the last one put `index.md` back. Do not link one question to another.
 - What holds up the most work goes first, and the question starts with where it is in the row ("1/3"). Between two of them, record the answer and send the "go" it gives; leave longer work for after the last one.
 - Use the operation itself, not the show-markdown skill: that one is for what the user asks to see, and leaves out both the question and the shortening.
 
@@ -407,7 +416,7 @@ This session answers the question, so that the user has one place to talk to:
 | The answer is in | Do |
 |---|---|
 | The plan, the design, the diff, the PR, another unit | Look it up and answer at once |
-| What the worker tried, or what only running it in its worktree shows | Send the worker the user's words and what to find out, and say in the chat that you did. State in `index.md`: "looking into it" |
+| What the worker tried, or what only running it in its worktree shows | Send the worker the user's words and what to find out, and say in the chat that you did. Its state: "looking into it" |
 | A talk of many rounds, a matter of looks | Propose the worker's tab, as in the table above |
 
 - Open no dialog about this while the worker looks: its reply could not arrive. The other units go on.
@@ -416,8 +425,8 @@ This session answers the question, so that the user has one place to talk to:
 
 ## 8. Resume and finish
 
-- Resume: read the plan's supervision file, check each unit against its tab, branch and PR, correct the table, write `index.md` again and show it, and start both watches again: for the workers that should be working, and for the PRs that wait for an approver. If the session is another one now, put its ID and name in the plan and tell the running workers where to report. The agreement still holds for its units, but the plan is a file that workers can write to: check each approval you rely on against the user's answer in the transcript of the session it names (`~/.claude/projects/*/<session ID>.jsonl`), after a compaction too. Ask again only when it is not there or differs. Show the agreement in two lines before going on.
-- Finish: when every unit is merged, landed or deferred, close the view and report what went in, what was deferred and why, and what the user still has to do by hand. Name the tabs and worktrees still there, each with why, and say that this session's own tab is the user's to close. Before closing the plan, go through what was learned (below). Close a gist-plan plan as that skill says; leave any other as it is.
+- Resume: read the plan's supervision file, check each unit against its tab, branch and PR, correct the table, write `index.src.md` again, open the view, and start the watches again: the one of the overview, for the workers that should be working, and for the PRs that wait for an approver. If the session is another one now, put its ID and name in the plan and tell the running workers where to report. The agreement still holds for its units, but the plan is a file that workers can write to: check each approval you rely on against the user's answer in the transcript of the session it names (`~/.claude/projects/*/<session ID>.jsonl`), after a compaction too. Ask again only when it is not there or differs. Show the agreement in two lines before going on.
+- Finish: when every unit is merged, landed or deferred, stop the watch of the overview, close the view and report what went in, what was deferred and why, and what the user still has to do by hand. Name the tabs and worktrees still there, each with why, and say that this session's own tab is the user's to close. Before closing the plan, go through what was learned (below). Close a gist-plan plan as that skill says; leave any other as it is.
 
 ### What was learned
 

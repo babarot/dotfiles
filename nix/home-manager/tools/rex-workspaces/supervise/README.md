@@ -35,6 +35,8 @@ flowchart TD
 
 No tab opens before you have answered.
 
+While it runs, an overview (`index.md`) stays open beside the chat: what waits for you, the state of each unit, and what is done. A question takes its place until you answer, with links at the top to the overview and the details. Move, fold or close it as you like; when closed, it opens again for the next question.
+
 ## What it asks first
 
 The proposal opens beside the chat and starts with a table of the tabs. Then come two dialogs:
@@ -73,7 +75,7 @@ Where the repository takes no PRs, the worker commits and the supervisor lands a
 
 ## When it needs you
 
-It asks in a dialog, never at the end of a chat message. A question that holds nothing up is listed under the table first and asked later; answer it in the chat if you want to be done with it. A dialog is about one subject, with a page of background beside the chat and a link to the details; several subjects come one after another, numbered. A notification goes out in case you look elsewhere.
+It asks in a dialog, never at the end of a chat message. A question that holds nothing up is listed in the overview first and asked later; answer it in the chat if you want to be done with it. A dialog is about one subject, with a page of background beside the chat and a link to the details; several subjects come one after another, numbered. A notification goes out in case you look elsewhere.
 
 | What happens | What you do |
 |---|---|

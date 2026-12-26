@@ -52,9 +52,12 @@ return {
 
       vim.lsp.enable({ 'gopls', 'lua_ls', 'terraformls', 'tombi' })
 
+      -- Show the message only at the end of the cursor's line: on every line,
+      -- long ones (a schema's list of allowed values) would fill the screen.
       -- [d / ]d are Neovim's defaults; show the diagnostic jumped to in a
       -- float, as Lspsaga's diagnostic_jump_* did
       vim.diagnostic.config({
+        virtual_text = { current_line = true },
         jump = {
           on_jump = function(diagnostic, bufnr)
             if diagnostic then

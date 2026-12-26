@@ -65,8 +65,10 @@ return {
 
       -- Format on save
       format_on_save = function(bufnr)
-        -- Disable format on save for YAML files
-        if vim.bo[bufnr].filetype == 'yaml' then
+        -- Disable format on save for YAML, and for TOML, which tombi would
+        -- format through the LSP fallback (<leader>fm still does)
+        local ft = vim.bo[bufnr].filetype
+        if ft == 'yaml' or ft == 'toml' then
           return
         end
         return {

@@ -27,7 +27,30 @@ return {
         },
       })
 
-      vim.lsp.enable({ 'gopls', 'lua_ls', 'terraformls' })
+      -- TOML: check and complete only what a file asks for with a
+      -- `#:schema` line. By default tombi also picks schemas from SchemaStore
+      -- by file name and reads them stricter than they are written, which
+      -- marks valid settings in .air.toml as errors, and warns about the
+      -- order of tables, as in mise.toml. A project's own tombi.toml
+      -- replaces these settings.
+      vim.lsp.config('tombi', {
+        settings = {
+          tombi = {
+            schema = {
+              strict = false,
+              catalog = { paths = {} },
+            },
+            lint = {
+              rules = {
+                ['dotted-keys-out-of-order'] = 'off',
+                ['tables-out-of-order'] = 'off',
+              },
+            },
+          },
+        },
+      })
+
+      vim.lsp.enable({ 'gopls', 'lua_ls', 'terraformls', 'tombi' })
 
       -- [d / ]d are Neovim's defaults; show the diagnostic jumped to in a
       -- float, as Lspsaga's diagnostic_jump_* did

@@ -63,6 +63,7 @@ let
     gopls
     lua-language-server
     terraform-ls
+    tombi # TOML
     go # gofmt
     gotools # goimports
     jq

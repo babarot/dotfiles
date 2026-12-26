@@ -73,7 +73,7 @@ Where the repository takes no PRs, the worker commits and the supervisor lands a
 
 ## When it needs you
 
-It asks in a dialog, never at the end of a chat message. A question that holds nothing up is listed under the table first and asked later together with others; answer it in the chat if you want to be done with it. A long text opens beside the chat, and a notification goes out in case you look elsewhere.
+It asks in a dialog, never at the end of a chat message. A question that holds nothing up is listed under the table first and asked later; answer it in the chat if you want to be done with it. A dialog is about one subject, with a page of background beside the chat and a link to the details; several subjects come one after another, numbered. A notification goes out in case you look elsewhere.
 
 | What happens | What you do |
 |---|---|

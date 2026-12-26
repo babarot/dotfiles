@@ -296,7 +296,7 @@ Never leave a question in the chat: at the end of a report it is overlooked. Whe
 | Needs no answer (merged, the next unit started) | The chat, without a question in it |
 | Is answered in a worker's tab | The chat, saying which tab waits and for what, with a notification |
 
-- Use one file for what is shown, `ask.md` in the scratchpad, with one views file: replace its content for each question, and close it once answered. The text of a PR is shown by review-draft instead.
+- How a question and its file are written and shown is in "One subject at a time" below. The text of a PR is shown by review-draft instead.
 - The dialog may cover the file, so the question still says by itself what is decided.
 - Right before a dialog, and when a worker's tab starts to wait, send one PushNotification with the unit's number and what is needed ("supervise: #3 waits for your OK to merge"). No company, repository or customer names in it, since it can show on a locked screen. None for reports, and none a second time for the same question. "Not sent" is fine: the user is at the terminal.
 
@@ -313,14 +313,48 @@ Where the user is asked:
 | A look that takes many rounds to settle | The worker's tab | Say so, and let them talk there; the worker reports what was decided |
 
 - The text of a PR is confirmed only when the agreement says that the user sees it, or when it goes to someone else's repository. Follow create-pr for that repository from this session, with the worker's branch, title and body. Once approved, push the branch and create the PR from here: an approval passed on in a message does not count as the user's in the worker's session. Then give the worker the URL, and the text if it was changed.
-- A dialog stops this session until it is answered, for an hour if the user is away: no report arrives, and no worker gets its "go". So open one only for a question that holds up work now, or when no worker is running and nothing can be started. A question for a unit that is not open yet, or whose worker can go on with the rest, waits: put it in the table of every report as "question", in one line under it, and ask all of those together at the next dialog. The user can answer them in the chat at any time.
+- A dialog stops this session until it is answered, for an hour if the user is away: no report arrives, and no worker gets its "go". So open one only for a question that holds up work now, or when no worker is running and nothing can be started. A question for a unit that is not open yet, or whose worker can go on with the rest, waits: put it in the table of every report as "question", in one line under it, and ask those, one subject after another, once a dialog has to open anyway. The user can answer them in the chat at any time.
 - One dialog at a time. First answer every report that has arrived, merge what can be merged and hand over what can start, and only then open it.
 
 - Report when something changed for them: a unit merged, a question, a tab that waits for them, a problem. Lead with that, then the table of the proposal with State (designing, implementing, in review, waiting for the approver, merged, waiting for you, looking into it) in place of Starts, the numbers and names unchanged. Not every message between sessions.
 - When a unit is added, split, dropped or renamed, say which rows changed and why. A new one gets the next number; numbers are not used again. Work outside the agreement is asked first (step 3).
 - Say what they will notice in use, not only what the code does.
-- Gather small questions that are ready at the same time into one dialog, each with enough background to answer without opening the tab.
 - A change to the way of working: write it in the plan with the date, and send it to every running worker it concerns.
+
+### One subject at a time
+
+The user has not read the designs, and runs several of these. A dialog that mixes units, or a file that has to be searched for the part a question is about, costs them more than one more dialog does.
+
+- A dialog is about one subject: one unit's decision, one experiment, one PR's text. Two or three questions go together only when they are about that same subject. The exception is approvals of one kind that need no reading, such as merging PRs whose text and behavior the user has already seen.
+- Write the files of all the subjects that are ready first, `ask-1.md`, `ask-2.md` and so on in the scratchpad. Then for each: Show a Markdown file, the dialog, Close the Markdown views, and at once the next. Do not show two at a time, and do not change the content of one that is open instead: a reader who followed a link in it keeps seeing the old page.
+- What holds up the most work goes first, and the question starts with where it is in the row ("1/3"). Between two of them, record the answer and send the "go" it gives; leave longer work for after the last one.
+- Use the operation itself, not the show-markdown skill: that one is for what the user asks to see, and leaves out both the question and the shortening.
+
+The file fits on one screen, about 40 lines, and has only what the answer depends on:
+
+```markdown
+# <What is decided, as a question>
+
+<Repository>, <the work in a few words> (<n> of <total> units merged)
+
+## Now
+<What happens today and whom it hurts, starting from what the user knows, with one example>
+
+## Options
+| | What changes in use | Cost |
+|---|---|---|
+
+## Recommended
+<Which, and why, in two or three lines>
+
+## After the answer
+<What is done without asking again, where, and which units can start>
+
+[Details](ask-1-detail.md)
+```
+
+- Call things by the repository and a few words, not by a number alone: "#7" can be a unit or a PR. Explain a worker's term or a finding's ID, or leave it out.
+- How it was checked, the reviews' rounds, how a conflict was solved: only when it changes the answer. Otherwise in the detail file, which has a line at its top on how to go back (in leaf, `H`), or nowhere. leaf does not fold `<details>`, and a link to a heading does not get there, so a detail is a file of its own.
 
 ### When the user answers with a question
 

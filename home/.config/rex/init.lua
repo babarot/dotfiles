@@ -18,6 +18,10 @@ rex.bind("ctrl+s>ctrl+h", "client.tab.previous")
 rex.bind("ctrl+s>n", "client.tab.next")
 rex.bind("ctrl+s>ctrl+l", "client.tab.next")
 
+-- Rex ships New Floating Pane without a key. alt+cmd+m, its default, puts
+-- the pane away and brings it back.
+rex.bind("cmd+j", "pane.new_floating")
+
 -- iTerm2 (Default and pro23 profiles, Keyboard Map): single-byte hex codes
 rex.bind("ctrl+2", "pane.send_key", { key = "ctrl+space" })   -- 0x00
 rex.bind("ctrl+3", "pane.send_key", { key = "esc" })          -- 0x1b

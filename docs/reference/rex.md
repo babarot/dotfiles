@@ -35,6 +35,9 @@ Rex has no prefix of its own. init.lua puts `ctrl+s`, Herdr's prefix, in front o
 | `alt+cmd+arrow` | Go to the pane in that direction | Rex |
 | `ctrl+s v`, `ctrl+s \|` | Split side by side | init.lua |
 | `shift+cmd+d` | Split stacked | Rex |
+| `cmd+j` | New floating pane, a new one each time | init.lua |
+| `alt+cmd+m` | Minimize the floating pane, or bring it back | Rex |
+| `alt+cmd+enter` | Float the pane | Rex |
 | `ctrl+s x`, `ctrl+s q` | Close the pane | init.lua |
 | `shift+cmd+enter` | Zoom the pane, or unzoom | Rex |
 | `ctrl+s shift+h/j/k/l` | Resize one step | init.lua |

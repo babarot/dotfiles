@@ -42,7 +42,7 @@
     # DeepanshuMishraa/leaf (its crate is leaf-reader), the Markdown reader
     # rex.nix shows drafts with. Not the leaf of leaf.nix (RivoLink/leaf)
     leaf-reader = {
-      url = "github:DeepanshuMishraa/leaf/v0.22.1";
+      url = "github:DeepanshuMishraa/leaf/v0.22.3";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

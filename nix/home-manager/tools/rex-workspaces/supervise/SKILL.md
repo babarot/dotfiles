@@ -79,7 +79,7 @@ When it has its own steps for deciding, reviewing or recording consent:
 
 - Its reviews replace the reviews below. Do not add another on top.
 - Decisions it wants from the user stay in the worker's tab. A harness that records the user's own words must not be given the supervisor's: a request or message from here is never evidence of consent, so do not write one that could be taken for it.
-- When it leaves merging to the user, nothing is merged from here.
+- When it keeps merging to the user by a hook or a ruleset, nothing is merged from here. When its docs only describe that the user merges, that is the habit so far: ask (step 3, question 4).
 - What is left for the supervisor is the split, the order, conflicts between units, and telling the user in one place which tabs wait for an answer.
 
 ## 2. Split the work
@@ -119,7 +119,7 @@ On a change, fix the proposal, show it again and ask this again. Then the second
 
 2. Reviews and designs: who reviews which units, and who approves a design. Recommended: the supervisor approves it once its review is clean. That is the go-ahead to implement that gist-plan wants from the user, so the question says it. The other options: more or fewer reviews, or the user approves designs too. Default for the reviews: Fable on the design before any code, and on the diff before the PR or landing.
 3. Push and PRs: in which repositories a work branch is pushed and a draft PR created without showing the text, and in which it is shown first. Either way the worker then pushes its fixes for CI and comments to that branch without asking; the question says so. Left out when everything is landed.
-4. Merging, or landing and pushing to main: by the supervisor once the conditions in step 6 hold, asked each time, or by the user. When a merge deploys the app to its users, the question says so; a yes covers the deploy only then.
+4. Merging, or landing and pushing to main: by the supervisor once the conditions in step 6 hold, asked each time, or by the user. In the user's own repository ask this even when they have merged everything themselves so far, or the docs say they do: say so in the question, and how many units wait for another one's merge. Leave it out only where a ruleset, a hook or a team's rules settle it. When a merge deploys the app to its users, the question says so; a yes covers the deploy only then.
 
 How to ask:
 
@@ -200,7 +200,8 @@ Read the state in the plan first; this conversation may have been compacted. The
 - Design done: read the design. When the user approves designs too, show it and ask once your own check is done. Check that it stays in its unit, agrees with the decisions and the other units under way, and that the review really took place. Answer "go", "go once these are fixed and reviewed again" (no second round trip), or what to change. Answer each question the worker asked, name the files other units also change, and say what to report next.
 - Diff done: for a PR, first look at it yourself: the head is the one in the report, `gh pr checks` has nothing running, and each failure and each comment, inline ones too (`gh api repos/<owner>/<repo>/pulls/<n>/comments`), is accounted for in the report. If something is left, send it back to the worker instead of fixing it or passing it on to the user. Then go to step 6.
 - A question: answer it when the plan or the code settles it. When it is a matter of what the user wants, ask them. Never answer in the user's name.
-- An idle notice without a report: read the tab once (`rex capture`, as rex-workspaces step 4). If it waits for the user, tell them which tab and what it asks. Never type into it.
+- An idle notice that needs nothing: the worker reported already, your answer crossed it, or it waits for its own command in the background. Write nothing about it in the chat. While it waits for its own command, do not subscribe again; its report or the watch tells.
+- An idle notice without a report, none of the above: read the tab once (`rex capture`, as rex-workspaces step 4). If it waits for the user, tell them which tab and what it asks. Never type into it.
 - The watch says WAITING: read the tab once, the same way. Tell the user which tab, the exact command or question, what it would do (what an `rm` deletes, and whether Git still has it) and whether you would allow it, with a notification. They answer in the tab. Never answer for them, send keys, run the command yourself or have the worker reach the same end another way. Go on with the other units meanwhile. When the user says no, agree with them on what the worker does instead, and send it that.
 - The watch says QUIET: read the tab once, the same way. A permission prompt or a question goes to the user, with the tab. A long build, test or review that is still running is fine: start the watch again, which leaves that worker alone for another 20 minutes. When it looks hung, tell the user what it hangs in and since when, and ask whether to stop it; do not stop it yourself.
 - The watch says GONE: someone closed the tab. Look at what is left (the worktree, the branch, the PR, the design file), and ask the user whether to open the unit again or drop it.
@@ -243,7 +244,7 @@ A reviewer's result, or this session's own check, never stands in for the approv
 
 A PR is made ready, or the user told that it can be, only when nothing but the approver's approval is missing: an approver should not meet a failed check or an open lint comment. Once it is ready (by the user, or from here when that was agreed), have the worker do its step 8 again if checks run only now, set the unit's state to "waiting for the approver" with whose it needs, keep its tab open, and hand over the next unit that can start. A unit that depends on this one starts after the merge; stack it on the unmerged branch only when the user says so.
 
-Watch all such PRs with one command, `watch-prs.sh` in this skill's directory, run with Bash's `run_in_background`:
+Watch all such PRs, and those that wait for the user to merge, with one command, `watch-prs.sh` in this skill's directory, run with Bash's `run_in_background`:
 
 ```sh
 bash <this skill's directory>/watch-prs.sh <plan directory>/.watch <owner/repo#number> [<owner/repo#number> ...]
@@ -312,7 +313,8 @@ Where the user is asked:
 | A look that takes many rounds to settle | The worker's tab | Say so, and let them talk there; the worker reports what was decided |
 
 - The text of a PR is confirmed only when the agreement says that the user sees it, or when it goes to someone else's repository. Follow create-pr for that repository from this session, with the worker's branch, title and body. Once approved, push the branch and create the PR from here: an approval passed on in a message does not count as the user's in the worker's session. Then give the worker the URL, and the text if it was changed.
-- One dialog at a time; the others wait in the plan's table. While a dialog is open no report reaches this session, and the user may be away for long. So first answer every report that has arrived, merge what can be merged and hand over what can start, and only then open it.
+- A dialog stops this session until it is answered, for an hour if the user is away: no report arrives, and no worker gets its "go". So open one only for a question that holds up work now, or when no worker is running and nothing can be started. A question for a unit that is not open yet, or whose worker can go on with the rest, waits: put it in the table of every report as "question", in one line under it, and ask all of those together at the next dialog. The user can answer them in the chat at any time.
+- One dialog at a time. First answer every report that has arrived, merge what can be merged and hand over what can start, and only then open it.
 
 - Report when something changed for them: a unit merged, a question, a tab that waits for them, a problem. Lead with that, then the table of the proposal with State (designing, implementing, in review, waiting for the approver, merged, waiting for you, looking into it) in place of Starts, the numbers and names unchanged. Not every message between sessions.
 - When a unit is added, split, dropped or renamed, say which rows changed and why. A new one gets the next number; numbers are not used again. Work outside the agreement is asked first (step 3).

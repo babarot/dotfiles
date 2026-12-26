@@ -40,14 +40,14 @@ A repository's or a skill's own instructions can be stricter than this; follow t
 - After drafting a plan or finishing an implementation, have an agent other than this session review it when you judge that a review would make the result more certain, or when the user asks for one. It is not required every time.
 - Pick the reviewer by tier:
   - Tier 1: Fable, through the Agent tool with `model: "fable"`. Only when the work is complex: the design branches widely, a mistake is hard to undo, or the change spans several modules. If Fable is out of credits, tell the user and fall back to tier 2.
-  - Tier 2: the default. Codex CLI on GPT-6.1 Sol, medium effort, read-only:
+  - Tier 2: the default. Codex CLI on GPT-6.3 Astra, medium effort, read-only:
 
     ```bash
-    timeout 20m codex exec -m gpt-6.1-sol -c model_reasoning_effort=medium -s read-only "Review this plan. Don't nitpick trivial points; only point out fatal issues: {full_path}" </dev/null
+    timeout 20m codex exec -m gpt-6.3-astra -c model_reasoning_effort=medium -s read-only "Review this plan. Don't nitpick trivial points; only point out fatal issues: {full_path}" </dev/null
 
     # re-review: the header of the first run prints "session id: ...";
     # resume takes no -s, so the sandbox is set with -c
-    timeout 20m codex exec resume {session_id} -m gpt-6.1-sol -c model_reasoning_effort=medium -c sandbox_mode=read-only "I updated it; review it again. Don't nitpick trivial points; only point out fatal issues: {full_path}" </dev/null
+    timeout 20m codex exec resume {session_id} -m gpt-6.3-astra -c model_reasoning_effort=medium -c sandbox_mode=read-only "I updated it; review it again. Don't nitpick trivial points; only point out fatal issues: {full_path}" </dev/null
     ```
 
     Keep `</dev/null` and `timeout`. Without a terminal on stdin, `codex exec` prints "Reading additional input from stdin..." and waits forever, since the Bash tool's stdin never closes. A run can also stall before it reaches the model (no output, almost no CPU time); `timeout` ends it, and one retry usually goes through. Run it in the background, since 20 minutes is past the Bash tool's foreground limit.

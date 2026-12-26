@@ -158,7 +158,7 @@ in
     fi
     ```
 
-    leaf follows edits: it reloads the file when it is saved, so Show the Markdown file again needs nothing for a `leaf` line. When the user asks for the pane or the browser as well, show it that way too, as Show a Markdown file in the pane or in the browser says (`markdown-preview.md`).
+    leaf follows edits: it reloads the file when it is saved, so Show the Markdown file again needs nothing for a `leaf` line.
 
     ## Close the Markdown views
 

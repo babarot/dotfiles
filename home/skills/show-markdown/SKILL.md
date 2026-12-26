@@ -1,6 +1,6 @@
 ---
 name: show-markdown
-description: Show a Markdown file, or something from the conversation (a translation, a draft, a table, a diagram), beside the chat for the user to read, keep it up to date while it is fixed, and close it when they are done. Where it opens is left to the terminal's rules (leaf in a floating Rex block, else the browser), unless the user names the browser. Use when the user asks to see something that way ("floating block で見せて", "leaf で見せて", "プレビューして", "横に出して", "ブラウザで見せて", "show it beside the chat"). Not for the confirm step before creating an issue or a PR, which is review-draft.
+description: Show a Markdown file, or something from the conversation (a translation, a draft, a table, a diagram), beside the chat for the user to read, keep it up to date while it is fixed, and close it when they are done. Where it opens is left to the terminal's rules (leaf in a floating Rex block, else the content in the chat), unless the user names the browser. Use when the user asks to see something that way ("floating block で見せて", "leaf で見せて", "プレビューして", "横に出して", "ブラウザで見せて", "show it beside the chat"). Not for the confirm step before creating an issue or a PR, which is review-draft.
 allowed-tools: Read, Write, Edit, Bash(mkdir:*), Bash(rex:*), Bash(kill:*), Bash(awk:*), Bash(grep:*), Bash(mv:*), Bash(rm:*)
 ---
 

@@ -55,13 +55,9 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Claude Code mods (plugins of hooks modules), loaded as-is
+    # Claude Code mod (a plugin of hooks modules), loaded as-is
     claude-image-view = {
       url = "github:jarrodwatts/claude-image-view";
-      flake = false;
-    };
-    claude-markdown-preview = {
-      url = "github:babarot/claude-markdown-preview";
       flake = false;
     };
 

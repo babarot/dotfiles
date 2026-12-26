@@ -80,6 +80,7 @@ What every agent is told about Rex, without reading these docs:
 | What | Loaded | From |
 |---|---|---|
 | The rex skill: Rex's own guide to its CLI, printed by the installed Rex | when an agent uses Rex | [rex.nix](../../nix/home-manager/tools/rex.nix) |
+| The rex-news skill: what is new in Rex's changelog and docs since it was last asked or since a version, and whether the installed Rex has it, as an HTML page | when the user asks Claude Code what is new in Rex | [rex.nix](../../nix/home-manager/tools/rex.nix) |
 | The rex-workspaces skill: hand a request to a new agent in a worktree tab of another repository's session (`workspaces_repos`, then `workspaces_open` with `vars.prompt`) | when the user asks another repository to do something | [rex-workspaces.nix](../../nix/home-manager/tools/rex-workspaces.nix), from the plugin's package |
 | The supervise skill: one session splits work over several worktree tabs, checks it and merges or lands it; its [README](../../nix/home-manager/tools/rex-workspaces/supervise/README.md) explains a run | when the user asks a session to supervise | [rex-workspaces.nix](../../nix/home-manager/tools/rex-workspaces.nix) |
 | Rex's SessionStart hook: which pane, session and server the agent runs in | at the start of an agent in a Rex pane | [settings.json](../../home/.claude/settings.json) |

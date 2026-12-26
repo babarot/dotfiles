@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<!-- Filled in by rex-news.py render. The colors and the type follow Rex's own
+     changelog; its typeface, Suisse Intl, is licensed and only used where installed. -->
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#f5f5f4, #10120f); --ink: light-dark(#181d16, #ececea);
+    --soft: color-mix(in oklab, var(--ink) 72%, var(--bg)); --mute: light-dark(#6a7167, #8d9589);
+    --rule: light-dark(#181d161f, #ececea24);
+    --stable: light-dark(#2c6a3a, #8fd39d); --preview: light-dark(#85560a, #e3b768);
+  }
+  * { box-sizing: border-box; }
+  :where(h1, h2, p, ul, pre) { margin: 0; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.8 "Suisse Intl", "Helvetica Neue", Helvetica, "Hiragino Sans", sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 88px 32px 120px; }
+  h1 { font-size: 28px; font-weight: 500; line-height: 1.3; letter-spacing: -.01em; }
+  h2 { font-size: 19px; font-weight: 600; line-height: 1.55; }
+  .lead { margin-top: 14px; color: var(--soft); }
+  a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); }
+  a:hover { text-decoration-color: currentColor; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+  table { width: 100%; margin-top: 28px; border-collapse: collapse; font-size: 14.5px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 8px 16px 8px 0; border-bottom: 1px solid var(--rule); text-align: left; font-weight: 400; }
+  thead th { color: var(--mute); font-size: 13px; }
+  tbody th { font-weight: 600; }
+  td { color: var(--soft); }
+
+  .filter { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 40px; }
+  .filter button { padding: 5px 15px; border: 1px solid var(--rule); border-radius: 99px; background: none; color: var(--soft); font: inherit; font-size: 14px; line-height: 1.5; cursor: pointer; }
+  .filter button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+
+  section { margin-top: 64px; }
+  .filter + section { margin-top: 48px; }
+  section[hidden] { display: none; }
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; margin-top: 4px; font-size: 14px; color: var(--mute); }
+  .badge { padding: 0 9px; border-radius: 99px; color: var(--c); background: color-mix(in srgb, var(--c) 13%, transparent); font-size: 12px; font-weight: 500; line-height: 1.7; }
+  .stable { --c: var(--stable); }
+  .preview { --c: var(--preview); }
+  .body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 12px; color: var(--soft); }
+  .body :is(code, a) { color: var(--ink); }
+  ul { padding: 0; list-style: none; }
+  li { position: relative; padding-left: 1.5em; }
+  li + li { margin-top: .4em; }
+  li::before { content: "–"; position: absolute; left: 0; color: var(--mute); }
+  code, pre { font-family: "JetBrains Mono", ui-monospace, Menlo, monospace; }
+  code { padding: .12em .35em; border-radius: 4px; background: color-mix(in srgb, var(--ink) 7%, transparent); font-size: .86em; overflow-wrap: anywhere; }
+  pre { padding: 12px 16px; border-radius: 8px; background: color-mix(in srgb, var(--ink) 5%, transparent); font-size: 13px; line-height: 1.65; overflow-x: auto; }
+  pre code { padding: 0; background: none; font-size: 1em; overflow-wrap: normal; }
+
+  @media (max-width: 760px) {
+    main { padding: 44px 20px 72px; }
+    section { margin-top: 48px; }
+    table { font-size: 13px; }
+    th, td { padding-right: 8px; }
+  }
+</style>
+</head>
+<body>
+<main>
+<h1>{{title}}</h1>
+<p class="lead">{{lead}}</p>
+<table>
+<thead><tr><th></th><th>この Mac</th><th>正式版</th><th>preview</th></tr></thead>
+<tbody>{{versions}}</tbody>
+</table>
+{{filter}}
+{{items}}
+{{tail}}
+</main>
+<script>
+  const buttons = document.querySelectorAll("[data-filter]");
+  buttons.forEach((button) => button.addEventListener("click", () => {
+    buttons.forEach((b) => b.setAttribute("aria-pressed", b === button));
+    const wanted = button.dataset.filter;
+    document.querySelectorAll("[data-platforms]").forEach((s) => {
+      s.hidden = wanted !== "" && !s.dataset.platforms.split(" ").includes(wanted);
+    });
+  }));
+</script>
+</body>
+</html>

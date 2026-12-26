@@ -105,6 +105,12 @@ in
     `rex whoami --json`, then use `rex --help` and `rex COMMAND --help`.
   '';
 
+  # My own way of following Rex: what is new in its changelog and docs, told
+  # against a copy of them it keeps in ~/.local/state/rex-news. Here and not
+  # in home/skills because it is of no use without Rex. Linked for Claude Code
+  # only, not through my.skills, since no other agent is meant to use it.
+  home.file.".claude/skills/rex-news".source = ./rex/rex-news;
+
   # How the terminal operations that skills name (home/.claude/rules/terminal.md,
   # from claude-code.nix) are done in Rex. Here rather than in home/.claude/
   # so that deleting this file takes it away too; it is loaded in every

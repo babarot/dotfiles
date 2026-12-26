@@ -1,0 +1,31 @@
+# Synced from babarot/github-config. Keeps the pinned actions of the
+# workflows up to date: on the first of each month, at least 7 days after
+# a release, minor and patch updates in one pull request, each major on
+# its own.
+# Go modules are not updated here; govulncheck on pull requests and releases
+# catches the vulnerable ones, and they are bumped by hand.
+# Labels are managed by github-config, which deletes the labels it does
+# not define, so every update sets ones it defines. changelog/skip keeps
+# the updates out of the release notes.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+      time: "06:00"
+      timezone: Asia/Tokyo
+    cooldown:
+      default-days: 7
+    labels:
+      - dependencies
+      - changelog/skip
+    # These workflows are synced from github-config and updated there
+    exclude-paths:
+      - .github/workflows/arbitre.yaml
+      - .github/workflows/pr-labeler.yaml
+      - .github/workflows/regomark.yaml
+    groups:
+      github-actions:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]

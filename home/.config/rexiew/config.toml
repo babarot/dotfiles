@@ -1,4 +1,10 @@
-#:schema https://raw.githubusercontent.com/babarot/rexiew/main/docs/config.schema.json
+#:schema https://github.com/babarot/rexiew/releases/latest/download/config.schema.json
 
 [file_list]
 position = "bottom"
+
+[start]
+markdown = "rendered"
+
+[diff]
+files = "all"

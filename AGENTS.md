@@ -41,7 +41,7 @@ Three rules follow from them:
 |---|---|
 | add, move or remove a tool, app, setting, script or skill | [where-things-go.md](./docs/reference/where-things-go.md) |
 | make one tool run another | [where-things-go.md](./docs/reference/where-things-go.md#dependencies-between-tools) |
-| touch the shell: an alias, a variable, PATH | [ai-agents.md](./docs/concepts/ai-agents.md#shell), [modules.md](./docs/concepts/modules.md) |
+| touch the shell: an alias, a variable, PATH | [shell.md](./docs/concepts/shell.md), [ai-agents.md](./docs/concepts/ai-agents.md#shell), [modules.md](./docs/concepts/modules.md) |
 | decide on an untracked file in `home/.config` | [where-things-go.md](./docs/reference/where-things-go.md#untracked-files-in-homeconfig) |
 | patch a package, update flake inputs, deal with a failed switch | [maintenance.md](./docs/guides/maintenance.md) |
 

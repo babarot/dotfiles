@@ -22,6 +22,28 @@ A package refers to what it needs by store path, not by name. nixpkgs' `bat` is 
 
 Commands are still typed by name. home-manager builds a profile, `/etc/profiles/per-user/$USER/bin`, with a link to each installed package's commands, and that one directory is on PATH. A switch rebuilds the profile: a new package adds links, a removed one loses them, and the store is left as it is.
 
+The two ways in, and what they reach:
+
+```mermaid
+flowchart LR
+  subgraph path["PATH"]
+    profile["/etc/profiles/per-user/$USER/bin"]
+  end
+  subgraph store["/nix/store"]
+    bat["…-bat-…"]
+    fzf["…-fzf-0.74.4"]
+    less["…-less-…"]
+    human["…-home-manager-files"]
+  end
+  home["~/.config/zsh/human.zsh"] -- link --> human
+  profile -- "bin/bat" --> bat
+  profile -- "bin/fzf" --> fzf
+  bat -- references --> less
+  human -- references --> fzf
+```
+
+Deleting `fzf.nix` takes away the `bin/fzf` arrow only: `human.zsh` still references fzf, so it stays in the store and bat-theme keeps running it.
+
 ## Settings are store paths too
 
 home-manager writes generated files (`~/.config/zsh/human.zsh`, `~/.config/git/tools.gitconfig`, generated configs) into the store and links them into `~`. A generated file can therefore reference other store paths like a package does. In a `.nix` file, `lib.getExe pkgs.fzf` is fzf's store path as a string; embedding it in a generated file makes Nix record that the file references fzf.
@@ -64,7 +86,7 @@ Some uses stay names, each for a reason:
 
 ## Extra commands on PATH
 
-Putting a package on PATH puts all of its commands there, and some packages bring names nobody asked for. `pkgs.gawk` also installs `bin/awk`, which came before macOS's BSD awk and changed what the BSD syntax agents write does. `pkgs.gotools` installs about fifty commands, and its `bundle` hid Ruby's. `pkgs.bashInteractive` installs `bin/sh`, which came before `/bin/sh`. Each is now a small package linking only the wanted command ([gawk.nix](../../nix/home-manager/tools/gawk.nix), [go.nix](../../nix/home-manager/tools/go.nix), [bash.nix](../../nix/home-manager/tools/bash.nix)). Such clashes stay unnoticed until something goes wrong, and agents, which write BSD syntax on purpose, hit them first.
+Putting a package on PATH puts all of its commands there, and some packages bring names nobody asked for. `pkgs.gawk` also installs `bin/awk`, which came before macOS's BSD awk and changed what the BSD syntax agents write does. `pkgs.gotools` installs about fifty commands, and its `bundle` hid Ruby's. `pkgs.bashInteractive` installs `bin/sh`, which came before `/bin/sh`. Each is now a small package linking only the wanted command ([gawk.nix](../../nix/home-manager/tools/gawk.nix), [go.nix](../../nix/home-manager/tools/go.nix), [bash.nix](../../nix/home-manager/tools/bash.nix)). Such clashes stay unnoticed until something goes wrong, and agents, which write BSD syntax on purpose, hit them first. How to find one and fix it is in [maintenance.md](../guides/maintenance.md#when-an-install-replaces-another-command).
 
 ## Reproducibility, and what Nix cannot hold
 

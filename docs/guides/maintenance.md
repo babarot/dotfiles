@@ -103,6 +103,38 @@ crit's Claude Code skills come from the same pinned source ([crit.nix](../../nix
 - "would be clobbered": home-manager moves existing regular files aside as `*.before-hm`, but not symlinks. Remove the old symlinks it reports and switch again.
 - A command not found in an activation script: activation scripts run with a minimal PATH (no awk, grep). Use bash builtins or store paths.
 
+## When an install replaces another command
+
+A package puts all of its commands on PATH, and one of them can hide a command of the same name from macOS or another tool ([dependencies.md](../concepts/dependencies.md#extra-commands-on-path)).
+
+1. See which one runs. The first line wins, and its link names the package it comes from.
+
+   ```bash
+   whence -ap awk
+   readlink -f "$(whence -p awk)"
+   ```
+
+2. List what the package brings, to see which commands are wanted.
+
+   ```bash
+   ls "$(nix build --no-link --print-out-paths '.#darwinConfigurations.pro23.pkgs.gawk^out')/bin"
+   ```
+
+3. In the tool's file, replace the package in `home.packages` with a small one that links only those, and say in a comment which name it keeps off PATH.
+
+   ```nix
+   home.packages = [
+     (pkgs.runCommand "gawk" { } ''
+       mkdir -p $out/bin
+       ln -s ${pkgs.gawk}/bin/gawk $out/bin/gawk
+     '')
+   ];
+   ```
+
+4. Build, switch and open a new tab, then run step 1 again.
+
+The package itself stays in the store, since the link references it. Anything else that uses `pkgs.gawk` by store path is unaffected.
+
 ## Add a Mac
 
 A new Mac is added as a host while it is set up: [setup-mac.md](./setup-mac.md#add-this-mac-as-a-host). `mkHost` in [flake.nix](../../flake.nix) reads `nix/hosts/<hostname>.nix` and, if it exists, every `*.nix` in `nix/hosts/<hostname>/`. CI and the pre-push hook read the hosts from `darwinConfigurations`, so neither needs a change.

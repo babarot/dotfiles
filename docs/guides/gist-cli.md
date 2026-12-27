@@ -62,7 +62,7 @@ Read [herdr-worktree-ctl.ts](https://gist.github.com/babarot/d7b198c8e7f26189e46
 - Colors only when stdout is a terminal and `NO_COLOR` is unset (`Deno.stdout.isTerminal() && !Deno.noColor`). fzf's preview shows colors although its stdout is a pipe, so the preview writes them unconditionally.
 - `parse(args)` throws on an unknown argument; `main(args)` returns the exit code: 0, 1 for a failure (a batch carries on past one failed item and exits 1 at the end), 2 for a usage error. The file ends with `if (import.meta.main) Deno.exit(await main(Deno.args));`, so the tests can import it.
 - Export the pure functions (parsing, formatting, deciding), so tests call them directly.
-- Anything that removes or rewrites state re-reads that state just before acting, and skips what changed while the picker or the prompt was up (herdr-worktree-ctl re-reads herdr's spaces and `git status`).
+- Anything that removes or rewrites state re-reads that state just before acting, and skips what changed while the picker or the prompt was up (herdr-worktree-ctl re-reads Herdr's spaces and `git status`).
 
 ## 3. Write the tests
 

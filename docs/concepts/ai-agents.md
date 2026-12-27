@@ -16,7 +16,7 @@ Claude Code updates itself, so it does not come from nixpkgs. [claude-code.nix](
 
 User settings live in [home/.claude/](../../home/.claude), linked into `~/.claude` one file at a time ([claude-code.nix](../../nix/home-manager/tools/claude-code.nix) has the list). The links point at this repo, not the Nix store, because Claude Code writes to `settings.json` itself (`/config`, plugins, permissions); those edits show up as git diffs and are expected.
 
-Claude Code gets my private skills through babarot/agent-skills added as a plugin marketplace in `settings.json`, and my public ones from `home/skills/` linked into `~/.claude/skills`. It also connects to Neovim on start (claudecode.nvim), since it runs in a herdr pane and would not find an IDE by itself.
+Claude Code gets my private skills through babarot/agent-skills added as a plugin marketplace in `settings.json`, and my public ones from `home/skills/` linked into `~/.claude/skills`. It also connects to Neovim on start (claudecode.nvim), since it runs in a Herdr pane and would not find an IDE by itself.
 
 ### claude-recall
 

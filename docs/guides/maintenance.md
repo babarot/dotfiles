@@ -18,7 +18,7 @@ nix build ".#darwinConfigurations.$(scutil --get LocalHostName).system" --no-lin
 
 ## Pushing after a nixpkgs bump
 
-[.githooks/pre-push](../../.githooks/pre-push) builds every Mac before a push that changes Nix files. It is usually quick because the local store already holds nearly everything. After nixpkgs moves, it rebuilds what cache.nixos.org does not have, such as the patched herdr and the packages built here from source, so expect the push to take a while. If a Mac does not build, fix it and push again; do not skip the hook.
+[.githooks/pre-push](../../.githooks/pre-push) builds every Mac before a push that changes Nix files. It is usually quick because the local store already holds nearly everything. After nixpkgs moves, it rebuilds what cache.nixos.org does not have, such as the patched Herdr and the packages built here from source, so expect the push to take a while. If a Mac does not build, fix it and push again; do not skip the hook.
 
 ## Before proposing a patch
 
@@ -72,7 +72,7 @@ It exports with `--no-numbered`, `--zero-commit` and `--no-signature`, which kee
 
 Follow a new release (for a package from nixpkgs, when a nixpkgs bump moves its version and the build log names a patch that failed to apply):
 
-1. `git fetch upstream --tags`, then `git rebase --onto <new> <tag>`, which moves only the commits after `<tag>`. Some projects tag each release on a release branch (herdr does), so an older tag is not an ancestor of a newer one and a plain `git rebase <new>` would try to replay that branch's other commits too. If a commit conflicts, resolve it; if upstream took the change, drop the commit.
+1. `git fetch upstream --tags`, then `git rebase --onto <new> <tag>`, which moves only the commits after `<tag>`. Some projects tag each release on a release branch (Herdr does), so an older tag is not an ancestor of a newer one and a plain `git rebase <new>` would try to replay that branch's other commits too. If a commit conflicts, resolve it; if upstream took the change, drop the commit.
 2. Check, push and export as above, with `<new>`.
 3. For a package built from its release tag in its tool file, set `version` to the new release and every hash in the file to `lib.fakeHash`, then build: each failure prints the right hash to put back. A package from nixpkgs follows nixpkgs and needs nothing more.
 

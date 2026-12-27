@@ -1,53 +1,53 @@
-# herdr
+# Herdr
 
-What is set up here for herdr beyond what it does out of the box: the keys in effect for panes, tabs and spaces (what herdr's sidebar shows; its API and docs call them workspaces), the commands that do the same from a shell, the patches on herdr itself, and the companions built around it. The work moved to Rex ([workflow.md](../concepts/workflow.md)); what Herdr is still kept for is in [herdr-and-rex.md](../concepts/herdr-and-rex.md).
+What is set up here for Herdr beyond what it does out of the box: the keys in effect for panes, tabs and spaces (what Herdr's sidebar shows; its API and docs call them workspaces), the commands that do the same from a shell, the patches on Herdr itself, and the companions built around it. The work moved to Rex ([workflow.md](../concepts/workflow.md)); what Herdr is still kept for is in [herdr-and-rex.md](../concepts/herdr-and-rex.md).
 
 ## Keys
 
-The prefix is `ctrl+s`; pressing it twice sends a literal `ctrl+s`. A key marked config.toml is set in [config.toml](../../home/.config/herdr/config.toml), which says why next to it; the rest are herdr's defaults. A key set there replaces herdr's default for that action, and a default whose key is taken there is dropped, so the old key may do nothing or something else (both listed under [Defaults taken over](#defaults-taken-over)). `prefix+?` shows every binding in effect, from herdr itself.
+The prefix is `ctrl+s`; pressing it twice sends a literal `ctrl+s`. A key marked config.toml is set in [config.toml](../../home/.config/herdr/config.toml), which says why next to it; the rest are Herdr's defaults. A key set there replaces Herdr's default for that action, and a default whose key is taken there is dropped, so the old key may do nothing or something else (both listed under [Defaults taken over](#defaults-taken-over)). `prefix+?` shows every binding in effect, from Herdr itself.
 
 ### Spaces
 
 | Key | Does | From |
 |---|---|---|
 | `prefix+f` | Pick a space from a tree with fzf and switch to it ([herdr-space-switch](#herdr-space-switch)) | config.toml |
-| `prefix+w` | herdr's own space navigator (`up`/`down` to move, `h/j/k/l` between panes) | herdr |
-| `prefix+g` | herdr's goto picker | herdr |
+| `prefix+w` | Herdr's own space navigator (`up`/`down` to move, `h/j/k/l` between panes) | Herdr |
+| `prefix+g` | Herdr's goto picker | Herdr |
 | `prefix+a` | Go to the pane of the latest notification | config.toml |
-| `prefix+shift+n` | New space | herdr |
-| `prefix+shift+g` | New worktree, opened as a space | herdr |
-| `prefix+shift+w` | Rename the space | herdr |
-| `prefix+shift+d` | Close the space (a worktree's checkout stays; herdr-worktree-ctl removes it) | herdr |
-| `prefix+b` | Show or hide the sidebar | herdr |
+| `prefix+shift+n` | New space | Herdr |
+| `prefix+shift+g` | New worktree, opened as a space | Herdr |
+| `prefix+shift+w` | Rename the space | Herdr |
+| `prefix+shift+d` | Close the space (a worktree's checkout stays; herdr-worktree-ctl removes it) | Herdr |
+| `prefix+b` | Show or hide the sidebar | Herdr |
 
 ### Tabs
 
 | Key | Does | From |
 |---|---|---|
-| `prefix+c` | New tab | herdr |
+| `prefix+c` | New tab | Herdr |
 | `prefix+n`, `prefix+ctrl+l` | Next tab | config.toml |
 | `prefix+p`, `prefix+ctrl+h` | Previous tab | config.toml |
-| `prefix+1` ... `prefix+9` | Go to that tab | herdr |
-| `prefix+shift+t` | Rename the tab | herdr |
-| `prefix+shift+x` | Close the tab | herdr |
+| `prefix+1` ... `prefix+9` | Go to that tab | Herdr |
+| `prefix+shift+t` | Rename the tab | Herdr |
+| `prefix+shift+x` | Close the tab | Herdr |
 
 ### Panes
 
 | Key | Does | From |
 |---|---|---|
-| `prefix+h/j/k/l` | Go to the pane left, below, above, right | herdr |
+| `prefix+h/j/k/l` | Go to the pane left, below, above, right | Herdr |
 | `prefix+o`, `ctrl+o` | Go to the other pane, or the next with three or more; while zoomed, only unzoom (patch 0008). `ctrl+o` needs no prefix and so never reaches the app in the pane | config.toml |
-| `prefix+shift+tab` | Go to the previous pane in order | herdr |
+| `prefix+shift+tab` | Go to the previous pane in order | Herdr |
 | `prefix+;` | Go back to the last pane | config.toml |
 | `prefix+v`, `prefix+\|` | Split side by side | config.toml |
-| `prefix+-` | Split stacked | herdr |
+| `prefix+-` | Split stacked | Herdr |
 | `prefix+x`, `prefix+q` | Close the pane | config.toml |
-| `prefix+z` | Zoom the pane, or unzoom | herdr |
+| `prefix+z` | Zoom the pane, or unzoom | Herdr |
 | `prefix+shift+h/j/k/l` | Resize one step left, down, up, right (no repeat; press the prefix again) | config.toml |
-| `prefix+r` | Resize mode: `h/j/k/l` or the arrows, repeatedly, until `esc` or `enter` | herdr |
-| `prefix+shift+p` | Rename the pane (a leading `*` or `!` marks a pane in use) | herdr |
-| `prefix+e` | Open the pane's scrollback in `$EDITOR` | herdr |
-| `prefix+[` | Copy mode ([below](#copy-mode)) | herdr |
+| `prefix+r` | Resize mode: `h/j/k/l` or the arrows, repeatedly, until `esc` or `enter` | Herdr |
+| `prefix+shift+p` | Rename the pane (a leading `*` or `!` marks a pane in use) | Herdr |
+| `prefix+e` | Open the pane's scrollback in `$EDITOR` | Herdr |
+| `prefix+[` | Copy mode ([below](#copy-mode)) | Herdr |
 
 ### Copy mode
 
@@ -74,15 +74,15 @@ The prefix is `ctrl+s`; pressing it twice sends a literal `ctrl+s`. A key marked
 | `prefix+shift+r`, `prefix+shift+s` | hunk: review the changes, send the review to the agent | config.toml |
 | `prefix+shift+c`, `prefix+shift+a` | hunk: review the last commit, the staged changes | config.toml |
 | `prefix+ctrl+r` | Reload config.toml | config.toml |
-| `prefix+s` | herdr's settings | herdr |
+| `prefix+s` | Herdr's settings | Herdr |
 | `prefix+d` | Detach | config.toml |
-| `prefix+?` | Every binding in effect | herdr |
+| `prefix+?` | Every binding in effect | Herdr |
 
 ### Defaults taken over
 
-herdr's defaults that config.toml gives to something else, for reading herdr's own docs:
+Herdr's defaults that config.toml gives to something else, for reading Herdr's own docs:
 
-| Key | herdr's default | Here |
+| Key | Herdr's default | Here |
 |---|---|---|
 | `prefix+o` | Latest notification | Next pane; the notification is `prefix+a` |
 | `prefix+q` | Detach | Close the pane; detach is `prefix+d` |
@@ -92,7 +92,7 @@ herdr's defaults that config.toml gives to something else, for reading herdr's o
 
 ## Commands
 
-These talk to the running herdr, from any shell inside or outside it.
+These talk to the running Herdr, from any shell inside or outside it.
 
 ### herdr-space-switch
 
@@ -123,7 +123,7 @@ herdr server reload-config             # what prefix+ctrl+r does
 
 ## Patches
 
-herdr is nixpkgs' build with these patches, one per change, applied in name order. Each patch file's message says what it does and why; they are commits on the `patches` branch of the fork [babarot/herdr](https://github.com/babarot/herdr), exported here with the import-fork-patches skill, never edited here. Making and carrying one is [maintenance.md](../guides/maintenance.md#patch-a-package-from-a-fork-branch); the build is in [herdr.nix](../../nix/home-manager/tools/herdr.nix). When a patch is added, changed or dropped, change its row here.
+Herdr is nixpkgs' build with these patches, one per change, applied in name order. Each patch file's message says what it does and why; they are commits on the `patches` branch of the fork [babarot/herdr](https://github.com/babarot/herdr), exported here with the import-fork-patches skill, never edited here. Making and carrying one is [maintenance.md](../guides/maintenance.md#patch-a-package-from-a-fork-branch); the build is in [herdr.nix](../../nix/home-manager/tools/herdr.nix). When a patch is added, changed or dropped, change its row here.
 
 | Patch | What changes |
 |---|---|
@@ -140,13 +140,13 @@ herdr is nixpkgs' build with these patches, one per change, applied in name orde
 
 ## Companions
 
-What exists only for herdr, built in [herdr.nix](../../nix/home-manager/tools/herdr.nix) or the files it imports from [herdr/](../../nix/home-manager/tools/herdr), so deleting herdr.nix removes them too. Each file's header says what it does.
+What exists only for Herdr, built in [herdr.nix](../../nix/home-manager/tools/herdr.nix) or the files it imports from [herdr/](../../nix/home-manager/tools/herdr), so deleting herdr.nix removes them too. Each file's header says what it does.
 
 | Companion | What it is |
 |---|---|
 | [herdr-space-switch](../../nix/home-manager/tools/herdr/space-switch.nix) | The space picker on `prefix+f` ([above](#herdr-space-switch)); the script is a gist |
-| herdr-worktree-ctl ([herdr.nix](../../nix/home-manager/tools/herdr.nix)) | Lists herdr's worktrees and removes the ones picked, as closing a space leaves the checkout; the script is a gist |
+| herdr-worktree-ctl ([herdr.nix](../../nix/home-manager/tools/herdr.nix)) | Lists Herdr's worktrees and removes the ones picked, as closing a space leaves the checkout; the script is a gist |
 | [worktree-layout](../../nix/home-manager/tools/herdr/worktree-layout.nix) | A plugin that lays out each new or opened worktree space: Claude Code, reviewr, a shell |
 | [worktree-status](../../nix/home-manager/tools/herdr/worktree-status.nix) | A launchd agent that puts marks after a worktree space's name by conditions set per Mac |
 | [reviewr](../../nix/home-manager/tools/herdr/reviewr.nix), [hunk-diff](../../nix/home-manager/tools/herdr/hunk-diff.nix) | Review plugins, on the keys under [Other](#other) |
-| [plugins.nix](../../nix/home-manager/tools/herdr/plugins.nix) | `my.herdrPlugins`, which registers the plugins with herdr on every switch |
+| [plugins.nix](../../nix/home-manager/tools/herdr/plugins.nix) | `my.herdrPlugins`, which registers the plugins with Herdr on every switch |

@@ -64,7 +64,7 @@ The same module adds every directory in [home/skills/](../../home/skills/), my o
 
 ## my.herdrPlugins
 
-[tools/herdr/plugins.nix](../../nix/home-manager/tools/herdr/plugins.nix), imported by herdr.nix, so the option exists only while herdr does. herdr plugins built by Nix, by plugin id.
+[tools/herdr/plugins.nix](../../nix/home-manager/tools/herdr/plugins.nix), imported by herdr.nix, so the option exists only while Herdr does. Herdr plugins built by Nix, by plugin id.
 
 On every switch, an activation script runs `herdr plugin link` on each store path. Linking never writes into the plugin directory, so a read-only store path works, and linking an id again replaces its old store path in `~/.config/herdr/plugins.json`. It then runs `herdr plugin unlink` on every registered plugin whose root is in `/nix/store` but whose id is no longer in `my.herdrPlugins`. Plugins installed or linked by hand are left alone. A failed link or unlink warns and does not stop the switch.
 
@@ -74,7 +74,7 @@ On every switch, an activation script runs `herdr plugin link` on each store pat
 
 ## my.herdrWorktreeStatus
 
-[tools/herdr/worktree-status.nix](../../nix/home-manager/tools/herdr/worktree-status.nix), imported by herdr.nix, so the option exists only while herdr does. Marks in herdr's sidebar for worktree workspaces, by token name: a shell condition, the repos it runs in and the mark it puts. Set per Mac in `nix/hosts/<host>/`, guarded so the Mac still builds without herdr; what the marks are for is in [herdr-and-rex.md](./herdr-and-rex.md#what-herdr-is-still-there-for).
+[tools/herdr/worktree-status.nix](../../nix/home-manager/tools/herdr/worktree-status.nix), imported by herdr.nix, so the option exists only while Herdr does. Marks in Herdr's sidebar for worktree workspaces, by token name: a shell condition, the repos it runs in and the mark it puts. Set per Mac in `nix/hosts/<host>/`, guarded so the Mac still builds without Herdr; what the marks are for is in [herdr-and-rex.md](./herdr-and-rex.md#what-herdr-is-still-there-for).
 
 ## my.masApps
 

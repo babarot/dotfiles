@@ -49,7 +49,7 @@ The proposal opens beside the chat and starts with a table of the tabs. Then com
 | 2 | Is the text of a PR shown to you first? | Depends on the repository |
 | 2 | Who merges, or lands and pushes | The supervisor, once everything is in order |
 
-What a repository's own rules settle is not asked. You can always type a change instead of picking an option. The last answer starts the run.
+What a repository's own rules settle is not asked, nor how to work when the plan you approved says it (`01-house-rules.md`). Pushing, merging and releasing are always yours to allow. You can always type a change instead of picking an option. The last answer starts the run.
 
 ## The way of a unit
 
@@ -71,7 +71,7 @@ flowchart TD
   J --> K["See that CI and the deploy succeed, close the tab"]
 ```
 
-Where the repository takes no PRs, the worker commits and the supervisor lands and pushes.
+Where the repository takes no PRs, the worker commits and the supervisor lands and pushes. It pushes only the commit that was reviewed: when main moved meanwhile, the checks run again first.
 
 ## When it needs you
 

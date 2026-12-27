@@ -1,6 +1,6 @@
 ---
 name: peer-message
-description: Send a request or a reply with SendMessage to another Claude Code session on the same Mac (another worktree, another repository). Finds a name that can be sent to when the target is given as a session ID or a worktree path, writes the request in a fixed shape, tells the user at once when sending fails, and keeps a promise to report later somewhere that outlasts the session. Use for "別のセッションに送って", "3b0db076 のセッションに依頼して", "〜の worktree の Claude に頼んで", "向こうのセッションに返事して", and when a cross-session-message from another session needs a reply or a promise to report later. Not for handing new work to another repository with no agent on it yet, which the rex-workspaces skill opens a tab for where it is installed.
+description: Send a request or a reply with SendMessage to another Claude Code session on the same Mac (another worktree, another repository). Finds a name that can be sent to when the target is given as a session ID or a worktree path, writes the request in a fixed shape, tells the user at once when sending fails, and keeps a promise to report later somewhere that outlasts the session. Use for "別のセッションに送って", "3b0db076 のセッションに依頼して", "〜の worktree の Claude に頼んで", "向こうのセッションに返事して", and when a cross-session-message from another session needs a reply or a promise to report later. Not for handing new work to another repository with no agent on it yet, which the delegate skill opens a tab for where it is installed.
 allowed-tools: Bash, ListAgents, SendMessage, ToolSearch
 argument-hint: "[target (session ID, worktree path or name)] [request]"
 ---
@@ -13,24 +13,22 @@ SendMessage and ListAgents may be deferred tools. Load them with `ToolSearch("se
 
 ## Find the target
 
-The `to` of SendMessage takes only a name listed by ListAgents (`worktree-brave-meadow-91a8-07`) or the ref attached to a name (`[3d7c9f]`). A session ID (UUID), short or full, is never a target. A ref is a value of its own, not a session ID, and does not even share its prefix.
+The `to` of SendMessage takes only a name listed by ListAgents (`Fix the login redirect`, `worktree-brave-meadow-91a8-07`) or the ref attached to a name (`[3d7c9f]`). A session ID (UUID), short or full, is never a target. A ref is a value of its own, not a session ID, and does not even share its prefix.
 
-A name is the basename of the directory the session started in, followed by two hex digits. So a session ID or a path leads to a name through the cwd.
+A name is the title of the conversation, and changes with it; a session without a title yet has the basename of its directory followed by two hex digits. So a name cannot be made up from an ID or a path. Claude Code keeps the current name of each running session, with its ID and directory, in `~/.claude/sessions/<pid>.json`.
 
 1. A name or a ref is used as is.
-2. For a session ID (a prefix is enough), read the cwd from its transcript.
+2. For a session ID (a prefix is enough) or a path, look the name up there.
 
    ```bash
-   f=$(ls ~/.claude/projects/*/<id>*.jsonl 2>/dev/null | head -1)
-   jq -r 'select(.cwd) | .cwd' "$f" | tail -1
+   jq -r --arg id "<id>" 'select(.sessionId | startswith($id)) | [.name, .cwd, .sessionId] | @tsv' ~/.claude/sessions/*.json
+   jq -r --arg cwd "<path>" 'select(.cwd == $cwd) | [.name, .cwd, .sessionId] | @tsv' ~/.claude/sessions/*.json
    ```
 
-   If it is not found, try the terminal operation find a session by ID (`~/.claude/rules/terminal.md`). Only some terminals offer it (Herdr does); where none does, go on without it.
-3. A path is the cwd.
-4. Call ListAgents and look for a name made of the cwd's basename, `-` and two hex digits.
-   - One match: that is the target.
-   - None: the session is not running, or it started in another directory. Do not guess; tell the user and stop.
-   - Two or more (`dotfiles-68` and `dotfiles-3a`, several sessions in one directory): ask the user which one, with the state ListAgents shows for each (busy, idle, time since start).
+3. Check the name in ListAgents: a file can outlive its session.
+   - One match: that is the target. When another session has the same name, add the `[ref]` of the right one.
+   - None: the session is not running. Do not guess; tell the user and stop.
+   - Two or more sessions for one path: ask the user which one, with the state ListAgents shows for each (busy, idle, time since start).
 
 Once the target is chosen, say in one line which session it goes to, then send (for example: "Sending to `worktree-brave-meadow-91a8-07` (claude-recall's worktree-brave-meadow-91a8)").
 

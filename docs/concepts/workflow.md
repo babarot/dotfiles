@@ -20,8 +20,8 @@ A worktree ends when its tab closes. rex-workspaces's watcher removes the worktr
 
 Work often turns up that belongs to another repository: a fix to a plugin while setting up dotfiles, a skill change while working elsewhere. It is not done from the session that found it, but in a worktree tab of that repository's session, where it lands the way any other work does. Two skills hand it over, by whether an agent is already on it:
 
-- rex-workspaces's own skill ("<repo> に依頼して"): opens a worktree tab in that repository's session with the request as its agent's first prompt, checks once that it got there, and goes back to its own work. It needs the layout in init.lua to label the agent's pane `agent` and pass it `vars.prompt`, which it does.
-- [peer-message](../../home/skills/peer-message/SKILL.md) ("向こうのセッションに送って"): sends a request or a reply with SendMessage to an agent already working, such as one the first skill started.
+- [delegate](../../nix/home-manager/tools/rex-workspaces/delegate/SKILL.md) ("<repo> に依頼して"): asks me how far the other agent may go, opens a worktree tab in that repository's session with the request as its agent's first prompt, and stays its contact. The agent there sends its questions and its result to the session that asked, which answers what it can and brings me the rest, so I talk to one session only. A permission prompt is the exception: only I can answer it, in that tab. The tab is opened by rex-workspaces's own skill, which on its own sends a request and forgets it. It needs the layout in init.lua to label the agent's pane `agent` and pass it `vars.prompt`, which it does.
+- [peer-message](../../home/skills/peer-message/SKILL.md) ("向こうのセッションに送って"): sends a request or a reply with SendMessage to an agent already working, such as one in a tab I opened.
 
 The new tab does not take the screen. Rex's agent overview (`cmd+.`) shows each agent working or waiting next to the others.
 

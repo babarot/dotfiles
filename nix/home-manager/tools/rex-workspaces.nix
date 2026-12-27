@@ -29,8 +29,10 @@ in
   # matches the plugin it drives.
   my.skills.rex-workspaces = "${pkg}/share/rex-workspaces/skills/rex-workspaces";
 
-  # My own way of running several of those tabs from one session. Here and
-  # not in home/skills because it is of no use without the plugin.
+  # My own ways of working with those tabs: delegate stays in touch with the
+  # agent of one, supervise runs several from one session. Here and not in
+  # home/skills because they are of no use without the plugin.
+  my.skills.delegate = ./rex-workspaces/delegate;
   my.skills.supervise = ./rex-workspaces/supervise;
 
   # How the user works in Rex, for every agent: loaded in every session,
@@ -47,7 +49,7 @@ in
     - A worktree is removed by rex-workspaces when its tab is closed, once its work is all in Git elsewhere (landed or pushed) and nothing runs in it. Do not remove it or its branch yourself.
     - Sessions run on one Mac and are opened from the Rex app on the other Mac or an iPhone over Tailscale, so the user may not be at the machine you run on. The terminal operations of `terminal.md` take care of that.
 
-    When `REX_BLOCK` is set, you are the agent in one of these tabs: work in its worktree only. When the user asks to have work done in another repository, it is done in that repository's session, not from this tab: a new tab with an agent started on the request, with the rex-workspaces skill, or an agent already working there, with peer-message. Work in this repository is split over several tabs only when the user asks for it, with the supervise skill.
+    When `REX_BLOCK` is set, you are the agent in one of these tabs: work in its worktree only. When the user asks to have work done in another repository, it is done in that repository's session, not from this tab: a new tab with an agent started on the request, with the delegate skill (it brings the questions and the result back here; the rex-workspaces skill alone only when the user wants it sent and forgotten), or an agent already working there, with peer-message. Work in this repository is split over several tabs only when the user asks for it, with the supervise skill.
 
     How this came about, and the keys, are in babarot/dotfiles: `docs/concepts/workflow.md` and `docs/reference/rex.md`.
   '';

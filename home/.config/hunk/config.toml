@@ -1,4 +1,6 @@
-theme = "tokyo-night"
+# Draw with the terminal's own colors, following it between light and dark even
+# while open ("auto" only looks at startup)
+theme = "terminal"
 
 # Keep this file as written: don't offer to save view changes made in the UI on quit
 prompt_save_view_preferences = false
@@ -14,3 +16,8 @@ color_moved = true
 
 # Review tracked changes only
 exclude_untracked = true
+
+# `hunk pager` (git's pager.diff) reads the diff from stdin, which cannot be
+# reloaded: with watch on, it exits with an error
+[pager]
+watch = false

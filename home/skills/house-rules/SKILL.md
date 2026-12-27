@@ -61,7 +61,7 @@ Never force-push, rewrite what was pushed, or skip hooks (`--no-verify`). Rebasi
    - `git fetch origin`, then look at `git log origin/main..main`. A commit there that is not from this work was left unpushed by someone: stop and ask.
    - `git sync`. If that changed the commits, run the tests again; if it had conflicts, have the result reviewed again. Note the commit that is now tested and reviewed, and keep it noted until the push.
    - `git land`, without `--push`: with it, main is pushed right after the rebase, before anyone can look.
-   - If main's head is the commit you noted, push it: `git push origin <sha>:refs/heads/main`.
+   - If main's head is the commit you noted, push it: `git push origin <sha>:refs/heads/main`. With the SHA in a variable, write `"${SHA}:refs/heads/main"`: zsh reads the `:r` of `$SHA:refs` as a modifier, even inside quotes.
    - If it is another one, main moved meanwhile and nothing has tested the result. Look at `git log origin/main..main` again, and stop at a commit that is not from this work. Compare with `git range-diff $(git merge-base <noted> origin/main)..<noted> origin/main..main`: a line without `=` needs a new review. Then run the tests and the check on the new head, and push it by its SHA.
 7. Watch CI on main. When it fails, fix that before anything else.
 8. Update the progress table of the plan.

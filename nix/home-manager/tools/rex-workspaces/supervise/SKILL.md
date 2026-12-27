@@ -238,7 +238,7 @@ Then:
 
 - PR: `gh pr ready`, then, if checks run only now, have the worker do its step 8 again for them (the other conditions come before `ready`), then `gh pr merge --match-head-commit <sha>` with the merge method the repository's history shows.
 - Land, while the worker is idle, in two steps: `git -C <worktree> land`, then the push. Not `land --push`, which pushes right after its rebase, before anyone can see what came of it. Landing takes in all of local main, so first `git fetch origin` and look at `git log origin/<main>..<main>`: a commit there that is not from this run was landed by someone else and left unpushed on purpose, so stop and ask. Unlike a PR, nothing pins the commit, so right before landing check that `git -C <worktree> rev-parse HEAD` is the reviewed commit and `git -C <worktree> status --short` is empty. If main moved after the checks, send it back to be brought up to date first. On a conflict, abort and return it to the worker. After landing, compare main's head with the reviewed commit:
-  - The same: push that commit by its SHA, `git -C <worktree> push origin <sha>:refs/heads/<main>`.
+  - The same: push that commit by its SHA, `git -C <worktree> push origin <sha>:refs/heads/<main>`. With the SHA in a variable, write `"${SHA}:refs/heads/<main>"`: in zsh, `$SHA:r` is a modifier even inside quotes, and the push fails on `...efs/heads/<main>`.
   - Different, since main moved meanwhile: do not push yet. Look at `git log origin/<main>..<main>` again; a commit that is not from this run means stop and ask. Otherwise compare with what was reviewed, `git range-diff $(git merge-base <reviewed> origin/<main>)..<reviewed> origin/<main>..<main>`. When every line has `=`, have the checks run on the new head and push it by its SHA. When not, it needs a new review first.
 - Never force, skip hooks or bypass a rule (`gh pr merge --admin` included). A refusal goes to the user.
 
@@ -278,7 +278,7 @@ Closing a tab ends the agent in it without asking, and rex-workspaces then remov
 1. Ask the worker to stop what it started outside its tab, and only that, and to report what is left: follow-ups, things it noticed out of scope, files worth keeping that Git ignores.
 2. Copy what is left into the plan. Move files worth keeping, or leave the tab.
 3. Check that the worker is idle, `git -C <worktree> status --short` is empty, and HEAD is the head of the merged PR, or the commit that was landed (after a squash or rebase merge, main has another commit).
-4. Read the tab once (`rex capture`): nothing half typed, no question open, nothing running in its other panes.
+4. Read the tab once (`rex capture`): nothing half typed, no question open, nothing running in its other panes. Text in the input box is not always half typed: when `rex capture --format=vt` shows it dim (`ESC[2m`), it is a suggestion from Claude Code, and the tab can be closed.
 5. `rex window close -s <session_id> <window_id>`, with the IDs written down when it was opened. A little later see in `git worktree list` whether the worktree is gone. If it was kept (after a squash merge it can be, with the work done), tell the user why and leave it: never remove a worktree or branch by hand or by force.
 
 Close only tabs this run opened. Leave open, and say so: a tab where the user has taken part and that is not settled, one that waits for the user, one of a deferred unit, any that fails a check above, and this session's own. When the agreement is to leave tabs open, do steps 1 and 2 only.

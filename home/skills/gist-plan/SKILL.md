@@ -34,6 +34,9 @@ Files (flat, with no subdirectories, since a Gist has none and a local plan keep
 | File | Content |
 |---|---|
 | `00-index.md` | Why the work is done (the goal and the problems it solves); the progress table; where the work is now and what is next; open questions with IDs (Q1, Q2, ...) for the user to answer; the session rules (which reviews run when); the IDs of the sessions that worked on it, so claude-recall can find their transcripts; the URL of the design doc, once there is one |
+| `01-house-rules.md` | For a new product of the user's own: the answers to the questions of the house-rules skill, and where this product differs from its defaults. Never a copy of the defaults |
+| `02-stages.md` | Optional. The stages up to the first release, each with its done condition and state, when they are too many for the table in `00-index.md`, which then points here |
+| `03-release.md` | Optional. Where the first release differs from the steps in house-rules |
 | `80-diagrams.html` | Optional. The plan drawn as figures, made with the teach-me skill (figures first) only when the user asks |
 | `90-decisions.md` | Decisions with their reasons, appended and never rewritten |
 | `NN-<topic>.md` | The design itself. One file while it is small; split by topic (data, states, components, migration, stages) when it grows |
@@ -53,7 +56,8 @@ Saving a change below means commit for a local plan, and commit and push for a G
 
 - Answer the user's questions about the plan before doing anything else. A "yes" to how the work will proceed is not permission to start implementing; if it is unclear what a yes covers, ask.
 - When a decision is fundamental (how data is stored, combined or shown), explain it first in a local HTML page with diagrams, current design against the proposal, written with the teach-me skill. Write it into the plan only after the user says they understand it.
-- Ask the user once per plan, with AskUserQuestion, which reviewers to use: Fable, Codex, or both. Record the answer in the session rules of `00-index.md`.
+- When the plan is for a new product of the user's own in a new repository, load the house-rules skill now. It asks how the work will go, the reviewers included, and keeps the answers in `01-house-rules.md`; those are then the session rules.
+- Otherwise ask the user once per plan, with AskUserQuestion, which reviewers to use: Fable, Codex, or both. Record the answer in the session rules of `00-index.md`.
 - Review loop:
   - Codex: call it as CLAUDE.md says (the model, "only fatal issues", and from the second round `resume` with the session ID of the first review, never `--last`). Give it the paths in the plan directory, not the Gist URL; it may have no network.
   - Fable: an Agent with `model: fable`, given the same local paths.

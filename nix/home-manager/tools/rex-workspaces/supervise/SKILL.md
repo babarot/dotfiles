@@ -18,15 +18,16 @@ Use these words, and no others for the same thing, in the plan, the requests and
 
 | Term | In Japanese | What it is |
 |---|---|---|
-| supervisor | 監督 | This session. Writes no code |
-| worker | ワーカー | The agent in a tab, with one unit |
+| supervisor | supervisor | This session. Writes no code |
+| supervision | 監督 | One run of this skill, from the agreement to its end |
+| worker | worker | The agent in a tab, with one unit |
 | reviewer | レビュー担当 | An agent that reads a design or a diff and reports what is wrong. Called by the worker, and never the one who approves a PR |
 | approver | 承認者 | A person, other than the user, whose approval on GitHub a merge needs |
 | user | ユーザー | The person this session works for. Decides the agreement and what is asked later |
 | unit | 単位 | One PR, or one landing, in one repository. It has an ID and a name, together its tab's name: `3-client-switch` (step 2) |
 | tab | タブ | The Rex tab of a worker, with its worktree. One for each unit |
 | agreement | 合意 | The user's answers in step 3 |
-| go | 着手可 | The supervisor's word that a worker may implement its design |
+| go | ゴーサイン | The supervisor's word that a worker may implement its design |
 
 "Approval" alone means the user's. The one on a PR is the approver's approval.
 

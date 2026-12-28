@@ -1,0 +1,15 @@
+---
+// Starlight follows the OS when nothing is stored; this site starts dark and
+// turns light only on the reader's choice (ThemeSelect.astro).
+---
+
+{/* Inlined so the theme is set before the page paints. */}
+<script is:inline>
+  (() => {
+    let stored = '';
+    try {
+      stored = localStorage.getItem('starlight-theme') || '';
+    } catch {}
+    document.documentElement.dataset.theme = stored === 'light' ? 'light' : 'dark';
+  })();
+</script>

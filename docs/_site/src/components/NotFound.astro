@@ -1,0 +1,138 @@
+---
+// The 404 page, in place of Starlight's hero. The host answers every URL that
+// is not there with the one 404.html, so the page has both languages, and a
+// script picks by the URL that was asked for.
+import art from '../assets/404.svg?raw';
+import { pageUrl } from '../lib/pages.mjs';
+
+// The comment at the top of the file is for whoever replaces it, not the page.
+const svg = art.replace(/<!--[\s\S]*?-->\s*/g, '');
+const base = import.meta.env.BASE_URL;
+const home = { en: pageUrl(base, 'index'), ja: pageUrl(base, 'index', 'ja') };
+---
+
+{/* Starlight's "skip to content" leads to this id. */}
+<div class="dot-lost" id="_top">
+  <Fragment set:html={svg} />
+  <div lang="en">
+    <h1>Page not found</h1>
+    <p class="wide">Check the URL, or try the search.</p>
+    <p class="narrow">Check the URL and try again.</p>
+    <a href={home.en}>Back to the top page</a>
+  </div>
+  <div lang="ja">
+    <h1>ページが見つかりません</h1>
+    <p class="wide">URL を確かめるか、検索してみてください。</p>
+    <p class="narrow">URL を確かめてみてください。</p>
+    <a href={home.ja}>トップへ戻る</a>
+  </div>
+</div>
+
+{/* Inlined, so the language is set before the page is drawn and before the
+   search picks its index by it. */}
+<script is:inline define:vars={{ ja: home.ja }}>
+  if (`${location.pathname}/`.startsWith(ja)) {
+    document.documentElement.lang = 'ja';
+    document.title = document.title.replace('404', 'ページが見つかりません');
+    document.querySelector('.dot-logo')?.setAttribute('href', ja);
+    const search = document.querySelector('site-search [data-open-modal]');
+    search?.setAttribute('aria-label', '検索');
+    const label = search?.querySelector('span');
+    if (label) label.textContent = '検索';
+  }
+</script>
+
+<style>
+  .dot-lost {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+    padding-block: 3rem;
+    text-align: center;
+  }
+
+  :global(html:not([lang='ja'])) .dot-lost > [lang='ja'],
+  :global(html[lang='ja']) .dot-lost > [lang='en'] {
+    display: none;
+  }
+
+  .dot-lost h1 {
+    font-size: 1.375rem;
+    font-weight: 600;
+    color: var(--dot-ink);
+  }
+
+  .dot-lost p {
+    margin-top: 0.5rem;
+    color: var(--dot-ink-2);
+  }
+
+  /* On narrow screens the search is in the menu, which this page does not have. */
+  .narrow {
+    display: none;
+  }
+
+  @media (width < 50rem) {
+    .narrow {
+      display: block;
+    }
+
+    .wide {
+      display: none;
+    }
+  }
+
+  .dot-lost a {
+    display: inline-block;
+    margin-top: 1.5rem;
+    padding: 0.375rem 1.125rem;
+    border: 1px solid var(--dot-line-2);
+    border-radius: 999px;
+    font-size: 0.875rem;
+    color: var(--dot-ink);
+    text-decoration: none;
+  }
+
+  .dot-lost a:hover {
+    background: var(--dot-bg-soft);
+  }
+
+  /* The drawing is set as HTML, which Astro does not scope. */
+  .dot-lost > :global(svg) {
+    max-width: 100%;
+    height: auto;
+    overflow: visible;
+    color: var(--dot-ink);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .dot-lost :global(.ghost) {
+      animation: dot-float 3.2s ease-in-out infinite;
+    }
+
+    .dot-lost :global(.eyes) {
+      animation: dot-blink 4.5s infinite;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+  }
+
+  @keyframes dot-float {
+    50% {
+      transform: translateY(-5px);
+    }
+  }
+
+  @keyframes dot-blink {
+    0%,
+    94%,
+    100% {
+      transform: scaleY(1);
+    }
+
+    97% {
+      transform: scaleY(0.1);
+    }
+  }
+</style>

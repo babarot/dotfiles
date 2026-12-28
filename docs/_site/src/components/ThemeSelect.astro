@@ -1,0 +1,73 @@
+---
+// One button that flips between dark and light, in place of Starlight's
+// select: the site starts dark (ThemeProvider.astro), so there is no "auto".
+// The choice is kept under Starlight's localStorage key, as 'light' or ''
+// for dark. The icon shows the theme a click switches to.
+---
+
+<dot-theme-toggle>
+  <button type="button" aria-label={Astro.locals.t('themeSelect.accessibleLabel')}>
+    <svg class="to-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="3.5"></circle>
+      <path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"></path>
+    </svg>
+    <svg class="to-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"></path>
+    </svg>
+  </button>
+</dot-theme-toggle>
+
+<script>
+  function apply(scheme: 'dark' | 'light'): void {
+    document.documentElement.dataset.theme = scheme;
+    try {
+      localStorage.setItem('starlight-theme', scheme === 'light' ? 'light' : '');
+    } catch {
+      // Without storage (private mode) the choice lasts for this page only.
+    }
+  }
+
+  customElements.define(
+    'dot-theme-toggle',
+    class extends HTMLElement {
+      constructor() {
+        super();
+        this.querySelector('button')?.addEventListener('click', () => {
+          apply(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
+        });
+      }
+    },
+  );
+</script>
+
+<style>
+  dot-theme-toggle {
+    display: inline-flex;
+    align-self: center;
+  }
+  button {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--dot-ink-2);
+    cursor: pointer;
+  }
+  button:hover {
+    color: var(--dot-ink);
+    background: var(--dot-bg-soft);
+  }
+  svg {
+    display: none;
+    width: 17px;
+    height: 17px;
+  }
+  :global([data-theme='dark']) .to-light,
+  :global([data-theme='light']) .to-dark {
+    display: block;
+  }
+</style>

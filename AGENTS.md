@@ -63,5 +63,5 @@ The rest of the docs are listed in [docs/README.md](./docs/README.md).
 
 - English for comments, commit messages and docs; this repo is public.
 - Say in a comment why anything unusual is there.
-- Do not add a directory at the repository root without a strong reason; new files go under `nix/`, `home/` or `docs/` ([README](./README.md#layout)).
+- Do not add a directory at the repository root without a strong reason; new files go under `nix/`, `home/` or `docs/`.
 - `home/.claude/settings.json` is edited by Claude Code itself (`/config`); those edits show up as git diffs and are expected.

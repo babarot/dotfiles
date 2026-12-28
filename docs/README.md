@@ -14,6 +14,8 @@ Rules for adding a page:
 - One task per guide, so the file names read as a table of contents.
 - Do not repeat what the code or its comments already say; link to the file instead. A copy has to be kept in sync and turns into a lie when it is not.
 - Keep it one level deep. [AGENTS.md](../AGENTS.md) holds the rules every task needs; a table or procedure only one kind of task needs lives here, linked from AGENTS.md where that task starts.
+- Add the page to the site's sidebar, which is split by subject ([_site/README.md](./_site/README.md#sidebar)). The build fails until it is there.
+- A page has a Japanese translation beside it, `x.ja.md` for `x.md`. When you change the English, change the translation and its `source_sha256` in the same commit ([_site/README.md](./_site/README.md#translations)).
 
 ## Guides
 

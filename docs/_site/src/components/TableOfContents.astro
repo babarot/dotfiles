@@ -1,0 +1,58 @@
+---
+// The table of contents on the right: the page's sections (h2), one flat list.
+// Starlight's own is replaced because it marks the heading at the top of the
+// window, which the last short sections never reach (reading.ts).
+import { sectionsOf } from '../lib/sections';
+
+const sections = sectionsOf(Astro.locals.starlightRoute.toc);
+---
+
+{
+  sections.length > 0 && (
+    <nav class="dot-toc" aria-labelledby="starlight__on-this-page">
+      <h2 id="starlight__on-this-page">{Astro.locals.t('tableOfContents.onThisPage')}</h2>
+      <ul>
+        {sections.map((s) => (
+          <li>
+            <a href={`#${s.slug}`}>{s.text}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
+
+<script>
+  import { markReading } from '../lib/reading';
+
+  markReading([...document.querySelectorAll<HTMLAnchorElement>('.dot-toc a')]);
+</script>
+
+<style>
+  .dot-toc h2 {
+    margin-bottom: 0.625rem;
+    font-size: 0.78125rem;
+    font-weight: 400;
+    color: var(--dot-ink-3);
+  }
+
+  .dot-toc ul {
+    padding: 0;
+    list-style: none;
+  }
+
+  .dot-toc a {
+    padding: 0.25rem 0 0.25rem 0.875rem;
+    border-inline-start: 1px solid var(--dot-line);
+    border-radius: 0;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--dot-ink-3);
+  }
+
+  .dot-toc a[aria-current='true'] {
+    color: var(--dot-ink);
+    border-inline-start-color: var(--dot-ink);
+    box-shadow: none;
+  }
+</style>

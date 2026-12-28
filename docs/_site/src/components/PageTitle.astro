@@ -1,0 +1,201 @@
+---
+// The page header: where the page sits in the sidebar, the title, the description
+// (a skill's tells when an agent uses it), then a band with the kind of page,
+// the file it comes from, and buttons to copy that path and edit the file on
+// GitHub.
+import type { StarlightRouteData } from '@astrojs/starlight/route-data';
+import { repoPath } from '../lib/pages.mjs';
+
+// Starlight links "back to top" to this id (PAGE_TITLE_ID, not exported).
+const PAGE_TITLE_ID = '_top';
+
+const route = Astro.locals.starlightRoute;
+const { entry } = route;
+const lang = route.lang === 'ja' ? 'ja' : 'en';
+const file = entry.filePath ? repoPath(entry.filePath) : '';
+
+/** The names of the groups over the current page in the sidebar, outermost first. */
+function crumbsIn(entries: StarlightRouteData['sidebar']): string[] | undefined {
+  for (const e of entries) {
+    if (e.type === 'link') {
+      if (e.isCurrent) return [];
+      continue;
+    }
+    const inner = crumbsIn(e.entries);
+    if (inner) return [e.label, ...inner];
+  }
+}
+const crumbs = crumbsIn(route.sidebar) ?? [];
+
+// The kind of page, which its directory says
+const kinds: Record<string, { en: string; ja: string }> = {
+  guides: { en: 'Guide', ja: 'ガイド' },
+  concepts: { en: 'Concept', ja: '仕組み' },
+  reference: { en: 'Reference', ja: 'リファレンス' },
+  skills: { en: 'Skill', ja: 'Skill' },
+  'repo-skills': { en: 'Skill', ja: 'Skill' },
+};
+const kind = kinds[entry.id.replace(/^ja\//, '').split('/')[0]];
+
+const copyLabel = lang === 'ja' ? 'パスをコピー' : 'Copy path';
+const copiedLabel = lang === 'ja' ? 'コピーしました' : 'Copied';
+const editLabel = lang === 'ja' ? 'GitHub で編集' : 'Edit on GitHub';
+---
+
+<div class="dot-head">
+  {crumbs.length > 0 && <p class="dot-crumb">{crumbs.join(' › ')}</p>}
+  <h1 id={PAGE_TITLE_ID}>{entry.data.title}</h1>
+  {entry.data.description && <p class="dot-lead">{entry.data.description}</p>}
+  <div class="dot-band">
+    {kind && <span class="dot-kind">{kind[lang]}</span>}
+    <span class="dot-path">{file}</span>
+    <span class="acts">
+      <button type="button" class="dot-copy" data-copy={file} data-copied={copiedLabel} title={copyLabel} aria-label={copyLabel}>
+        <svg class="copy-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+        <svg class="done-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12.5 5.5 5.5L20 6.5"></path></svg>
+      </button>
+      {/* Read out by screen readers when the path is copied. */}
+      <span class="sr-only" role="status"></span>
+      {route.editUrl && (
+        <a class="dot-edit" href={route.editUrl.href} aria-label={editLabel}>
+          {/* Narrow screens show the pencil only. */}
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>
+          <span>{editLabel}</span>
+        </a>
+      )}
+    </span>
+  </div>
+</div>
+
+<script>
+  let timer: number | undefined;
+  document.addEventListener('click', async (e) => {
+    const button = (e.target as Element | null)?.closest<HTMLButtonElement>('.dot-copy');
+    if (!button?.dataset.copy) return;
+    try {
+      await navigator.clipboard.writeText(button.dataset.copy);
+      const status = button.nextElementSibling;
+      button.dataset.done = '';
+      if (status) status.textContent = button.dataset.copied ?? '';
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        delete button.dataset.done;
+        if (status) status.textContent = '';
+      }, 2000);
+    } catch {
+      // No clipboard (an insecure context): the path is on screen to select.
+    }
+  });
+</script>
+
+<style>
+  .dot-crumb {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--dot-ink-3);
+  }
+
+  .dot-crumb::after {
+    content: ' ›';
+  }
+
+  .dot-lead {
+    margin-top: 1.25rem;
+    font-size: 0.9375rem;
+    line-height: 1.85;
+    color: var(--dot-ink-2);
+  }
+
+  /* The kind of page and its file on the left, copy and edit on the right. */
+  .dot-band {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem 0.75rem;
+    margin-top: 1.625rem;
+    padding-block: 0.625rem;
+    border-block: 1px solid var(--dot-line);
+    font-size: 0.8125rem;
+    color: var(--dot-ink-3);
+  }
+
+  .dot-kind {
+    padding: 0 0.4375rem;
+    border: 1px solid var(--dot-line);
+    border-radius: 999px;
+    font-size: 0.65625rem;
+    line-height: 1.7;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+
+  .dot-path {
+    font-family: var(--__sl-font-mono);
+    font-size: 0.75rem;
+  }
+
+  .dot-band .acts {
+    display: flex;
+    gap: 0.25rem;
+    margin-inline-start: auto;
+  }
+
+  .dot-band .acts :is(a, button) {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.625rem;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: var(--dot-ink-3);
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .dot-band .acts :is(a, button):hover {
+    color: var(--dot-ink);
+    background: var(--dot-bg-soft);
+  }
+
+  /* A check for two seconds once copied. The pointer is on the button then, so
+     it has to look different from hover. */
+  .dot-band .acts .dot-copy[data-done] {
+    color: var(--dot-accent);
+  }
+
+  .dot-copy:not([data-done]) .done-icon,
+  .dot-copy[data-done] .copy-icon {
+    display: none;
+  }
+
+  /* The edit link: words on wide screens, a pencil on narrow ones. */
+  .dot-edit svg {
+    display: none;
+  }
+
+  @media (width < 50rem) {
+    /* Copying a path is for a terminal. */
+    .dot-band .acts .dot-copy,
+    .dot-edit span {
+      display: none;
+    }
+
+    .dot-edit svg {
+      display: block;
+    }
+
+    .dot-band .acts .dot-edit {
+      padding: 0.375rem;
+    }
+  }
+
+  h1 {
+    margin-top: 0.25rem;
+    font-size: var(--sl-text-h1);
+    line-height: 1.3;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    color: var(--sl-color-white);
+  }
+</style>

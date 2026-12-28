@@ -1,0 +1,223 @@
+---
+// Starlight's sidebar, framed for this site.
+//
+// Wide screens: the header is the sidebar's top (starlight.css), and the sidebar
+// ends with the repository link, the language and the theme switch.
+//
+// Narrow screens, after minitube: the sidebar is the menu, a popover over
+// the whole screen. A popover sits above everything on the page, so the menu
+// brings its own top row: the logo and a close button at the same places as
+// the page's logo and menu button, so opening the menu reads as the menu
+// button turning into a cross while the pages slide in below. Under that
+// row: the search (MenuSearch.astro), the pages, and under the current page
+// its headings, the table of contents the page itself does not show here.
+import Default from '@astrojs/starlight/components/Sidebar.astro';
+import LanguageSelect from '@astrojs/starlight/components/LanguageSelect.astro';
+import MenuSearch from './MenuSearch.astro';
+import SiteTitle from './SiteTitle.astro';
+import ThemeSelect from './ThemeSelect.astro';
+import { repoUrl } from '../lib/pages.mjs';
+import { sectionsOf } from '../lib/sections';
+
+const repo = new URL(repoUrl).pathname.split('/').pop();
+const sections = sectionsOf(Astro.locals.starlightRoute.toc);
+const t = Astro.locals.t;
+---
+
+<div class="dot-menu-head md:sl-hidden">
+  <SiteTitle />
+  <button type="button" class="dot-menu-close" popovertarget="starlight__sidebar" popovertargetaction="hide" aria-label={t('menuButton.accessibleLabel')}>
+    <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg>
+  </button>
+</div>
+
+<MenuSearch />
+
+<div class="dot-menu-list">
+  <Default />
+</div>
+
+{/* Starlight restores the sections as they were on the last page, which would
+    fold the one of a page reached from the text or the search. Inline, so it
+    is open before the first paint. The groups are Starlight's folding ones
+    too, but here they do not fold (starlight.css), from the keyboard either. */}
+<script is:inline>
+  document.querySelector('.dot-menu-list a[aria-current="page"]')?.closest('details')?.setAttribute('open', '');
+  document.querySelectorAll('.dot-menu-list .top-level > li > details > summary').forEach((s) => (s.tabIndex = -1));
+</script>
+
+{
+  sections.length > 0 && (
+    <template id="dot-menu-toc">
+      <ul class="dot-menu-toc">
+        {sections.map((s) => (
+          <li>
+            <a href={`#${s.slug}`}>
+              {s.text}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </template>
+  )
+}
+
+<div class="dot-sidefoot sl-flex">
+  <a class="dot-repo" href={repoUrl} aria-label={`GitHub: ${repo}`}>
+    <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path></svg>
+    <span>{repo}</span>
+  </a>
+  <div class="dot-switches">
+    <LanguageSelect />
+    <ThemeSelect />
+  </div>
+</div>
+
+<script>
+  import { markReading } from '../lib/reading';
+
+  const root = document.documentElement;
+  const pane = document.getElementById('starlight__sidebar');
+
+  // Once the menu scrolls, its top row gets a background.
+  pane?.addEventListener('scroll', () => root.classList.toggle('is-menu-scrolled', pane.scrollTop > 8), {
+    passive: true,
+  });
+
+  // The current page's headings go under its entry in the menu (shown on
+  // narrow screens only). A heading tapped there closes the menu and scrolls.
+  const tpl = document.querySelector<HTMLTemplateElement>('#dot-menu-toc');
+  const current = pane?.querySelector('.dot-menu-list a[aria-current="page"]')?.closest('li');
+  if (tpl && current) {
+    const list = tpl.content.firstElementChild!.cloneNode(true) as HTMLElement;
+    current.append(list);
+    list.addEventListener('click', (e) => {
+      if ((e.target as Element).closest('a')) pane?.hidePopover();
+    });
+
+    markReading([...list.querySelectorAll('a')]);
+  }
+</script>
+
+<style>
+  /* The repository link and the switches, pinned to the sidebar's end. */
+  .dot-sidefoot {
+    position: sticky;
+    bottom: 0;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: auto;
+    padding: 0.75rem 0 1rem;
+    border-top: 1px solid var(--dot-line);
+    background: var(--dot-bg);
+  }
+
+  .dot-repo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    margin-inline-start: -0.5rem;
+    padding: 0.3125rem 0.5rem;
+    border-radius: 6px;
+    font-family: var(--__sl-font-mono);
+    font-size: 0.78125rem;
+    color: var(--dot-ink-2);
+    text-decoration: none;
+  }
+
+  .dot-repo span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .dot-repo:hover {
+    color: var(--dot-ink);
+    background: var(--dot-bg-soft);
+  }
+
+  .dot-switches {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-inline-start: auto;
+  }
+
+  .dot-switches :global(starlight-lang-select select) {
+    font-size: 0.8125rem;
+  }
+
+  /* The page's headings in the menu are for narrow screens only (Sidebar.astro). */
+  @media (min-width: 50rem) {
+    .dot-menu-toc {
+      display: none;
+    }
+  }
+
+  @media (width < 50rem) {
+    .dot-menu-head {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex: none;
+      height: var(--sl-nav-height);
+      margin-inline: -1.5rem;
+      padding-inline: 1.5rem 1rem;
+    }
+
+    /* Once the menu scrolls, the pages fade out under the top row. */
+    :global(html.is-menu-scrolled) .dot-menu-head {
+      background: linear-gradient(var(--dot-bg) 4.5rem, transparent);
+    }
+
+    .dot-menu-close {
+      display: grid;
+      place-items: center;
+      width: 2.75rem;
+      height: 2.75rem;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: none;
+      color: var(--dot-ink-2);
+      cursor: pointer;
+    }
+
+    /* The current page's headings, under its entry, joined by a thin line. */
+    .dot-menu-toc {
+      margin: 0.125rem 0 0.5rem 0.375rem;
+      padding: 0 0 0 0.875rem;
+      border-inline-start: 1px solid var(--dot-line);
+      list-style: none;
+    }
+
+    .dot-menu-list .dot-menu-toc a {
+      display: block;
+      padding-block: 0.1875rem;
+      text-decoration: none;
+      font-size: 0.8125rem;
+      font-weight: 400;
+      line-height: 1.5;
+      color: var(--dot-ink-3);
+    }
+
+    .dot-menu-list .dot-menu-toc a[aria-current='true'] {
+      color: var(--dot-ink);
+    }
+
+    /* The footer: icons on the left, the switches on the right. */
+    .dot-repo span {
+      display: none;
+    }
+
+    /* With the name hidden, the icon itself lines up with the text above. */
+    .dot-repo {
+      margin-inline-start: 0;
+      padding-inline: 0;
+    }
+  }
+</style>

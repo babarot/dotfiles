@@ -35,6 +35,8 @@ flowchart TD
 
 No tab opens before you have answered.
 
+Each unit has an ID and a name, which are the name of its tab: `3-client-switch`. Questions, reports and notifications call it by that. The ID says which unit it is, not when it runs, and is not used again in the same run, so there can be gaps and 5 can go before 3.
+
 While it runs, an overview (`index.md`) stays open beside the chat: the questions, answered ones with ✅, the state of each unit, and what is done. The workers write their states themselves, so it stays true while a question is open; what waits for the supervisor goes on only after your answer. A question takes its place until you answer, with links at the top to the overview and the details. Move, fold or close it as you like; when closed, it opens again for the next question.
 
 ## What it asks first

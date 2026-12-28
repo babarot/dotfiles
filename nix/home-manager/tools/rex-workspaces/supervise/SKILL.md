@@ -23,7 +23,7 @@ Use these words, and no others for the same thing, in the plan, the requests and
 | reviewer | レビュー担当 | An agent that reads a design or a diff and reports what is wrong. Called by the worker, and never the one who approves a PR |
 | approver | 承認者 | A person, other than the user, whose approval on GitHub a merge needs |
 | user | ユーザー | The person this session works for. Decides the agreement and what is asked later |
-| unit | 単位 | One PR, or one landing, in one repository. To the user, call it by its number and tab name (#3 `client-switch`) |
+| unit | 単位 | One PR, or one landing, in one repository. It has an ID and a name, together its tab's name: `3-client-switch` (step 2) |
 | tab | タブ | The Rex tab of a worker, with its worktree. One for each unit |
 | agreement | 合意 | The user's answers in step 3 |
 | go | 着手可 | The supervisor's word that a worker may implement its design |
@@ -90,6 +90,9 @@ When it has its own steps for deciding, reviewing or recording consent:
 
 - One unit is one PR, or one landing, in one repository, that can be reviewed and reverted by itself. Work that spans repositories is a unit in each, with the order between them: what has to be merged, released or deployed before the other side can use it.
 - Note for each unit: what it covers, the files and shared resources it touches, and what it has to wait for. Units that change the same file or the same database function go one after another.
+- Give each unit an ID, counting from 1, and a short name. The two make the name of its tab, `<ID>-<name>`: `3-client-switch`, with no `#`, which reads as a PR, and no zeros in front.
+  - An ID is used once in a run, from the first proposal the user sees. A unit that is dropped or merged keeps its own, one that is renamed too, and one that is added or split off gets the next one never used. Dropped units stay in the plan's table, so that this holds after a resume as well.
+  - An ID says which unit, not when: units start as what they wait for is done, so 5 can go before 3. Do not number again when the order changes, and tell the user in the proposal that the numbers are not the order.
 - At most five workers at a time, fewer when they share something heavy. A unit whose PR only waits for an approver does not count.
 - When the findings are not checked yet, say so in the request: the worker first confirms that the finding still holds, and reports instead of fixing when it does not.
 
@@ -101,11 +104,11 @@ Write the proposal to a file in the scratchpad and show it with Show a Markdown 
 
 - First the tabs, as far as they can be seen now: a line with how many there will be, how many open first and how many run at once, then a table with a row per unit
 
-  | # | Tab | Repository | What it does | Starts |
-  |---|---|---|---|---|
-  | 1 | `catalog-schema` | infrastructure | Settle the type of the catalog | Now |
-  | 2 | `client-switch` | client | Read from the catalog | After 1 |
-  | 3 | `remove-master` | infrastructure | Remove the old definition | After 2 (tentative) |
+  | Tab | Repository | What it does | Starts |
+  |---|---|---|---|
+  | `1-catalog-schema` | infrastructure | Settle the type of the catalog | Now |
+  | `2-client-switch` | client | Read from the catalog | After 1 |
+  | `3-remove-master` | infrastructure | Remove the old definition | After 2 (tentative) |
 
   No more columns than these, and no Repository column when there is only one. Mark a row that is not settled yet as tentative. Files that units share, and who reviews what, go below the table
 - For each repository: the way to main, who the approvers are and how many a merge needs, what a merge sets off, its rules that change what is below, and where its style was unclear
@@ -117,7 +120,7 @@ Then ask what the user can decide one by one, each as a question of its own with
 
 First dialog:
 
-1. The split and the order, with the number of tabs and the numbers of the table (as in every question about units): go with these units, fewer and larger, more and smaller. When there is no plan yet, gist-plan's question on where to keep it goes in this dialog as a second question.
+1. The split and the order, with the number of tabs and their names from the table: go with these units, fewer and larger, more and smaller. When there is no plan yet, gist-plan's question on where to keep it goes in this dialog as a second question.
 
 On a change, fix the proposal, show it again and ask this again. Then the second dialog, with those of these questions that are still open:
 
@@ -146,7 +149,7 @@ After the agreement, write into the plan (a file of its own, `50-supervision.md`
 
 ## 4. Hand over a unit
 
-Open the tab as rex-workspaces says (its steps 3 and 4), under the name it has in the proposal's table, with the main checkout of the unit's repository as `repo`. Its question of whether a new tab is wanted in this session's own repository is answered by the agreement, and its report comes at the end of the batch.
+Open the tab as rex-workspaces says (its steps 3 and 4), under its name in the proposal's table, ID included (`3-client-switch`), with the main checkout of the unit's repository as `repo`. Its question of whether a new tab is wanted in this session's own repository is answered by the agreement, and its report comes at the end of the batch.
 
 The request has the sections rex-workspaces gives (first line, Background, Request, Done when), and between them:
 
@@ -306,7 +309,7 @@ Never leave a question in the chat: at the end of a report it is overlooked. Whe
 
 - How a question and its file are written and shown is in "One subject at a time" below. The text of a PR is shown by review-draft instead, in a view of its own that it closes.
 - The dialog may cover the file, so the question still says by itself what is decided.
-- Right before a dialog, and when a worker's tab starts to wait, send one PushNotification with the unit's number and what is needed ("supervise: #3 waits for your OK to merge"). No company, repository or customer names in it, since it can show on a locked screen. None for reports, and none a second time for the same question. "Not sent" is fine: the user is at the terminal.
+- Right before a dialog, and when a worker's tab starts to wait, send one PushNotification with the unit's ID and name and what is needed ("supervise: 3-client-switch waits for your OK to merge"). No company, repository or customer names in it, since it can show on a locked screen; when the unit's name has one, give the ID alone. None for reports, and none a second time for the same question. "Not sent" is fine: the user is at the terminal.
 
 Where the user is asked:
 
@@ -325,7 +328,7 @@ Where the user is asked:
 - One dialog at a time. First answer every report that has arrived, merge what can be merged and hand over what can start, and only then open it.
 
 - Report when something changed for them: a unit merged, a question, a tab that waits for them, a problem. In the chat, write only what changed and what it means for them; where everything stands is in `index.md`, not in a table in the chat. Not every message between sessions.
-- When a unit is added, split, dropped or renamed, say which rows changed and why. A new one gets the next number; numbers are not used again. Work outside the agreement is asked first (step 3).
+- When a unit is added, split, dropped or renamed, say which rows changed and why. IDs go as step 2 says. Work outside the agreement is asked first (step 3).
 - Say what they will notice in use, not only what the code does.
 - A change to the way of working: write it in the plan with the date, and send it to every running worker it concerns.
 
@@ -357,24 +360,24 @@ Open the view once: `show` with `index.md`, then Show a Markdown file on `view.m
 | ✅ | [<question>](ask-1.md) | <the answer in a few words> |
 | 👉 | [<question>](ask-2.md) | <units, or "nothing"> |
 | Next | [<question>](ask-3.md) | |
-| Tab `<name>` | <what it asks there> | |
+| Tab `<ID>-<name>` | <what it asks there> | |
 
 [Answered before](answered.md)
 
 ## Under way
-| # | Work | Repository | State |
+| Unit | Work | Repository | State |
 |---|---|---|---|
-| 6 | <work> | <repository> | {{state:6}} |
+| `6-<name>` | <work> | <repository> | {{state:6}} |
 
 ## Not started
-<One line for each: number, work, what it waits for>
+<One line for each: ID and name, work, what it waits for>
 
 ## Done
-<One line for all: number and work>
+<One line for all: IDs and names>
 ```
 
 - An answered question keeps its row, with ✅ and the answer, and its file, with the answer in a line under the title. When the next round of questions comes, move the rows of the round before to `answered.md`, newest first, so that the overview stays short. The numbers of the files go on through the whole run (`ask-7.md`); "1/3" in a question counts its round.
-- The states are those in the request, and what only this session knows: waiting for you, waiting for the approver, looking into it. Write those to the same `state-<n>` file. Numbers and names stay those of the proposal. No Repository column when there is only one, and "nothing" under a heading that is empty.
+- The states are those in the request, and what only this session knows: waiting for you, waiting for the approver, looking into it. Write those to the same `state-<n>` file. IDs and names stay those of the proposal. No Repository column when there is only one, and "nothing" under a heading that is empty.
 - The plan's `50-supervision.md` is what is true, and this is a short copy of it for the user. Write `index.src.md` from there, and run `show` or let the watch pick it up, whenever something else than a state changes, right before each question and after each answer. It is for a glance: no history, no reasons.
 - When the user closed the view, leave it closed until the next question, until they ask, or until the session is resumed.
 
@@ -394,7 +397,7 @@ The file fits on one screen, about 40 lines, and has only what the answer depend
 
 [The whole run](index.md) / [Details](ask-1-detail.md)
 
-<Repository>, <the work in a few words>
+`<ID>-<name>`, <repository>, <the work in a few words>
 
 ## Now
 <What happens today and whom it hurts, starting from what the user knows, with one example>
@@ -410,7 +413,8 @@ The file fits on one screen, about 40 lines, and has only what the answer depend
 <What is done without asking again, where, and which units can start>
 ```
 
-- Call things by the repository and a few words, not by a number alone: "#7" can be a unit or a PR. Explain a worker's term or a finding's ID, or leave it out.
+- Call a unit, and the worker that has it, by ID and name wherever the user reads it, in a question, its options, a report or the chat: "`3-client-switch` wants to ...", never "#3", "unit 3" or "the worker" alone. The user finds the tab by it. Say in a few words what the unit does as well, since a name is not enough to remember it by. Only a table's column of what a unit waits for may give the ID alone.
+- Call other things by the repository and a few words, not by a number alone, and a PR as "PR #7". Explain a worker's term or a finding's ID, or leave it out.
 - How it was checked, the reviews' rounds, how a conflict was solved: only when it changes the answer. Otherwise in the detail file, which starts with a link to its question and to `index.md` (`H` goes back too), or nowhere. leaf does not fold `<details>`, and a link to a heading does not get there, so a detail is a file of its own.
 
 ### When the user answers with a question

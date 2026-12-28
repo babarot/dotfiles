@@ -154,8 +154,14 @@
     in
     {
       formatter.${system} = treefmt.config.build.wrapper;
-      # `nix flake check` fails when a tracked file is not formatted
-      checks.${system}.formatting = treefmt.config.build.check inputs.self;
+      checks.${system} = {
+        # `nix flake check` fails when a tracked file is not formatted
+        formatting = treefmt.config.build.check inputs.self;
+        # ... and when a skill's frontmatter breaks nix/skills-policy
+        skills = nixpkgs.legacyPackages.${system}.callPackage ./nix/skills-policy {
+          inherit (inputs.babarot.packages.${system}) regomark;
+        };
+      };
 
       # darwin-rebuild picks the entry matching `scutil --get LocalHostName`
       darwinConfigurations = {

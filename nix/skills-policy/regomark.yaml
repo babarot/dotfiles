@@ -1,0 +1,10 @@
+# Checks the frontmatter of this repo's skills with regomark
+# (https://github.com/babarot/regomark). Run through check.sh by the
+# pre-commit hook and `nix flake check`. Not .regomark.yaml at the root: that
+# name is for the ADR policies github-config syncs to repositories with ADRs.
+documents:
+  - "home/skills/*/SKILL.md"
+  - "nix/home-manager/tools/*/*/SKILL.md"
+  - ".claude/skills/*/SKILL.md"
+policy: nix/skills-policy/policy
+entrypoint: skills

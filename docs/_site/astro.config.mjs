@@ -3,6 +3,7 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import mermaid from 'astro-mermaid';
 import { satteri } from '@astrojs/markdown-satteri';
+import fonts from './src/integrations/fonts/index.mjs';
 import sidebar from './src/integrations/sidebar.mjs';
 import alerts from './src/plugins/alerts.mjs';
 import headingIds from './src/plugins/heading-ids.mjs';
@@ -21,6 +22,7 @@ export default defineConfig({
   markdown: { processor: satteri({ mdastPlugins: [links({ base }), tables(), alerts()], hastPlugins: [headingIds()] }) },
   integrations: [
     sidebar(),
+    fonts({ base }),
     mermaid({ mermaidConfig: { fontFamily: "'Geist Variable', 'Noto Sans JP Variable', sans-serif" } }),
     starlight({
       title: 'dotfiles',

@@ -9,8 +9,8 @@
 // the sections and the outside links of its English.
 //
 // It also checks what an update of Starlight or Astro could take away without
-// failing the build: the pages themselves and the markup starlight.css and the
-// components count on.
+// failing the build: the pages themselves, the markup starlight.css and the
+// components count on, and the font preloads.
 import { existsSync, globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { pageOf, pageUrl, patterns, repoRoot, sourceHash } from '../src/lib/pages.mjs';
@@ -92,7 +92,7 @@ const markup = [
   'class="header', 'site-search', 'data-open-modal', 'dialog-frame', 'id="starlight__sidebar"', 'popover', 'sidebar-pane',
   'sidebar-content', 'top-level', 'caret', 'main-frame', 'main-pane', 'content-panel', 'right-sidebar-container',
   'right-sidebar-panel', 'sl-container', 'sl-markdown-content', 'data-has-toc', 'starlight-lang-select', 'expressive-code',
-  'class="dot-table"', 'class="dot-crumb"',
+  'class="dot-table"', 'class="dot-crumb"', 'data-fonts-pending', '<link rel="preload" as="font"',
 ];
 for (const m of markup) if (!sample.includes(m)) report('error', `the setup guide has no ${m}, which the site's styles or scripts count on`);
 

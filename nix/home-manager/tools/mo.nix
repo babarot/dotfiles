@@ -68,7 +68,7 @@ in
 
   # Local changes, one patch per feature; each patch's message says what it
   # does. They are exported from a fork branch, not edited here
-  # (docs/guides/maintenance.md). The Go tests run in the build; check the
+  # (docs/guides/patch-package.md). The Go tests run in the build; check the
   # frontend on the branch with the pnpm its package.json names, and commit
   # the lockfile `pnpm install` rewrites when a patch changes dependencies:
   #   cd internal/frontend

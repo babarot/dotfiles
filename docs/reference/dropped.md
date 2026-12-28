@@ -1,4 +1,4 @@
-# Decisions
+# What was dropped
 
 What was tried or used here and dropped, and why, so it is not brought back by mistake. A dropped thing has no file left to carry a comment, which is why it is written here.
 

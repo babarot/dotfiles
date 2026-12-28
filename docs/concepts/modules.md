@@ -1,4 +1,4 @@
-# Modules
+# Modules and my.* options
 
 The home-manager modules in [nix/home-manager/](../../nix/home-manager/) define a few options of their own under `my.*`. They are what lets a tool file in `tools/` set its shell variables, aliases, plugins, skills and apps next to its package, as the [README](../../README.md#one-file-one-lifecycle) describes. This page lists each option and how it reaches the Mac.
 
@@ -70,7 +70,7 @@ On every switch, an activation script runs `herdr plugin link` on each store pat
 
 ## my.forkPatches
 
-[fork-patches.nix](../../nix/home-manager/fork-patches.nix). Packages built with local patches, by package name: the upstream source, the directory of patch files and the fork they are exported from. A tool's file declares its entry next to the package and applies the entry's `patches`; [.githooks/check-patches](../../.githooks/check-patches) reads the same entries to check the files against the fork's `patches` branch. How the patches are made and imported is in [maintenance.md](../guides/maintenance.md#patch-a-package-from-a-fork-branch).
+[fork-patches.nix](../../nix/home-manager/fork-patches.nix). Packages built with local patches, by package name: the upstream source, the directory of patch files and the fork they are exported from. A tool's file declares its entry next to the package and applies the entry's `patches`; [.githooks/check-patches](../../.githooks/check-patches) reads the same entries to check the files against the fork's `patches` branch. How the patches are made and imported is in [patch-package.md](../guides/patch-package.md#patch-a-package-from-a-fork-branch).
 
 ## my.herdrWorktreeStatus
 

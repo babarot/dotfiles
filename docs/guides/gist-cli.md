@@ -1,4 +1,4 @@
-# Write a command of your own in a gist
+# Write a command in a gist
 
 How to decide whether a command of your own may live in a gist, and how to write, test, install and change one so it works like the ones already there: [deadlink](https://gist.github.com/babarot/5a253e61a992d99a5a5834d092dd25cd), [repo-cleanup](https://gist.github.com/babarot/c2c3436e248b21ee3c542dc3b8ead46a) and [herdr-worktree-ctl](https://gist.github.com/babarot/d7b198c8e7f26189e46f80e46053ff29). Fetching a file from any git host in general is [install-from-git.md](./install-from-git.md); this page is about commands you write yourself.
 

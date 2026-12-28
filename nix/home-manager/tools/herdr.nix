@@ -18,7 +18,7 @@ let
   # Small patches on nixpkgs' herdr, one per change, applied in name order;
   # each patch's message says what it does. They are exported from a fork
   # branch on the tag nixpkgs builds, not edited here
-  # (docs/guides/maintenance.md). Patching loses the binary cache, so a herdr
+  # (docs/guides/patch-package.md). Patching loses the binary cache, so a herdr
   # or nixpkgs bump builds herdr locally (~9 min).
   #
   # Each patch also updates herdr's tests. nixpkgs leaves them off

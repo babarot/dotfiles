@@ -123,7 +123,7 @@ herdr server reload-config             # what prefix+ctrl+r does
 
 ## Patches
 
-Herdr is nixpkgs' build with these patches, one per change, applied in name order. Each patch file's message says what it does and why; they are commits on the `patches` branch of the fork [babarot/herdr](https://github.com/babarot/herdr), exported here with the import-fork-patches skill, never edited here. Making and carrying one is [maintenance.md](../guides/maintenance.md#patch-a-package-from-a-fork-branch); the build is in [herdr.nix](../../nix/home-manager/tools/herdr.nix). When a patch is added, changed or dropped, change its row here.
+Herdr is nixpkgs' build with these patches, one per change, applied in name order. Each patch file's message says what it does and why; they are commits on the `patches` branch of the fork [babarot/herdr](https://github.com/babarot/herdr), exported here with the import-fork-patches skill, never edited here. Making and carrying one is [patch-package.md](../guides/patch-package.md#patch-a-package-from-a-fork-branch); the build is in [herdr.nix](../../nix/home-manager/tools/herdr.nix). When a patch is added, changed or dropped, change its row here.
 
 | Patch | What changes |
 |---|---|

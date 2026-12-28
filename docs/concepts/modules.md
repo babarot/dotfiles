@@ -1,6 +1,6 @@
 # Modules and my.* options
 
-The home-manager modules in [nix/home-manager/](../../nix/home-manager/) define a few options of their own under `my.*`. They are what lets a tool file in `tools/` set its shell variables, aliases, plugins, skills and apps next to its package, as the [README](../../README.md#one-file-one-lifecycle) describes. This page lists each option and how it reaches the Mac.
+The home-manager modules in [nix/home-manager/](../../nix/home-manager/) define a few options of their own under `my.*`. They are what lets a tool file in `tools/` set its shell variables, aliases, plugins, skills and apps next to its package, as [where-things-go.md](../reference/where-things-go.md#one-file-one-lifecycle) describes. This page lists each option and how it reaches the Mac.
 
 ## Importing tools
 

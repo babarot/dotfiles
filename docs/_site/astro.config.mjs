@@ -43,6 +43,8 @@ export default defineConfig({
         EditLink: './src/components/Empty.astro',
         // Only the logo and the search; Starlight's switches are in Sidebar.astro.
         Header: './src/components/Header.astro',
+        // Starlight draws a hero on its 404 page; no page here has one of its own.
+        Hero: './src/components/NotFound.astro',
         // Narrow screens: no table of contents bar (as on minitube), and the
         // sidebar's own footer serves the menu too (Sidebar.astro).
         MobileTableOfContents: './src/components/Empty.astro',

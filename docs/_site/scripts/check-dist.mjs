@@ -96,6 +96,8 @@ const markup = [
 ];
 for (const m of markup) if (!sample.includes(m)) report('error', `the setup guide has no ${m}, which the site's styles or scripts count on`);
 
+if (!pages.get(`${base}404.html`)?.html.includes('dot-lost')) report('error', '404.html is not the one of components/NotFound.astro');
+
 let count = 0;
 for (const [from, { links }] of pages) {
   for (const link of links) {

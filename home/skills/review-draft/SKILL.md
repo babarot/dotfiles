@@ -1,6 +1,6 @@
 ---
 name: review-draft
-description: The confirm step before creating an issue or a PR. Shows the title and body beside the chat (leaf in a floating Rex block, else the content in the chat) and fixes them until they are approved; changes can be given in words, as inline comments in crit, or by rewriting the body in the user's own editor. Loaded from the confirm step of create-pr and create-issue (both the personal and the work ones). Not used on its own.
+description: The confirm step before creating an issue or a PR. Shows the title and body beside the chat (leaf in a floating Rex pane, else the content in the chat) and fixes them until they are approved; changes can be given in words, as inline comments in crit, or by rewriting the body in the user's own editor. Loaded from the confirm step of create-pr and create-issue (both the personal and the work ones). Not used on its own.
 allowed-tools: Read, Edit, Write, AskUserQuestion, Bash(echo:*), Bash(crit:*), Bash(herdr:*), Bash(rex:*), Bash(open:*), Bash(diff:*), Bash(cp:*), Bash(kill:*)
 metadata:
   category: repo
@@ -10,7 +10,7 @@ metadata:
 
 Show the content before an issue or a PR is created, and get it approved. This skill decides only how to show it and how to fix it. What to create, what goes in the table and the options for creating are up to the calling skill.
 
-A body pasted in the chat can be pushed off the screen by the AskUserQuestion dialog that follows, and the output of a command (`cat` and the like) is not shown to the user. So the body is shown beside the chat with Show a Markdown file, and the chat gets only the gist. In Rex it opens in a floating block that does not take the focus and can be scrolled while the dialog is up; elsewhere its content is written in the chat message.
+A body pasted in the chat can be pushed off the screen by the AskUserQuestion dialog that follows, and the output of a command (`cat` and the like) is not shown to the user. So the body is shown beside the chat with Show a Markdown file, and the chat gets only the gist. In Rex it opens in a floating pane that does not take the focus and can be scrolled while the dialog is up; elsewhere its content is written in the chat message.
 
 Write what you show the user (the gist, questions, reports) in the language of the conversation.
 
@@ -34,7 +34,7 @@ This skill names terminal operations (show a Markdown file, show a Markdown file
 
 ## Step 1: Show the preview
 
-Make `$dir/run` (`mkdir "$dir/run"`), then show `$dir/preview.md` with Show a Markdown file, its views file `$dir/run/views`. Which way it is shown (leaf in a floating Rex block, the content in the chat) is up to the rules; this skill does not pick one.
+Make `$dir/run` (`mkdir "$dir/run"`), then show `$dir/preview.md` with Show a Markdown file, its views file `$dir/run/views`. Which way it is shown (leaf in a floating Rex pane, the content in the chat) is up to the rules; this skill does not pick one.
 
 ## Step 2: Ask
 
@@ -103,7 +103,7 @@ for f in "$dir"/orig/body*.md; do diff -u "$f" "$dir/${f##*/}"; done
 
 Once the answer is to create or to cancel, close the preview and stop crit before creating, right after the answer to the question. Do it on a failure halfway too. When crit was not used, ignore a failure of `crit stop`.
 
-1. Close the Markdown views of `$dir/run/views`: the leaf block, or whatever was opened.
+1. Close the Markdown views of `$dir/run/views`: the leaf pane, or whatever was opened.
 2. Stop crit:
 
 ```bash

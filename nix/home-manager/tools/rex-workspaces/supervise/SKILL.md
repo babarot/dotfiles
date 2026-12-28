@@ -341,7 +341,7 @@ Where the user is asked:
 
 ### The run at a glance: index.md
 
-One view stays open beside the chat from the start of the run to its end, and only one: the user moves and folds it, and a second block would lie elsewhere. It shows `view.md` in the scratchpad, which holds a copy of `index.md`, or of the question while one is open. The user may run several supervisions, so `index.md` says first what this one is.
+One view stays open beside the chat from the start of the run to its end, and only one: the user moves and folds it, and a second pane would lie elsewhere. It shows `view.md` in the scratchpad, which holds a copy of `index.md`, or of the question while one is open. The user may run several supervisions, so `index.md` says first what this one is.
 
 The supervisor writes `index.src.md`, and `overview.sh` in this skill's directory makes `index.md` from it: `{{state:<n>}}` becomes the line that worker n wrote last, with its time, and `{{updated}}` the time of the last change.
 

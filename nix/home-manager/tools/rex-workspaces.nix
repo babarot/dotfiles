@@ -42,7 +42,7 @@ in
   home.file.".claude/rules/rex-workspaces.md".text = ''
     # How the user works in Rex
 
-    The user's work is done in Rex, Superlogical's terminal and multiplexer (the rex skill has its CLI's guide), laid out by the rex-workspaces plugin. The Rex CLI calls a tab a window and a pane a block.
+    The user's work is done in Rex, Superlogical's terminal and multiplexer (the rex skill has its CLI's guide), laid out by the rex-workspaces plugin. The Rex CLI calls a tab a window and a pane a block. Write tab and pane in prose; window and block only in commands, their output and IDs.
 
     - A Rex session is one repository, named `owner/repo`, and stays open. Its first tab is a shell in the main checkout, for pulling and landing.
     - Every other tab is one piece of work, in a Git worktree of its own at `~/.rex/worktrees/<owner>/<repo>/<id>`, on a branch named after the ID. The tab's name says what the work is. Its panes, as `~/.config/rex/init.lua` lays them out, are an agent (Claude Code), the agent's diff and a shell.

@@ -1,6 +1,6 @@
 ---
 name: show-markdown
-description: Show a Markdown file, or something from the conversation (a translation, a draft, a table, a diagram), beside the chat for the user to read, keep it up to date while it is fixed, and close it when they are done. Where it opens is left to the terminal's rules (leaf in a floating Rex block, else the content in the chat), unless the user names the browser. Use when the user asks to see something that way ("floating block で見せて", "leaf で見せて", "プレビューして", "横に出して", "ブラウザで見せて", "show it beside the chat"). Not for the confirm step before creating an issue or a PR, which is review-draft.
+description: Show a Markdown file, or something from the conversation (a translation, a draft, a table, a diagram), beside the chat for the user to read, keep it up to date while it is fixed, and close it when they are done. Where it opens is left to the terminal's rules (leaf in a floating Rex pane, else the content in the chat), unless the user names the browser. Use when the user asks to see something that way ("floating pane で見せて", "floating block で見せて", "leaf で見せて", "プレビューして", "横に出して", "ブラウザで見せて", "show it beside the chat"). Not for the confirm step before creating an issue or a PR, which is review-draft.
 allowed-tools: Read, Write, Edit, Bash(mkdir:*), Bash(rex:*), Bash(kill:*), Bash(awk:*), Bash(grep:*), Bash(mv:*), Bash(rm:*)
 metadata:
   category: explain
@@ -23,7 +23,7 @@ Make a directory for this view: `dir=$(mktemp -d)`. Its views file is `$dir/view
 - When what is to be shown is a Markdown file already, show that file; do not copy it.
 - Otherwise write it to `$dir/preview.md`.
 
-Write exactly what was asked for, and nothing else. A request to show something "the way review-draft does" or "in a floating block" is about how it is shown, not about what is in it.
+Write exactly what was asked for, and nothing else. A request to show something "the way review-draft does" or "in a floating pane" is about how it is shown, not about what is in it.
 
 - Do not restructure it, and do not add what was not asked for (a table of what it is about, a diff, the original beside a translation).
 - Do not shorten it. Code blocks, commands and templates go in whole, never as "same as the original" or "omitted".

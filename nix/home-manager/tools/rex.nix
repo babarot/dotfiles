@@ -50,8 +50,8 @@ let
   jq = lib.getExe pkgs.jq;
 
   # The reader Show a Markdown file in the rule below runs in a floating
-  # block: DeepanshuMishraa/leaf (flake input leaf-reader). It draws in the
-  # terminal's own colors, reflows when the block's width changes and
+  # pane: DeepanshuMishraa/leaf (flake input leaf-reader). It draws in the
+  # terminal's own colors, reflows when the pane's width changes and
   # reloads when the file is saved, so a draft fixed after review shows
   # without reopening. Run by store path only: its command is also named
   # leaf, like RivoLink/leaf from leaf.nix.
@@ -141,11 +141,11 @@ in
 
     ## Show a Markdown file
 
-    Taken by Rex even inside Herdr, as Show the user is. Open a floating block at the top right of this pane's window that shows the file with leaf, and append `leaf <block id>` to the views file. It floats so that the window's layout stays as it is. The block takes the wheel and keys of its own, so the user can scroll it while a question from Claude is open; it does not take the focus.
+    Taken by Rex even inside Herdr, as Show the user is. Open a floating pane at the top right of this pane's tab that shows the file with leaf, and append `leaf <block id>` to the views file. It floats so that the tab's layout stays as it is. The pane takes the wheel and keys of its own, so the user can scroll it while a question from Claude is open; it does not take the focus.
 
-    Calling it again for the same views file opens no second block: when its `leaf` line names a block that is still open, that block is kept, since leaf follows edits. A line whose block the user closed is dropped, and a new block is opened.
+    Calling it again for the same views file opens no second pane: when its `leaf` line names a pane that is still open, that pane is kept, since leaf follows edits. A line whose pane the user closed is dropped, and a new pane is opened.
 
-    `rex split` cannot create a floating block, so split one first and then float it with `session.float_block`, which keeps it in this pane's window:
+    `rex split` cannot create a floating pane, so split one first and then float it with `session.float_block`, which keeps it in this pane's tab:
 
     ```sh
     views="<views file>"
@@ -168,7 +168,7 @@ in
 
     ## Close the Markdown views
 
-    For a `leaf` line: `rex block close <block id>`. A block the user already closed is gone; ignore that error.
+    For a `leaf` line: `rex block close <block id>`. A pane the user already closed is gone; ignore that error.
 
     ## Open in a new tab
 

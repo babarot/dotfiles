@@ -1,6 +1,8 @@
 ---
 name: design-doc
 description: Write a design doc for other people to review from the design in a gist-plan plan, in Notion. The doc carries the gist of the design and is thick only on its core; the plan keeps the details, and reviewers' questions are answered from it. The outline is shown to the user before anything is written, figures go in as Mermaid or as PNG screenshots of local HTML, and the doc never links to or mentions the plan. Use when the user asks to turn a gist-plan plan (a Gist or a local plan) into a design doc ("Gist を元に design doc を書いて", "Notion に設計書を起こして", "要旨で design doc にして"), or to bring an existing one up to date with the plan. Not for the plan itself (gist-plan), or for a page that teaches the user (teach-me).
+metadata:
+  category: plan
 ---
 
 # design-doc

@@ -2,6 +2,8 @@
 name: handoff
 description: Write a copy-pasteable prompt that hands this session over to another agent, with a summary and this session's ID so the next agent can read the full transcript when it needs detail.
 disable-model-invocation: true
+metadata:
+  category: agents
 ---
 
 # handoff

@@ -3,6 +3,8 @@ name: crons
 description: List this session's cron jobs (made with CronCreate, /loop or /wait), and stop the ones named by ID. Use for "/crons", "cron 一覧", "cron 止めて".
 allowed-tools: CronList, CronDelete
 argument-hint: "[delete <job-id>... | delete all]"
+metadata:
+  category: track
 ---
 
 # crons

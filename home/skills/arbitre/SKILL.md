@@ -2,6 +2,8 @@
 name: arbitre
 description: Check GitHub Actions workflows, composite actions and dependabot.yml with arbitre, and fix the findings when asked. arbitre (formerly jactionlint) is a fork of actionlint that adds the zizmor audits (script injection, token permissions, cache poisoning, credentials left in the checkout) and policy rules (SHA pins, permissions, timeouts), so it replaces running actionlint and ghalint. Use after changing a workflow and before pushing, e.g. "arbitre して", "jactionlint して", "actions を lint して".
 allowed-tools: Bash(mise x *), Bash(nix run *), Bash(gh api *), Bash(git *), Glob, Read, Edit
+metadata:
+  category: repo
 ---
 
 # arbitre

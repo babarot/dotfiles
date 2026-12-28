@@ -3,6 +3,8 @@ name: wait
 description: Wait until something reaches a state, then report it. Until a PR can be merged, until a comment asks for a change, until a Datadog monitor recovers, and so on. At registration the natural-language condition becomes a wait spec that the user confirms; at run time a program judges it as met, unmet or unknown. Use for "〜になったら教えて", "〜まで待って", "〜を見張って", /wait list, /wait stop and /wait resume.
 allowed-tools: Bash, Write, Read, CronCreate, CronList, CronDelete, AskUserQuestion
 argument-hint: "[what to wait for | list | stop <id> | resume <id>]"
+metadata:
+  category: track
 ---
 
 # wait

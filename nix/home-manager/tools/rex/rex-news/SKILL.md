@@ -2,6 +2,8 @@
 name: rex-news
 description: Follow Rex's changelog and its docs, and explain in an HTML page what is new since the last time or since a version - what was released, which docs pages were added or rewritten, what it lets the user do, and whether the Rex installed here has it yet. Also explains one new Rex feature in depth from the same sources. Use when the user asks what is new in Rex ("rex の最新情報を教えて", "rex の changelog を追って", "rex の新機能を解説して", "rex の 1.0.1 からの差分を解説して", "rex のドキュメントで更新されたところは？", "rex のカスタムブロックって何ができるようになった？"). Not for operating Rex (rex), or for the state of a piece of work (catch-up).
 argument-hint: "[topic, or since VERSION|YYYY-MM-DD]"
+metadata:
+  category: track
 ---
 
 # rex-news

@@ -2,7 +2,7 @@
   "name": "dotfiles-docs",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@12.9.0",
+  "packageManager": "pnpm@12.30.1",
   "engines": {
     "node": ">=24"
   },

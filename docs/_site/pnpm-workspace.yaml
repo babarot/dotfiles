@@ -1,3 +1,9 @@
 onlyBuiltDependencies:
   - esbuild
   - sharp
+# SVGO 4.1.0, which Astro brings, asks for css-select 6 and css-what 7. These
+# and the domutils of css-select 6 have known vulnerabilities, fixed only in
+# the next major versions. Drop this once SVGO asks for them itself.
+overrides:
+  svgo>css-select: ^7.0.0
+  svgo>css-what: ^8.1.0

@@ -1,6 +1,6 @@
 ---
 name: land
-description: Commit this session's work in a git worktree and land it in main without a PR (rebase, then fast-forward main in the main worktree), pushing only when asked. Use when the user says to land, bring the branch into main, or "land and push" in a repository whose worktree branches go straight into main, such as dotfiles. Not for repositories that take PRs.
+description: Commit this session's work in a git worktree and land it in main without a PR (rebase, then fast-forward main in the main worktree), pushing only when asked. Use when the user says to land, bring the branch into main, or "land and push" in a repository whose worktree branches go straight into main, such as dotfiles. Not for repositories that take PRs, or for the other way round, bringing main into the branch (pull-main).
 metadata:
   category: repo
 ---

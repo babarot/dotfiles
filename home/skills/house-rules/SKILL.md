@@ -50,7 +50,7 @@ Permission is not among them. Nothing here or in `01-house-rules.md` allows a pu
 | Until v0.1.0 | No PRs for our own changes. Commits that passed the tests and the review are landed in main and pushed. The release PR of tagpr stays unmerged |
 | From v0.1.0 on | Every change is a PR, which the user merges. Its title becomes a line of `CHANGELOG.md`, so write it for the people who use the product, and give it a `kind/` label; `changelog/skip` when it does not concern them |
 
-Never force-push, rewrite what was pushed, or skip hooks (`--no-verify`). Rebasing commits that are not pushed yet, as `git sync` and `git land` do, is fine.
+Never force-push, rewrite what was pushed, or skip hooks (`--no-verify`). Rebasing commits that are not pushed yet, as `git pull-main` and `git land` do, is fine.
 
 ### Commit and land
 
@@ -61,7 +61,7 @@ Never force-push, rewrite what was pushed, or skip hooks (`--no-verify`). Rebasi
 5. Run the check below on every commit that will be pushed.
 6. Land and push, one piece of work at a time. In a supervision the supervisor does this, as supervise says, and the worker stops after step 5. Otherwise:
    - `git fetch origin`, then look at `git log origin/main..main`. A commit there that is not from this work was left unpushed by someone: stop and ask.
-   - `git sync`. If that changed the commits, run the tests again; if it had conflicts, have the result reviewed again. Note the commit that is now tested and reviewed, and keep it noted until the push.
+   - `git pull-main`. If that changed the commits, run the tests again; if it had conflicts, have the result reviewed again. Note the commit that is now tested and reviewed, and keep it noted until the push.
    - `git land`, without `--push`: with it, main is pushed right after the rebase, before anyone can look.
    - If main's head is the commit you noted, push it: `git push origin <sha>:refs/heads/main`. With the SHA in a variable, write `"${SHA}:refs/heads/main"`: zsh reads the `:r` of `$SHA:refs` as a modifier, even inside quotes.
    - If it is another one, main moved meanwhile and nothing has tested the result. Look at `git log origin/main..main` again, and stop at a commit that is not from this work. Compare with `git range-diff $(git merge-base <noted> origin/main)..<noted> origin/main..main`: a line without `=` needs a new review. Then run the tests and the check on the new head, and push it by its SHA.

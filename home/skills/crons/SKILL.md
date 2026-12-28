@@ -4,7 +4,7 @@ description: List this session's cron jobs (made with CronCreate, /loop or /wait
 allowed-tools: CronList, CronDelete
 argument-hint: "[delete <job-id>... | delete all]"
 metadata:
-  category: status
+  category: track
 ---
 
 # crons

@@ -2,7 +2,7 @@
 name: catch-up
 description: Find out where a piece of work stands now, after time has passed or others have moved it (merges, releases, CI runs, reviews, comments, changes by other teams), say what changed since it was last checked, look into anything unexpected, and report in one fixed shape that ends with what can be moved now. Also for an issue or PR the session has not looked at before. Use when the user asks for the latest state or where things are ("最新状況をキャッチして", "現在地を取得して", "キャッチアップして", "あれから数日経ちました。今の状況は？", "いくつかマージが進んだので最新状況を見て", "今なにか進められることある？", "この issue の最新状況も見て"). Not for learning an unfamiliar topic in depth (teach-me), or for checking what a session leaves behind before closing it (anything-else).
 metadata:
-  category: status
+  category: track
 ---
 
 # catch-up

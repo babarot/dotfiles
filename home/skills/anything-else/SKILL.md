@@ -2,7 +2,7 @@
 name: anything-else
 description: "Check, before the user closes a session, what is left of it: things still running or half done, follow-ups, and above all what Claude proposed or asked earlier that never got an answer and is now buried in the chat, read from the whole transcript including what compaction dropped. Use when the user asks whether anything is left or whether the session can be closed (\"このセッションでやることはもう無い？\", \"他にやることある？\", \"閉じても問題ない？\", \"やり残しない？\")."
 metadata:
-  category: status
+  category: track
 ---
 
 # anything-else

@@ -4,7 +4,7 @@ description: Wait until something reaches a state, then report it. Until a PR ca
 allowed-tools: Bash, Write, Read, CronCreate, CronList, CronDelete, AskUserQuestion
 argument-hint: "[what to wait for | list | stop <id> | resume <id>]"
 metadata:
-  category: status
+  category: track
 ---
 
 # wait

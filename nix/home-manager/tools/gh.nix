@@ -20,6 +20,18 @@ let
     cargoHash = "sha256-rCIpKXfwin0p1zT+N3ZfPdNhzPIa2112rEJs7pZc4XE=";
     inherit (config.my.forkPatches.gh-news) patches;
   };
+
+  # gh-markdown-preview runs `open` by name and does not read BROWSER, so it
+  # is given an `open` of its own, on its PATH alone, that does: in a Rex pane
+  # the page then opens where the user is looking (rex.nix sets BROWSER).
+  # Without BROWSER it is macOS's open, as before.
+  open-browser = pkgs.writeShellScriptBin "open" ''
+    exec "''${BROWSER:-/usr/bin/open}" "$@"
+  '';
+  gh-md = pkgs.runCommand "gh-md" { nativeBuildInputs = [ pkgs.makeWrapper ]; } ''
+    makeWrapper ${pkgs.gh-markdown-preview}/bin/gh-markdown-preview $out/bin/gh-md \
+      --prefix PATH : ${open-browser}/bin
+  '';
 in
 {
   home.packages = [
@@ -45,7 +57,7 @@ in
   xdg.dataFile = {
     "gh/extensions/gh-dash/gh-dash".source = "${pkgs.gh-dash}/bin/gh-dash";
     "gh/extensions/gh-infra/gh-infra".source = "${babarot.gh-infra}/bin/gh-infra";
-    "gh/extensions/gh-md/gh-md".source = "${pkgs.gh-markdown-preview}/bin/gh-markdown-preview";
+    "gh/extensions/gh-md/gh-md".source = "${gh-md}/bin/gh-md";
     "gh/extensions/gh-news/gh-news".source = "${gh-news}/bin/gh-news";
   };
 }

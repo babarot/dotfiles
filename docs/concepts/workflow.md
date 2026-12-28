@@ -46,6 +46,8 @@ Changes here usually go to main without a PR. A worktree branch lands in main wi
 
 The [/land](../../home/skills/land/SKILL.md) skill has the agent commit its session's work and run `git land`, pushing only when a push is asked for in that request. The repo's pre-commit and pre-push hooks run as usual; the skill never skips them with `--no-verify`.
 
+The other way round, `git pull-main` brings what others merged or landed in main into the worktree branch: it fetches main, fast-forwards it in the main worktree and rebases the branch onto it, without pushing. It works in repositories that take PRs too. The [/pull-main](../../home/skills/pull-main/SKILL.md) skill has the agent run it, resolve conflicts and say what came in.
+
 To continue the work in another session, [/handoff](../../home/skills/handoff/SKILL.md) writes a prompt for the next agent. It runs only when invoked. Before closing a session, [anything-else](../../home/skills/anything-else/SKILL.md) reads the whole transcript, compacted parts included, for proposals left unanswered and work left behind.
 
 ## The other Mac

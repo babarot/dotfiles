@@ -42,13 +42,27 @@ Rex reads keys and actions from the `init.lua` of the Mac whose app is in use, n
 
 ## Landing
 
-Changes here usually go to main without a PR. A worktree branch lands in main with `git land`, an alias in [.gitconfig](../../home/.gitconfig): it rebases the branch onto main and fast-forwards main in the main worktree, since git will not move a branch checked out elsewhere. It stays local unless given `--push` (`-p`).
+Most changes here go to main without a PR ([which ones](#land-or-pr)). A worktree branch lands in main with `git land`, an alias in [.gitconfig](../../home/.gitconfig): it rebases the branch onto main and fast-forwards main in the main worktree, since git will not move a branch checked out elsewhere. It stays local unless given `--push` (`-p`).
 
 The [/land](../../home/skills/land/SKILL.md) skill has the agent commit its session's work and run `git land`, pushing only when a push is asked for in that request. The repo's pre-commit and pre-push hooks run as usual; the skill never skips them with `--no-verify`.
 
 The other way round, `git pull-main` brings what others merged or landed in main into the worktree branch: it fetches main, fast-forwards it in the main worktree and rebases the branch onto it, without pushing. It works in repositories that take PRs too. The [/pull-main](../../home/skills/pull-main/SKILL.md) skill has the agent run it, resolve conflicts and say what came in.
 
 To continue the work in another session, [/handoff](../../home/skills/handoff/SKILL.md) writes a prompt for the next agent. It runs only when invoked. Before closing a session, [anything-else](../../home/skills/anything-else/SKILL.md) reads the whole transcript, compacted parts included, for proposals left unanswered and work left behind.
+
+## Land or PR
+
+A PR here is not for approval, since nobody else reviews it. It is the record of a decision: what changed, why, and what was considered, in one place that can be found and linked to later. So the question is whether the change decides something, not how large it is.
+
+| | Land | PR |
+|---|---|---|
+| What it is | The change says it all; a commit message is enough | Later work has to follow it, or someone will ask why it is like this |
+| Examples | Add, update or remove a tool; change a setting or a key; fix a bug; refine a skill or a doc | Bring in a way of working; change the structure of the repository, the docs or the configuration; add a rule or a check |
+| From the history | `Add macmon`, `Open a floating pane in Rex with cmd+j` | [#13](https://github.com/babarot/dotfiles/pull/13) made Rex the main terminal, [#21](https://github.com/babarot/dotfiles/pull/21) reorganized the docs, [#23](https://github.com/babarot/dotfiles/pull/23) added a check of the skills' frontmatter |
+
+- A tool that changes how the work is done, such as a new main terminal, is a PR, though it is also a tool being added.
+- When it is not clear, ask whether the reason is worth reading in half a year. If a commit message holds it, land.
+- The history does not follow this throughout: some skills that brought in a way of working were landed, and a few small fixes were PRs.
 
 ## The other Mac
 

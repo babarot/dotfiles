@@ -1,5 +1,6 @@
 #!/bin/sh
-# Stops a commit that leaks a secret or skips `nix fmt`. ~/.gitconfig
+# Stops a commit that leaks a secret, breaks the policy on the skills'
+# frontmatter or skips `nix fmt`. ~/.gitconfig
 # turns it on for this repo (home/.config/git/dotfiles-repo.gitconfig);
 # the relative hooksPath makes every worktree run its own copy.
 set -eu
@@ -14,6 +15,19 @@ fi
 if [ -n "$(git diff --cached --name-only -- 'nix/home-manager/tools/*/*.patch')" ]; then
   if ! "$(dirname "$0")/check-patches"; then
     echo "pre-commit: patch files differ from the fork's patches branch; see above" >&2
+    exit 1
+  fi
+fi
+
+# The frontmatter of the skills, as staged: regomark reads files, so they
+# are copied out of the index first.
+if [ -n "$(git diff --cached --name-only -- '*/SKILL.md' nix/skills-policy)" ]; then
+  staged=$(mktemp -d)
+  trap 'rm -rf "$staged"' EXIT
+  git ls-files -z -- 'home/skills/*/SKILL.md' 'nix/home-manager/tools/*/SKILL.md' '.claude/skills/*/SKILL.md' nix/skills-policy |
+    git checkout-index -z --stdin --prefix="$staged/"
+  if ! nix --no-warn-dirty shell --inputs-from . babarot#regomark -c "$staged/nix/skills-policy/check.sh" "$staged"; then
+    echo "pre-commit: a skill's frontmatter breaks nix/skills-policy; see above" >&2
     exit 1
   fi
 fi

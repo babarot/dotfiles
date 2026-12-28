@@ -15,6 +15,7 @@ on:
       - 'flake.lock'
       - 'nix/**'
       - 'home/skills/**' # nix/home-manager/skills.nix reads the directory
+      - '.claude/skills/**' # nix/skills-policy checks these too
       - '**.sh' # shfmt in nix flake check
       - '**.bash'
       - '.github/workflows/nix.yaml'

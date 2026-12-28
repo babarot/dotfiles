@@ -9,6 +9,7 @@ categories := {
 	"explain", # write or show something to be read
 	"plan", # design work before it starts
 	"repo", # keep a repository in order and land changes in it
+	"research", # find and read sources
 	"track", # follow progress and changes
 }
 

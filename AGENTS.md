@@ -11,9 +11,11 @@ babarot's macOS environment, shared by two Macs through one Nix flake (nix-darwi
   - `scutil --get LocalHostName` tells which one you are on; it is also how `darwin-rebuild` picks the configuration.
   - Anything not in a host file applies to both Macs.
   - A change for the other Mac is made and pushed from where you are, then pulled and applied on that Mac by an agent session there.
-- Changes go to main directly, not through a PR.
+- Most changes land in main directly; one that decides how things are done here goes through a PR.
   - Work is done in a git worktree and landed in main with `git land` (`--push` to push), which the `/land` skill wraps.
-  - Open a PR only when the user asks for one. Land or push only when the user asks.
+  - Land: adding, updating or removing a tool, changing a setting, fixing or refining what is there.
+  - PR: a new way of working, a change of structure, a rule or check that later work has to follow. More in [workflow.md](./docs/concepts/workflow.md#land-or-pr).
+  - Land, push or open a PR only when the user asks. When the work is done, say which of the two fits; what the user says wins.
 - This repository is public.
   - Never commit credentials, tokens, or internal names from work (company, org, internal hosts or repos).
 

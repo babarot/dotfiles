@@ -145,7 +145,14 @@ Always asked separately, whatever was agreed:
 - A release (a tagpr PR, a tag)
 - Anything in someone else's repository
 
-After the agreement, write into the plan (a file of its own, `50-supervision.md`): this session's ID and name, the rules for each repository, the units with what each waits for, and a table of who does what (unit, repository, tab with its `session_id` and `window_id`, worktree, design file, state). Approvals have a section of their own: for each question, the question in full, the answer as given, the date, the session ID; and what the proposal settled without a question, as it was shown. One given later is written there in the same form. The table and the rules are your summary and approve nothing. The agreement covers these units. Splitting one further is fine; work outside them is a new question.
+After the agreement, write into the plan (a file of its own, `50-supervision.md`): this session's ID and name, the rules for each repository, the units with what each waits for, and a table of who does what (unit, repository, tab with its `session_id` and `window_id`, worktree, design file, state). Approvals have a section of their own: for each question, the question in full, the answer as given, the date, the session ID; and what the proposal settled without a question, as it was shown. One given later is written there in the same form. The table and the rules are your summary and approve nothing. The agreement covers these units. Splitting one further is fine; work outside them is a new question, unless the user asked for it.
+
+When the user asks for a worker during the run ("〜するワーカーを作って"), that is a new unit, and the request is the approval to open it: do not propose it or ask again.
+
+- Give it the next ID and a name (step 2), and hand it over as step 4 says, the watch over the workers included. When five are running, or it has to wait for another unit, put it in the table and say what it waits for.
+- When it takes over work of a running unit, or touches the same files, tell that worker first.
+- The answers on reviews, pushing and merging hold for it too, in a repository they cover. For another repository, do step 1 and ask what is still open of the second dialog.
+- Write the user's words into the approvals, and tell them the tab, what it will do and what it waits for.
 
 ## 4. Hand over a unit
 
@@ -328,7 +335,7 @@ Where the user is asked:
 - One dialog at a time. First answer every report that has arrived, merge what can be merged and hand over what can start, and only then open it.
 
 - Report when something changed for them: a unit merged, a question, a tab that waits for them, a problem. In the chat, write only what changed and what it means for them; where everything stands is in `index.md`, not in a table in the chat. Not every message between sessions.
-- When a unit is added, split, dropped or renamed, say which rows changed and why. IDs go as step 2 says. Work outside the agreement is asked first (step 3).
+- When a unit is added, split, dropped or renamed, say which rows changed and why. IDs go as step 2 says. Work outside the agreement that the user did not ask for is asked first (step 3).
 - Say what they will notice in use, not only what the code does.
 - A change to the way of working: write it in the plan with the date, and send it to every running worker it concerns.
 

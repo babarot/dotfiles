@@ -1,0 +1,329 @@
+/* Starlight's own markup, fitted to this site: the class names here are its, and
+   an update of it can change them (scripts/check-dist.mjs checks they exist). */
+
+/* ===== Layout on wide screens =====
+   Starlight's header becomes the top of the sidebar: the site title over the
+   search, and the pages below. Its switches move to the sidebar's end
+   (Sidebar.astro). */
+
+@media (min-width: 50rem) {
+  :root,
+  :root[data-theme='light'] {
+    --sl-nav-height: 0rem;
+    --dot-head-height: 8.5rem;
+  }
+
+  header.header {
+    width: var(--sl-sidebar-width);
+    height: var(--dot-head-height);
+    padding: 2.5rem 1.5rem 0 2.5rem;
+    border: 0;
+    background: var(--dot-bg);
+  }
+
+  /* The search button runs the sidebar's width, as a pill. */
+  header site-search > button {
+    width: 100%;
+    max-width: none;
+    height: 2.5rem;
+    border: 1px solid var(--dot-line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--dot-ink-3);
+  }
+
+  /* The shortcut as plain letters, not a key cap */
+  header site-search > button > kbd {
+    background: transparent;
+  }
+
+  .sidebar-pane {
+    inset-block-start: var(--dot-head-height);
+    border-inline-end: 0;
+    scrollbar-width: none;
+  }
+
+  .sidebar-content {
+    padding: 1.5rem 1.5rem 0 2.5rem;
+  }
+
+  .main-frame .content-panel:first-child {
+    padding-top: 4.5rem;
+  }
+}
+
+.main-frame .content-panel + .content-panel {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.main-frame .content-panel:last-child {
+  padding-bottom: 10rem;
+}
+
+/* ===== Sidebar =====
+   After minitube: a group's name is small and faint and always there; its
+   sections fold, and the one of the current page is open, its pages along a
+   thin line. The current page is bold, not colored. */
+
+.sidebar-content,
+.dot-menu-list a,
+.dot-menu-list .large {
+  font-size: 0.875rem;
+  color: var(--dot-ink-2);
+}
+
+.dot-menu-list a {
+  padding-block: 0.25rem;
+  padding-inline: 0;
+  border-radius: 0;
+}
+
+.dot-menu-list a:hover,
+.dot-menu-list a:focus-visible {
+  color: var(--dot-ink);
+  background: none;
+}
+
+.dot-menu-list [aria-current='page'],
+.dot-menu-list [aria-current='page']:hover,
+.dot-menu-list [aria-current='page']:focus {
+  font-weight: 700;
+  color: var(--dot-ink);
+  background: none;
+}
+
+.sidebar-content li + li,
+.sidebar-content details > ul {
+  margin-top: 0.125rem;
+}
+
+.sidebar-content .top-level > li + li {
+  margin-top: 1.75rem;
+}
+
+.sidebar-content summary {
+  padding-block: 0.25rem;
+  padding-inline: 0;
+}
+
+.sidebar-content li li {
+  margin-inline-start: 0;
+  padding-inline-start: 0;
+  border-inline-start: 0;
+}
+
+/* A group */
+.sidebar-content .top-level > li > details > summary {
+  pointer-events: none;
+}
+
+.sidebar-content .top-level > li > details > summary .caret {
+  display: none;
+}
+
+.sidebar-content .top-level > li > details > summary .large {
+  font-size: 0.78125rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--dot-ink-3);
+}
+
+/* A section */
+.sidebar-content details details > summary .large {
+  font-weight: 500;
+  color: var(--dot-ink-2);
+}
+
+.sidebar-content details details > summary:hover .large {
+  color: var(--dot-ink);
+}
+
+.sidebar-content details details > summary .caret {
+  width: 1rem;
+  height: 1rem;
+  color: var(--dot-ink-3);
+  opacity: 0.7;
+}
+
+.sidebar-content details details > summary:hover .caret {
+  opacity: 1;
+}
+
+.sidebar-content details details > ul {
+  padding-inline-start: 0.875rem;
+  border-inline-start: 1px solid var(--dot-line);
+}
+
+/* ===== Table of contents =====
+   A narrow column on the right with one flat level of headings, each with
+   its own piece of the line on its left; the heading being read is drawn
+   darker (TableOfContents.astro). */
+
+@media (min-width: 72rem) {
+  .right-sidebar-container {
+    width: calc(var(--dot-toc-width) + 2.5rem);
+  }
+
+  .right-sidebar {
+    border-inline-start: 0;
+  }
+
+  [data-has-sidebar][data-has-toc] .main-pane {
+    --sl-content-margin-inline: auto;
+    width: calc(100% - var(--dot-toc-width) - 2.5rem);
+  }
+
+  .right-sidebar-panel {
+    padding: 4.5rem 2.5rem 0 0;
+  }
+
+  .right-sidebar-panel .sl-container {
+    width: var(--dot-toc-width);
+    max-width: none;
+  }
+}
+
+/* ===== Narrow screens =====
+   As on minitube: the top of the page holds only the wordmark and scrolls
+   away with it; the menu button stays, floating at the top right. The menu
+   covers the screen and slides in from the right, its wordmark and close
+   button standing where the page's wordmark and menu button are
+   (Sidebar.astro). No table of contents bar: the headings are in the page. */
+
+@media (width < 50rem) {
+  :root,
+  :root[data-theme='light'] {
+    --sl-nav-height: 6.25rem;
+    --dot-menu-ease: cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  header.header {
+    position: absolute;
+    padding: 0 1.5rem;
+    border: 0;
+    background: transparent;
+  }
+
+  /* Search lives in the menu; the header's dialog stays for it to open. */
+  header site-search > button[data-open-modal] {
+    display: none;
+  }
+
+  /* The menu: transparent itself, with its background drawn by ::before so
+     the background and the pages slide in together while the top row (the
+     wordmark and the close button) stays put. display and overlay are
+     transitioned so the menu stays drawn while it slides out. */
+  .sidebar-pane {
+    inset-block: 0;
+    background: transparent;
+    overflow-x: hidden;
+    scrollbar-gutter: auto;
+    transition:
+      display 0.32s allow-discrete,
+      overlay 0.32s allow-discrete;
+  }
+
+  .sidebar-pane::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: var(--dot-bg);
+  }
+
+  .sidebar-pane::before,
+  .sidebar-content > :not(.dot-menu-head) {
+    transition: transform 0.32s var(--dot-menu-ease);
+  }
+
+  .sidebar-pane:not(:popover-open)::before,
+  .sidebar-pane:not(:popover-open) .sidebar-content > :not(.dot-menu-head) {
+    transform: translateX(100%);
+  }
+
+  @starting-style {
+    .sidebar-pane:popover-open::before,
+    .sidebar-pane:popover-open .sidebar-content > :not(.dot-menu-head) {
+      transform: translateX(100%);
+    }
+  }
+
+  .sidebar-content {
+    padding: 0 1.5rem;
+    gap: 0;
+  }
+
+  /* The text runs 24px from the edges, in line with the logo. */
+  :root,
+  :root[data-theme='light'] {
+    --sl-content-pad-x: 1.5rem;
+  }
+
+  /* The sections and the pages in bigger rows to tap. */
+  .sidebar-content details details > summary {
+    padding-block: 0.4375rem;
+  }
+
+  .sidebar-content details details > summary .large {
+    font-size: 0.9375rem;
+  }
+
+  .dot-menu-list a,
+  .dot-menu-list a .large {
+    font-size: 0.9375rem;
+  }
+
+  .dot-menu-list a {
+    padding-block: 0.4375rem;
+  }
+
+  .dot-menu-list [aria-current='page'] {
+    font-weight: 600;
+  }
+
+  .main-frame .content-panel:first-child {
+    padding-top: 0.5rem;
+  }
+
+}
+
+/* ===== Search =====
+   The dialog in the site's greys: a round field, results in rounded boxes
+   on the page's background. */
+
+site-search dialog {
+  border-color: var(--dot-line);
+  background: var(--dot-bg);
+}
+
+#starlight__search {
+  --pagefind-ui-background: var(--dot-bg);
+  --pagefind-ui-border: var(--dot-line);
+  --pagefind-ui-text: var(--dot-text);
+  --pagefind-ui-primary: var(--dot-ink);
+  --pagefind-ui-tag: var(--dot-bg-soft);
+}
+
+#starlight__search .pagefind-ui__search-input {
+  border-radius: 999px;
+}
+
+#starlight__search .pagefind-ui__result,
+#starlight__search .pagefind-ui__result-nested {
+  background: var(--dot-bg-soft);
+}
+
+#starlight__search .pagefind-ui__result {
+  border: 1px solid var(--dot-line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+#starlight__search mark {
+  background: none;
+  color: var(--dot-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--dot-accent);
+  text-underline-offset: 3px;
+}

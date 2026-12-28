@@ -1,0 +1,120 @@
+/*
+ * A handbook in warm greys. On wide screens the site is one column on the
+ * left: the site title, search, the pages, then the repository link and the
+ * switches, with no bar across the top. The text is a narrow column; one
+ * lavender accent marks only link underlines, the wordmark, focus and
+ * selection; the only other hues are an alert's, one per kind. Starlight's
+ * --sl-* variables are mapped from the --dot-* tokens.
+ *
+ * This file has what every part draws with. Starlight's own markup is restyled
+ * in starlight.css, the text in markdown.css, and a component of this site in
+ * its own file.
+ */
+
+/* ===== Tokens ===== */
+
+:root {
+  --dot-bg: #111211;
+  --dot-bg-soft: #181918;
+  --dot-line: #262725;
+  --dot-line-2: #30312f;
+  --dot-ink: #e8e8e6;
+  --dot-text: #a3a39f;
+  --dot-ink-2: #a3a39f;
+  --dot-ink-3: #6f6f6b;
+  --dot-accent: #d4a9ff;
+  /* The ghost of the logo: its body, its lines and its dot */
+  --logo-paper: #e8e8e6;
+  --logo-pen: #111211;
+  --logo-pop: #d4a9ff;
+  /* Alerts, in GitHub's colors; important takes the accent */
+  --dot-note: #4493f8;
+  --dot-tip: #3fb950;
+  --dot-warning: #d29922;
+  --dot-caution: #f85149;
+}
+
+:root[data-theme='light'] {
+  --dot-bg: #fbfbfa;
+  --dot-bg-soft: #f3f3f1;
+  --dot-line: #e6e6e3;
+  --dot-line-2: #d9d9d5;
+  --dot-ink: #1d1d1b;
+  --dot-text: #5f5f5b;
+  --dot-ink-2: #5f5f5b;
+  --dot-ink-3: #8f8f8a;
+  --dot-accent: #8a52d6;
+  --logo-paper: #ffffff;
+  --logo-pen: #1d1d1b;
+  --logo-pop: #c893ff;
+  --dot-note: #0969da;
+  --dot-tip: #1a7f37;
+  --dot-warning: #9a6700;
+  --dot-caution: #cf222e;
+}
+
+:root,
+:root[data-theme='light'] {
+  /* English pages in Geist; Japanese met on them falls back to Noto Sans JP,
+     whose glyphs load only when a page uses them. Japanese pages below. */
+  --sl-font: 'Geist Variable', 'Noto Sans JP Variable', -apple-system, sans-serif;
+  --sl-font-mono: 'Geist Mono Variable', 'Noto Sans JP Variable', ui-monospace, monospace;
+
+  --sl-color-white: var(--dot-ink);
+  --sl-color-gray-1: var(--dot-ink);
+  --sl-color-gray-2: var(--dot-text);
+  --sl-color-gray-3: var(--dot-ink-2);
+  --sl-color-gray-4: var(--dot-ink-3);
+  --sl-color-gray-5: var(--dot-line-2);
+  --sl-color-gray-6: var(--dot-bg-soft);
+  --sl-color-gray-7: var(--dot-bg-soft);
+  --sl-color-black: var(--dot-bg);
+  --sl-color-accent-low: var(--dot-bg-soft);
+  --sl-color-accent: var(--dot-ink);
+  --sl-color-accent-high: var(--dot-ink);
+  --sl-color-text: var(--dot-text);
+  --sl-color-text-accent: var(--dot-ink);
+  --sl-color-text-invert: var(--dot-bg);
+  --sl-color-bg: var(--dot-bg);
+  --sl-color-bg-nav: var(--dot-bg);
+  --sl-color-bg-sidebar: var(--dot-bg);
+  --sl-color-bg-inline-code: var(--dot-bg-soft);
+  --sl-color-bg-accent: var(--dot-ink);
+  --sl-color-hairline-light: var(--dot-line);
+  --sl-color-hairline: var(--dot-line);
+  --sl-color-hairline-shade: var(--dot-line);
+
+  --sl-sidebar-width: 18.75rem;
+  --sl-content-width: 45rem;
+  --sl-text-body: 0.9375rem;
+  --sl-line-height: 1.85;
+  --sl-text-h1: 2rem;
+  --sl-text-h2: 1.3125rem;
+  --sl-text-h3: 1rem;
+  --dot-toc-width: 13.75rem;
+  /* No table of contents bar on any width (astro.config.mjs) */
+  --sl-mobile-toc-height: 0rem;
+}
+
+:root[lang='ja'] {
+  --sl-font: 'Noto Sans JP Variable', 'Hiragino Sans', sans-serif;
+}
+
+/* Wide screens give part of the extra room to the sidebar and the table of
+   contents, so long names wrap less; the text keeps its width. */
+@media (min-width: 90rem) {
+  :root,
+  :root[data-theme='light'] {
+    --sl-sidebar-width: clamp(18.75rem, 15vw + 5rem, 24rem);
+    --dot-toc-width: clamp(13.75rem, 10vw + 4rem, 18rem);
+  }
+}
+
+::selection {
+  background: color-mix(in srgb, var(--dot-accent) 30%, transparent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--dot-accent);
+  outline-offset: 2px;
+}

@@ -1,0 +1,33 @@
+---
+// The site's logo, inlined from src/assets/logo.svg so it can draw in the
+// theme's colors (currentColor, and --logo-* of theme.css). Replacing that file
+// replaces the logo everywhere: the sidebar, the page top on narrow
+// screens and the menu's top row.
+import logo from '../assets/logo.svg?raw';
+
+const { siteTitleHref } = Astro.locals.starlightRoute;
+// The comment at the top of the file is for whoever replaces it, not the page.
+const svg = logo.replace(/<!--[\s\S]*?-->\s*/g, '');
+---
+
+<a href={siteTitleHref} class="site-title dot-logo" translate="no" set:html={svg} />
+
+<style>
+  .dot-logo {
+    display: flex;
+    align-items: center;
+    color: var(--dot-ink);
+  }
+
+  /* The logo is set as HTML, which Astro does not scope. */
+  .dot-logo :global(svg) {
+    width: auto;
+    height: 1.75rem;
+  }
+
+  @media (width < 50rem) {
+    .dot-logo :global(svg) {
+      height: 2rem;
+    }
+  }
+</style>

@@ -1,0 +1,32 @@
+---
+// The logo and the search. Starlight's own header also has the switches and
+// the social links; here they are at the sidebar's end (Sidebar.astro).
+import Search from './Search.astro';
+import SiteTitle from './SiteTitle.astro';
+---
+
+<div class="dot-header">
+  <SiteTitle />
+  <Search />
+</div>
+
+<style>
+  .dot-header {
+    display: flex;
+    align-items: center;
+    height: 100%;
+  }
+
+  /* Wide screens: the top of the sidebar, the logo over the search */
+  @media (min-width: 50rem) {
+    .dot-header {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 1.75rem;
+    }
+
+    .dot-header > :global(.dot-logo) {
+      align-self: flex-start;
+    }
+  }
+</style>

@@ -1,0 +1,279 @@
+---
+// Search inside the menu on narrow screens, as on minitube: typing hides the
+// menu's pages and lists the hits in their place, instead of opening
+// Starlight's full-screen dialog. It reads Pagefind's index through its API
+// (pagefind.js) and draws the hits itself, in the site's look.
+//
+// The dev server builds no index. Then the field stays usable and the place
+// of the hits says so, with the command that builds one.
+import { noIndex } from '../lib/no-index';
+
+const ja = Astro.locals.starlightRoute.lang === 'ja';
+const t = ja
+  ? {
+      clear: '入力を消す',
+      loading: '索引を読み込んでいます',
+      none: '「{q}」に当たるページはありません',
+      failed: '検索できませんでした。もう一度入力してください',
+    }
+  : {
+      clear: 'Clear',
+      loading: 'Loading the index',
+      none: 'No page matches “{q}”',
+      failed: 'The search failed. Type again to retry',
+    };
+---
+
+<dot-menu-search class="md:sl-hidden" data-t={JSON.stringify({ ...t, noindex: noIndex[ja ? 'ja' : 'en'], command: noIndex.command })} data-base={import.meta.env.BASE_URL}>
+  <label class="field">
+    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+    <input type="search" placeholder={Astro.locals.t('search.label')} enterkeyhint="search" autocomplete="off" />
+    <button type="button" class="clear" aria-label={t.clear} hidden>
+      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg>
+    </button>
+  </label>
+  <div class="results" hidden></div>
+</dot-menu-search>
+
+<script>
+  type Sub = { url: string; title: string; excerpt: string };
+  type Hit = Sub & { subs: Sub[] };
+
+  const escape = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+
+  class DotMenuSearch extends HTMLElement {
+    pagefind: any = null;
+    loading: Promise<'ready' | 'noindex'> | null = null;
+    seq = 0;
+
+    constructor() {
+      super();
+      const input = this.querySelector('input')!;
+      const clear = this.querySelector<HTMLButtonElement>('.clear')!;
+      input.addEventListener('input', () => this.run(input.value));
+      // A hit on this very page loads nothing, so the menu would stay over it.
+      this.querySelector('.results')!.addEventListener('click', (e) => {
+        const hit = (e.target as Element).closest('a');
+        if (hit?.hash && hit.pathname === location.pathname) this.closest<HTMLElement>('[popover]')?.hidePopover();
+      });
+      clear.addEventListener('click', () => {
+        input.value = '';
+        this.run('');
+        input.focus();
+      });
+    }
+
+    get t() {
+      return JSON.parse(this.dataset.t!);
+    }
+
+    // Load the index once. On the dev server there is none, and asking for
+    // a missing file can still answer 200 with a page, so the type is checked
+    // before the import. A miss is not remembered: once an index is built,
+    // the next search finds it without a reload.
+    load(): Promise<'ready' | 'noindex'> {
+      if (this.pagefind) return Promise.resolve('ready');
+      this.loading ??= (async () => {
+        const url = `${this.dataset.base!.replace(/\/?$/, '/')}pagefind/pagefind.js`;
+        try {
+          const res = await fetch(url, { method: 'HEAD' });
+          if (!res.ok || !(res.headers.get('content-type') ?? '').includes('javascript')) return 'noindex';
+          const pagefind = await import(/* @vite-ignore */ url);
+          await pagefind.options?.({ excerptLength: 24 });
+          this.pagefind = pagefind;
+          return 'ready';
+        } catch {
+          return 'noindex';
+        } finally {
+          this.loading = null;
+        }
+      })();
+      return this.loading;
+    }
+
+    async run(q: string) {
+      const my = ++this.seq;
+      const results = this.querySelector<HTMLElement>('.results')!;
+      const searching = q.trim() !== '';
+      this.querySelector<HTMLButtonElement>('.clear')!.hidden = !q;
+      document.documentElement.classList.toggle('dot-searching', searching);
+      results.hidden = !searching;
+      if (!searching) return;
+
+      if (!this.pagefind) results.innerHTML = `<p class="note">${escape(this.t.loading)}</p>`;
+      const state = await this.load();
+      if (my !== this.seq) return;
+      if (state === 'noindex') {
+        results.innerHTML = `<div class="note"><p>${escape(this.t.noindex)}</p><code>${escape(this.t.command)}</code></div>`;
+        return;
+      }
+
+      let top: any[];
+      try {
+        const res = await this.pagefind.search(q);
+        top = await Promise.all(res.results.slice(0, 8).map((r: any) => r.data()));
+      } catch {
+        if (my === this.seq) results.innerHTML = `<p class="note">${escape(this.t.failed)}</p>`;
+        return;
+      }
+      if (my !== this.seq) return;
+      const hits: Hit[] = top.map((d: any) => ({
+        url: d.url,
+        title: d.meta?.title ?? d.url,
+        excerpt: d.excerpt,
+        subs: (d.sub_results ?? [])
+          .filter((s: any) => s.url !== d.url && s.title !== d.meta?.title)
+          .slice(0, 3)
+          .map((s: any) => ({ url: s.url, title: s.title, excerpt: s.excerpt })),
+      }));
+      // Pagefind's excerpts are HTML with <mark> around the matches; titles are text.
+      const hit = (h: Sub, sub = false) =>
+        `<a class="hit${sub ? ' sub' : ''}" href="${escape(h.url)}"><span class="title">${escape(h.title)}</span><span class="excerpt">${h.excerpt}</span></a>`;
+      results.innerHTML = hits.length
+        ? hits.map((h) => `<section>${hit(h)}${h.subs.map((s) => hit(s, true)).join('')}</section>`).join('')
+        : `<p class="note">${escape(this.t.none.replace('{q}', q))}</p>`;
+    }
+  }
+
+  customElements.define('dot-menu-search', DotMenuSearch);
+</script>
+
+<style is:global>
+  /* Global: the hits are drawn by the script, which Astro does not scope. The
+     field is only shown on narrow screens. While it has a query, its hits take
+     the place of the pages and the footer. */
+  @media (width < 50rem) {
+    dot-menu-search {
+      display: block;
+      margin-bottom: 0.5rem;
+    }
+
+    dot-menu-search .field {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      padding: 0.625rem 0.875rem;
+      border: 1px solid var(--dot-line);
+      border-radius: 999px;
+      background: var(--dot-bg-soft);
+      color: var(--dot-ink-3);
+    }
+
+    dot-menu-search input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--dot-ink);
+      font: inherit;
+      /* 16px or more, or iOS zooms the page when the field takes focus */
+      font-size: 1rem;
+    }
+
+    dot-menu-search input::-webkit-search-cancel-button {
+      display: none;
+    }
+
+    dot-menu-search input::placeholder {
+      color: var(--dot-ink-3);
+    }
+
+    dot-menu-search .clear {
+      display: grid;
+      place-items: center;
+      padding: 2px;
+      border: 0;
+      background: none;
+      color: var(--dot-ink-3);
+      cursor: pointer;
+    }
+
+    dot-menu-search .clear[hidden] {
+      display: none;
+    }
+
+    dot-menu-search .results {
+      margin-top: 1.125rem;
+    }
+
+    dot-menu-search .note,
+    dot-menu-search .note p {
+      margin: 0;
+      padding: 0.5rem 0.25rem;
+      font-size: 0.84375rem;
+      line-height: 1.7;
+      color: var(--dot-ink-3);
+    }
+
+    dot-menu-search .note p {
+      padding: 0;
+    }
+
+    dot-menu-search .note code {
+      display: block;
+      margin-top: 0.5rem;
+      font-family: var(--__sl-font-mono);
+      font-size: 0.75rem;
+      color: var(--dot-ink);
+      word-break: break-all;
+    }
+
+    dot-menu-search section + section {
+      margin-top: 0.875rem;
+    }
+
+    dot-menu-search .hit {
+      display: block;
+      padding: 0.5625rem 0.75rem;
+      border-radius: 10px;
+      color: inherit;
+      text-decoration: none;
+    }
+
+    dot-menu-search .hit:active {
+      background: var(--dot-bg-soft);
+    }
+
+    /* A heading inside the page: one step in, joined by a thin line. */
+    dot-menu-search .hit.sub {
+      margin-inline-start: 0.875rem;
+      padding-inline-start: 0.875rem;
+      border-inline-start: 1px solid var(--dot-line);
+      border-radius: 0 10px 10px 0;
+    }
+
+    dot-menu-search .title {
+      display: block;
+      font-size: 0.9375rem;
+      color: var(--dot-ink);
+    }
+
+    dot-menu-search .hit:not(.sub) .title {
+      font-weight: 500;
+    }
+
+    dot-menu-search .excerpt {
+      display: -webkit-box;
+      margin-top: 2px;
+      overflow: hidden;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      font-size: 0.8125rem;
+      line-height: 1.6;
+      color: var(--dot-ink-3);
+    }
+
+    dot-menu-search mark {
+      padding: 0 1px;
+      border-radius: 3px;
+      background: color-mix(in srgb, var(--dot-accent) 16%, transparent);
+      color: var(--dot-ink);
+    }
+
+    html.dot-searching .dot-menu-list,
+    html.dot-searching .dot-sidefoot {
+      display: none;
+    }
+  }
+</style>

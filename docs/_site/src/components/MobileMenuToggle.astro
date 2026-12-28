@@ -1,0 +1,76 @@
+---
+// The button that opens the menu on narrow screens: Starlight's, with the
+// icon minitube uses (lines of different lengths, aligned left). The menu
+// covers it when open and has its own close button (Sidebar.astro).
+---
+
+<button popovertarget="starlight__sidebar" class="sl-menu-button sl-flex md:sl-hidden print:hidden">
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+    <path d="M4 6.5h16M4 12h10M4 17.5h13"></path>
+  </svg>
+  <span class="sr-only">{Astro.locals.t('menuButton.accessibleLabel')}</span>
+</button>
+
+<script>
+  const onScroll = () => document.documentElement.classList.toggle('is-scrolled', window.scrollY > 24);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+</script>
+
+<style>
+  /* Fixed at the top right, over the page. The icon is centered by the grid,
+     not by padding: with the border taking its share, padding left the icon
+     less room than its size and it sat off center. */
+  .sl-menu-button {
+    display: grid;
+    place-items: center;
+    position: fixed;
+    z-index: var(--sl-z-index-navbar);
+    top: 1.75rem;
+    inset-inline-end: 1rem;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--dot-ink-2);
+    cursor: pointer;
+    transition:
+      background-color 0.2s,
+      border-color 0.2s,
+      box-shadow 0.2s;
+  }
+
+  @media (min-width: 50rem) {
+    .sl-menu-button {
+      display: none;
+    }
+  }
+
+  .sl-menu-button svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  /* Once the page has scrolled a little, the button floats. */
+  :global(html.is-scrolled) .sl-menu-button {
+    border-color: var(--dot-line);
+    background: var(--dot-bg);
+    box-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.06),
+      0 3px 8px rgba(0, 0, 0, 0.06);
+  }
+</style>
+
+<style is:global>
+  /* Starlight's toggle kept the page from scrolling under the open menu. */
+  body:has(#starlight__sidebar:popover-open) {
+    overflow: hidden;
+  }
+  @media (min-width: 50rem) {
+    body:has(#starlight__sidebar:popover-open) {
+      overflow: auto;
+    }
+  }
+</style>

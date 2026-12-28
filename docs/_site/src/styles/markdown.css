@@ -1,0 +1,137 @@
+/* The text of a page: what Markdown becomes, with the boxes of src/plugins. */
+
+.sl-markdown-content > :first-child:not(:where(.not-content *)) {
+  margin-top: 2.25rem;
+}
+
+.sl-markdown-content :is(h1, h2, h3, h4):not(:where(.not-content *)) {
+  letter-spacing: 0;
+}
+
+.sl-markdown-content h2:not(:where(.not-content *)) {
+  margin-top: 3.25rem;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.sl-markdown-content h3:not(:where(.not-content *)) {
+  margin-top: 2rem;
+  font-weight: 700;
+}
+
+.sl-markdown-content strong:not(:where(.not-content *)) {
+  color: var(--dot-ink);
+}
+
+/* Links keep the text color and carry the accent in their underline only:
+   colored words all over a page are hard to read. */
+.sl-markdown-content a:not(:where(.not-content *)) {
+  color: var(--dot-ink);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--dot-accent) 45%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.15s;
+}
+
+.sl-markdown-content a:not(:where(.not-content *)):hover {
+  text-decoration-color: var(--dot-accent);
+}
+
+.sl-markdown-content :not(pre) > code:not(:where(.not-content *)) {
+  padding: 1px 5px;
+  border: 1px solid var(--dot-line);
+  border-radius: 5px;
+  background: var(--dot-bg-soft);
+  font-size: 0.86em;
+  color: var(--dot-ink);
+}
+
+/* GitHub's alerts (src/plugins/alerts.mjs) */
+.sl-markdown-content .dot-alert {
+  --dot-hue: var(--dot-note);
+  padding: 0.75rem 1.125rem;
+  border-inline-start: 2px solid var(--dot-hue);
+  border-radius: 0 10px 10px 0;
+  background: var(--dot-bg-soft);
+}
+
+.sl-markdown-content .dot-alert-tip {
+  --dot-hue: var(--dot-tip);
+}
+
+.sl-markdown-content .dot-alert-important {
+  --dot-hue: var(--dot-accent);
+}
+
+.sl-markdown-content .dot-alert-warning {
+  --dot-hue: var(--dot-warning);
+}
+
+.sl-markdown-content .dot-alert-caution {
+  --dot-hue: var(--dot-caution);
+}
+
+.sl-markdown-content .dot-alert > .dot-alert-title {
+  color: var(--dot-hue);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.sl-markdown-content .dot-alert > .dot-alert-title + * {
+  margin-top: 0.25rem;
+}
+
+/* Tables (src/plugins/tables.mjs): a rounded box at the width of the text,
+   rules between rows only; a wider table scrolls inside the box. */
+.sl-markdown-content .dot-table {
+  margin-block: 1.25rem;
+  overflow-x: auto;
+  border: 1px solid var(--dot-line);
+  border-radius: 10px;
+  background: var(--dot-bg-soft);
+}
+
+.sl-markdown-content .dot-table table {
+  display: table;
+  width: 100%;
+  margin: 0;
+  overflow: visible;
+}
+
+.sl-markdown-content .dot-table :is(th, td) {
+  min-width: 5.5em;
+  padding: 0.6875rem 1.125rem;
+  border: 0;
+  border-bottom: 1px solid var(--dot-line);
+  font-size: 0.875rem;
+  line-height: 1.7;
+  text-align: start;
+}
+
+.sl-markdown-content .dot-table th {
+  font-weight: 400;
+  color: var(--dot-ink-2);
+  white-space: nowrap;
+  background: none;
+}
+
+.sl-markdown-content .dot-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.sl-markdown-content .dot-table td:first-child {
+  color: var(--dot-ink);
+}
+
+@media (width < 50rem) {
+  /* Copying is for a keyboard and a terminal; here the button would only
+     cover the end of the line. */
+  .expressive-code .copy {
+    display: none;
+  }
+
+  .sl-markdown-content > :first-child:not(:where(.not-content *)) {
+    margin-top: 1.5rem;
+  }
+}

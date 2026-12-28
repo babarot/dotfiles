@@ -1,4 +1,4 @@
-# Move a Mac set up by hand to this flake
+# Migrate a Mac set up by hand
 
 On a Mac set up by hand (or with the old afx/Brewfile setup), a few things get in the way of the first switch in [setup-mac.md](./setup-mac.md#2-the-first-switch). Clear them before it, then follow that page as usual.
 

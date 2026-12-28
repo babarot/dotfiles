@@ -77,7 +77,7 @@ If the name is in the host table in [AGENTS.md](../../AGENTS.md), go on. Otherwi
 5. Add the Mac to the host table in [AGENTS.md](../../AGENTS.md).
 6. Commit and push once the first switch works.
 
-Everything outside the host files applies to every host, so the new Mac gets the shared setup as it is.
+Everything outside the host files applies to every host, so the new Mac gets the shared setup as it is. CI and the pre-push hook read the hosts from `darwinConfigurations`, so neither needs a change.
 
 ### Install Nix
 

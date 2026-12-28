@@ -22,7 +22,8 @@ Rules for adding a page:
 - [install-from-git.md](./guides/install-from-git.md): install a zsh plugin or a script from a git repository or gist
 - [gist-cli.md](./guides/gist-cli.md): decide whether a command of your own may live in a gist, and write, test and change one
 - [rex-plugin.md](./guides/rex-plugin.md): decide whether something for Rex should be a plugin, split it between Lua and a CLI, and install it here
-- [maintenance.md](./guides/maintenance.md): update inputs, patch a package, add a Mac, retire a skill
+- [maintenance.md](./guides/maintenance.md): update inputs, deal with a failed switch or a hidden command, move a skill between repos
+- [patch-package.md](./guides/patch-package.md): decide whether a package needs a patch, make it in a fork, follow new releases
 
 ## Concepts
 
@@ -30,12 +31,13 @@ Rules for adding a page:
 - [workflow.md](./concepts/workflow.md): a Rex session per repository, a tab per worktree, handing work to another repository, review and landing
 - [herdr-and-rex.md](./concepts/herdr-and-rex.md): what Herdr is still kept for now that the work is in Rex, and what corresponds to what between them
 - [modules.md](./concepts/modules.md): the `my.*` options and how they reach the Mac
+- [shell.md](./concepts/shell.md): the files a zsh reads, in what order, and where a human and an AI agent part
 - [ai-agents.md](./concepts/ai-agents.md): how Claude Code, Codex and their skills are wired in
 - [github-keys.md](./concepts/github-keys.md): the key each Mac authenticates to GitHub and signs commits with, where it lives and why nothing prompts for it
 
 ## Reference
 
 - [where-things-go.md](./reference/where-things-go.md): where each kind of thing is declared (tools, sets, apps, settings, skills, patches)
-- [decisions.md](./reference/decisions.md): what was tried or used and dropped, and why, so it is not brought back
-- [herdr.md](./reference/herdr.md): what is set up for herdr, kept beside Rex: its keys for panes, tabs, spaces and copy mode, the commands that switch spaces, the patches on it and its companions
+- [dropped.md](./reference/dropped.md): what was tried or used and dropped, and why, so it is not brought back
+- [herdr.md](./reference/herdr.md): what is set up for Herdr, kept beside Rex: its keys for panes, tabs, spaces and copy mode, the commands that switch spaces, the patches on it and its companions
 - [rex.md](./reference/rex.md): what is set up for Rex: its keys, rex-workspaces, rexiew and the skills built on them

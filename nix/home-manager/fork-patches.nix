@@ -1,5 +1,5 @@
 # my.forkPatches: packages built with patches exported from the patches
-# branch of a fork (docs/guides/maintenance.md). A tool's .nix file
+# branch of a fork (docs/guides/patch-package.md). A tool's .nix file
 # declares its entry next to the package and applies `.patches` from it,
 # so the patch directory is named once. .githooks/check-patches reads the
 # same entries to check the files against the fork, so a new patched

@@ -5,7 +5,7 @@ description: Import the patches branch of a fork (babarot/mo, babarot/gh-news, b
 
 # import-fork-patches
 
-Packages declared in `my.forkPatches` (`nix/home-manager/fork-patches.nix`, one entry next to each package) are built with patch files exported from their fork's `patches` branch. The patch files are never edited here: `.githooks/check-patches --write` exports them again from the branch on GitHub. This skill brings a pushed branch in and ships it. The guide is `docs/guides/maintenance.md` ("Patch a package from a fork branch").
+Packages declared in `my.forkPatches` (`nix/home-manager/fork-patches.nix`, one entry next to each package) are built with patch files exported from their fork's `patches` branch. The patch files are never edited here: `.githooks/check-patches --write` exports them again from the branch on GitHub. This skill brings a pushed branch in and ships it. The guide is `docs/guides/patch-package.md` ("Patch a package from a fork branch").
 
 Work in a git worktree of this repo, as AGENTS.md says.
 

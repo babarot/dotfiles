@@ -2,7 +2,7 @@
 # Checks that each package's patch files are exactly what `git format-patch`
 # makes from its fork's patches branch on GitHub, on the tag the package is
 # built from, so they are never edited by hand and never come from a branch
-# that was not pushed (docs/guides/maintenance.md). The packages, forks and
+# that was not pushed (docs/guides/patch-package.md). The packages, forks and
 # tags come from my.forkPatches (nix/home-manager/fork-patches.nix) on every
 # Mac, so a new patched package needs no change here.
 #
@@ -104,14 +104,14 @@ while read -r name fork upstream tag dir; do
   if [ -n "$write" ]; then
     if ! git --git-dir="$work/repo" merge-base --is-ancestor "$tag" patches 2>/dev/null; then
       echo "check-patches: $name: $fork's patches branch is not on $tag, the release the package is built from." >&2
-      echo "  Rebase the branch onto $tag, or move the package to the branch's release (docs/guides/maintenance.md)." >&2
+      echo "  Rebase the branch onto $tag, or move the package to the branch's release (docs/guides/patch-package.md)." >&2
       status=1
       continue
     fi
   elif [ "$(git --git-dir="$work/repo" rev-parse -q --verify "patches~$count^{commit}" || true)" != \
     "$(git --git-dir="$work/repo" rev-parse "$tag^{commit}")" ]; then
     echo "check-patches: $dir/ has $count patches, but $fork's patches branch is not $count commits on $tag." >&2
-    echo "  Export the patches again (--write), or rebase the branch onto $tag (docs/guides/maintenance.md)." >&2
+    echo "  Export the patches again (--write), or rebase the branch onto $tag (docs/guides/patch-package.md)." >&2
     status=1
     continue
   fi
@@ -144,7 +144,7 @@ while read -r name fork upstream tag dir; do
     continue
   fi
   echo "check-patches: $dir/ does not match $fork's patches branch on $tag." >&2
-  echo "  Export the patches again (--write) after pushing the branch (docs/guides/maintenance.md):" >&2
+  echo "  Export the patches again (--write) after pushing the branch (docs/guides/patch-package.md):" >&2
   sed 's/^/  /' "$work/diff" | head -40 >&2
   status=1
 done <<EOF

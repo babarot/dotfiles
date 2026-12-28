@@ -43,7 +43,7 @@ in
 
   # Local changes, one patch per feature; each patch's message says what it
   # does. They are exported from a fork branch, not edited here
-  # (docs/guides/maintenance.md). Check the branch with a throwaway Rust
+  # (docs/guides/patch-package.md). Check the branch with a throwaway Rust
   # toolchain:
   #   nix shell 'nixpkgs#cargo' 'nixpkgs#rustc' 'nixpkgs#clippy' 'nixpkgs#rustfmt' \
   #     -c sh -c 'cargo fmt --check && cargo clippy --all-targets && cargo test'

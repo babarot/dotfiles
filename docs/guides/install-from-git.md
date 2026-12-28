@@ -1,4 +1,4 @@
-# Install a zsh plugin or a script from a git repository or gist
+# Install from git or a gist
 
 How to install a file that is not in nixpkgs straight from where it is hosted: a zsh plugin that is sourced, or a script that is run as a command. The steps are the same for GitHub, a gist, GitLab or any other git host; only the input's URL differs. Building a Go or Rust project from source is a different task and not covered here.
 

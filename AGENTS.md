@@ -32,7 +32,7 @@ Before finishing a change, ask of each file it touches: if this file were delete
 Three rules follow from them:
 
 - Never install a tool by hand (`brew install`, `npm install -g`, `curl ... | sh`, `go install`, `pipx install`, `cargo install`, `mise use -g`): it would be on one Mac only, at whatever version it was that day, and nothing would remove it. The exceptions that exist are intended; do not move them into Nix or remove them without asking.
-- Patches are the last resort: each one has to be carried onto every upstream release. Do not propose one before going through [the steps before a patch](./docs/guides/maintenance.md#before-proposing-a-patch), and do not start one before the user agrees.
+- Patches are the last resort: each one has to be carried onto every upstream release. Do not propose one before going through [the steps before a patch](./docs/guides/patch-package.md#before-proposing-a-patch), and do not start one before the user agrees.
 - The shell is plain for AI agents; human UX loads only when `is_human`. Aliases, prompts and interactive behavior go in `my.human`, never where agents run. Keep macOS's BSD userland on PATH; agents write BSD syntax.
 
 ## Before a task, read
@@ -41,9 +41,10 @@ Three rules follow from them:
 |---|---|
 | add, move or remove a tool, app, setting, script or skill | [where-things-go.md](./docs/reference/where-things-go.md) |
 | make one tool run another | [where-things-go.md](./docs/reference/where-things-go.md#dependencies-between-tools) |
-| touch the shell: an alias, a variable, PATH | [ai-agents.md](./docs/concepts/ai-agents.md#shell), [modules.md](./docs/concepts/modules.md) |
+| touch the shell: an alias, a variable, PATH | [shell.md](./docs/concepts/shell.md), [ai-agents.md](./docs/concepts/ai-agents.md#shell), [modules.md](./docs/concepts/modules.md) |
 | decide on an untracked file in `home/.config` | [where-things-go.md](./docs/reference/where-things-go.md#untracked-files-in-homeconfig) |
-| patch a package, update flake inputs, deal with a failed switch | [maintenance.md](./docs/guides/maintenance.md) |
+| patch a package | [patch-package.md](./docs/guides/patch-package.md) |
+| update flake inputs, deal with a failed switch | [maintenance.md](./docs/guides/maintenance.md) |
 
 The rest of the docs are listed in [docs/README.md](./docs/README.md).
 

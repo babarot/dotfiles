@@ -1,4 +1,4 @@
-# Modules
+# Modules and my.* options
 
 The home-manager modules in [nix/home-manager/](../../nix/home-manager/) define a few options of their own under `my.*`. They are what lets a tool file in `tools/` set its shell variables, aliases, plugins, skills and apps next to its package, as the [README](../../README.md#one-file-one-lifecycle) describes. This page lists each option and how it reaches the Mac.
 
@@ -64,17 +64,17 @@ The same module adds every directory in [home/skills/](../../home/skills/), my o
 
 ## my.herdrPlugins
 
-[tools/herdr/plugins.nix](../../nix/home-manager/tools/herdr/plugins.nix), imported by herdr.nix, so the option exists only while herdr does. herdr plugins built by Nix, by plugin id.
+[tools/herdr/plugins.nix](../../nix/home-manager/tools/herdr/plugins.nix), imported by herdr.nix, so the option exists only while Herdr does. Herdr plugins built by Nix, by plugin id.
 
 On every switch, an activation script runs `herdr plugin link` on each store path. Linking never writes into the plugin directory, so a read-only store path works, and linking an id again replaces its old store path in `~/.config/herdr/plugins.json`. It then runs `herdr plugin unlink` on every registered plugin whose root is in `/nix/store` but whose id is no longer in `my.herdrPlugins`. Plugins installed or linked by hand are left alone. A failed link or unlink warns and does not stop the switch.
 
 ## my.forkPatches
 
-[fork-patches.nix](../../nix/home-manager/fork-patches.nix). Packages built with local patches, by package name: the upstream source, the directory of patch files and the fork they are exported from. A tool's file declares its entry next to the package and applies the entry's `patches`; [.githooks/check-patches](../../.githooks/check-patches) reads the same entries to check the files against the fork's `patches` branch. How the patches are made and imported is in [maintenance.md](../guides/maintenance.md#patch-a-package-from-a-fork-branch).
+[fork-patches.nix](../../nix/home-manager/fork-patches.nix). Packages built with local patches, by package name: the upstream source, the directory of patch files and the fork they are exported from. A tool's file declares its entry next to the package and applies the entry's `patches`; [.githooks/check-patches](../../.githooks/check-patches) reads the same entries to check the files against the fork's `patches` branch. How the patches are made and imported is in [patch-package.md](../guides/patch-package.md#patch-a-package-from-a-fork-branch).
 
 ## my.herdrWorktreeStatus
 
-[tools/herdr/worktree-status.nix](../../nix/home-manager/tools/herdr/worktree-status.nix), imported by herdr.nix, so the option exists only while herdr does. Marks in herdr's sidebar for worktree workspaces, by token name: a shell condition, the repos it runs in and the mark it puts. Set per Mac in `nix/hosts/<host>/`, guarded so the Mac still builds without herdr; what the marks are for is in [herdr-and-rex.md](./herdr-and-rex.md#what-herdr-is-still-there-for).
+[tools/herdr/worktree-status.nix](../../nix/home-manager/tools/herdr/worktree-status.nix), imported by herdr.nix, so the option exists only while Herdr does. Marks in Herdr's sidebar for worktree workspaces, by token name: a shell condition, the repos it runs in and the mark it puts. Set per Mac in `nix/hosts/<host>/`, guarded so the Mac still builds without Herdr; what the marks are for is in [herdr-and-rex.md](./herdr-and-rex.md#what-herdr-is-still-there-for).
 
 ## my.masApps
 

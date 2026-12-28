@@ -74,6 +74,10 @@ A repository's or a skill's own instructions can be stricter than this; follow t
   - Never use `haiku`. What it saves on a lookup is less than what a wrong answer costs to notice and redo.
 - Read what a subagent returns as a lead and check what your answer depends on.
 
+# Web pages
+
+- When fetching a public web page fails (403, a bot check, an empty body), use the fetch-fallback skill before turning to a search or another source, also when it was a subagent's fetch that failed.
+
 # Repositories
 
 - In a public repository, write in English everything that goes into it or onto GitHub: code, comments, docs, commit messages, issues and PRs. In a private repository, follow its conventions instead.

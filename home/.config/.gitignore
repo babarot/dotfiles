@@ -63,3 +63,6 @@ rex/plugins/rex-workspaces.lua
 # The Rex module of rexiew, with its store path in it
 # (nix/home-manager/tools/rexiew.nix)
 rex/plugins/rexiew.lua
+
+# macmon: view, sort order and interval, rewritten when a key changes them
+macmon.json

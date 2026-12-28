@@ -1,6 +1,8 @@
 ---
 name: go-repo-setup
 description: Check how one of babarot's Go repositories compares with the others in its development setup (task runner, tests and CI, tagpr and goreleaser releases, VHS demos, docs, the settings and files babarot/github-config manages with gh-infra), and bring it in line, or set up a new one the same way. The skill keeps no copy of the setup; it says where each part lives and how to find the repositories that share it, and the answer is read from them as they are now. Use when working on that setup in a Go repository of babarot's, e.g. "CI を整えて", "リリースの仕組みを入れて", "tagpr を入れて", "mise のタスクを足して", "lint を入れて", "デモの GIF を録れるようにして", "ドキュメントのサイトを作りたい", "開発環境を整えて", "Go の CLI を新しく作りたい". Not for writing gh-infra manifests in general, which gh-infra's own skills cover.
+metadata:
+  category: repo
 ---
 
 # go-repo-setup

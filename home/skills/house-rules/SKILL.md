@@ -1,6 +1,8 @@
 ---
 name: house-rules
 description: The default rules for building a new product of babarot's own in a new repository, from the approved design to v0.1.0 and after it - how changes reach main (landed without a PR until v0.1.0, PRs from then on), commits, tests and reviews, English in the repository, keeping the plan out of it, what to decide alone and what to ask, and how v0.1.0 is released. Use when a gist-plan plan is for such a product, before its design is approved; when a plan's 01-house-rules.md points here; and before landing or releasing in a repository built this way ("新しいツールを作りたい", "ハウスルールを決めて", "v0.1.0 を出して"). Not for existing repositories, a team's or an employer's repositories, or someone else's.
+metadata:
+  category: plan
 ---
 
 # house-rules

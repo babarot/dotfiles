@@ -2,6 +2,8 @@
 name: explain-me
 description: Explain how a specific mechanism works as one self-contained interactive HTML file, built around a concrete worked example the reader can step through, toggle and compare. Every state shown is traced from the source and verified, never guessed. Runs only when invoked as /explain-me <topic>.
 disable-model-invocation: true
+metadata:
+  category: explain
 ---
 
 # explain-me

@@ -1,6 +1,8 @@
 ---
 name: mock-me
 description: "Build a mock of a real screen (a CLI or TUI, a web app, or a screen known only from a screenshot such as GitHub's) as a local interactive HTML file, so the user can try a feature under design before it is built: change the inputs, flip the undecided design options, and watch the copied screen respond. A replica of the screen, not an explanation. Use only when the user asks for a mock by that word (\"モックが見たい\", \"モックを作って\", \"画面のモック\", \"モックで試したい\"). Not for an HTML page that explains a design (teach-me) or a mechanism shown through a worked example (explain-me), even when those are interactive."
+metadata:
+  category: explain
 ---
 
 # mock-me

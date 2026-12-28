@@ -2,6 +2,8 @@
 name: delegate
 description: Hand one piece of work to a new agent in another repository's Rex tab and stay its contact until it is done. The other agent asks this session, not the user, when something has to be decided, and reports back here when it finishes; this session answers what it can, asks the user the rest, checks the result and goes on with its own work. Use when the user asks to have another repository do something ("〜に依頼して", "〜でやってもらって", "ask <repo> to ..."), and, after asking the user, when work turns up here that belongs in another repository. Not for a request the user wants sent and forgotten (rex-workspaces alone), an agent already at work (peer-message), or work split over several tabs (supervise).
 argument-hint: "[repository] [request]"
+metadata:
+  category: agents
 ---
 
 # delegate

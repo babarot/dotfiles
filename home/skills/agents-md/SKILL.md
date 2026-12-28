@@ -1,6 +1,8 @@
 ---
 name: agents-md
 description: Write a new AGENTS.md or CLAUDE.md, or rewrite or review an existing one, so that it holds only what an agent needs on most tasks and cannot learn from the code, says what the project is aiming for, and sends everything else to scoped docs, rules, skills, hooks or the bin. Use when the user asks to create, improve, clean up, shorten or review an agent instruction file ("CLAUDE.md を書いて", "AGENTS.md を良くして", "CLAUDE.md が散らかってる", "この CLAUDE.md をレビューして", "/init の結果を直して"). Not for a skill's SKILL.md or for docs written for humans.
+metadata:
+  category: repo
 ---
 
 # agents-md

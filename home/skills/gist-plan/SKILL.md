@@ -1,6 +1,8 @@
 ---
 name: gist-plan
 description: Keep the design doc and progress table of work that spans sessions or several PRs outside the repository, either in a local git directory or in a secret GitHub Gist, and drive the work from it. The design is reviewed and approved before any code, the table is updated after each step, and the plan is closed at the end. Use when the user asks to put a plan, design doc, progress table or work note in a Gist or keep it locally outside the repository ("Gistに計画・進行表を作って", "設計書はGistに", "作業用のMarkdownをGist (secret)に", "計画をローカルに置いて"), or hands over a Gist URL or a plan directory to continue from ("このGistをベースに開発していました", "このGistのとおりに実装して"). Not for Gists used to pass messages between agents on different machines, or for scripts that Nix imports from a Gist.
+metadata:
+  category: plan
 ---
 
 # gist-plan

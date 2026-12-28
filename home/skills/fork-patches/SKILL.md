@@ -1,6 +1,8 @@
 ---
 name: fork-patches
 description: Develop a change for a tool that babarot's dotfiles builds with patches from a fork (mo, gh-news, herdr and any other babarot/<name> fork with a patches branch). Work happens on the fork's patches branch, one commit per feature, checked and pushed there; dotfiles then imports the branch as patch files. Use when working in such a fork, e.g. "mo に機能を足したい", "gh-news のこの patch を直して", "patches ブランチを upstream の新しいリリースに載せ替えて". Not for importing the patches into dotfiles, which is the import-fork-patches skill there.
+metadata:
+  category: repo
 ---
 
 # fork-patches

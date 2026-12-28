@@ -2,6 +2,8 @@
 name: review-draft
 description: The confirm step before creating an issue or a PR. Shows the title and body beside the chat (leaf in a floating Rex block, else the content in the chat) and fixes them until they are approved; changes can be given in words, as inline comments in crit, or by rewriting the body in the user's own editor. Loaded from the confirm step of create-pr and create-issue (both the personal and the work ones). Not used on its own.
 allowed-tools: Read, Edit, Write, AskUserQuestion, Bash(echo:*), Bash(crit:*), Bash(herdr:*), Bash(rex:*), Bash(open:*), Bash(diff:*), Bash(cp:*), Bash(kill:*)
+metadata:
+  category: repo
 ---
 
 # review-draft

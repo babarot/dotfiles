@@ -1,6 +1,8 @@
 ---
 name: fetch-fallback
 description: Read a public web page that could not be fetched directly, through defuddle.md, which returns the page's main text as Markdown. Use as soon as WebFetch, a web-fetch subagent or curl fails on a public page (403, 429, a bot check such as "Just a moment...", an empty body or only navigation), before turning to a search or another source, and when the user says a page could not be read ("この記事読めない？", "403 で読めなかった", "Fetch できなかった"). Not for pages behind a login, internal pages, or a 404.
+metadata:
+  category: research
 ---
 
 # fetch-fallback

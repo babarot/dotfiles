@@ -21,22 +21,6 @@
     background: var(--dot-bg);
   }
 
-  /* The search button runs the sidebar's width, as a pill. */
-  header site-search > button {
-    width: 100%;
-    max-width: none;
-    height: 2.5rem;
-    border: 1px solid var(--dot-line);
-    border-radius: 999px;
-    background: transparent;
-    color: var(--dot-ink-3);
-  }
-
-  /* The shortcut as plain letters, not a key cap */
-  header site-search > button > kbd {
-    background: transparent;
-  }
-
   .sidebar-pane {
     inset-block-start: var(--dot-head-height);
     border-inline-end: 0;
@@ -205,11 +189,6 @@
     background: transparent;
   }
 
-  /* Search lives in the menu; the header's dialog stays for it to open. */
-  header site-search > button[data-open-modal] {
-    display: none;
-  }
-
   /* The menu: transparent itself, with its background drawn by ::before so
      the background and the pages slide in together while the top row (the
      wordmark and the close button) stays put. display and overlay are
@@ -279,44 +258,4 @@
     padding-top: 0.5rem;
   }
 
-}
-
-/* ===== Search =====
-   The dialog in the site's greys: a round field, results in rounded boxes
-   on the page's background. */
-
-site-search dialog {
-  border-color: var(--dot-line);
-  background: var(--dot-bg);
-}
-
-#starlight__search {
-  --pagefind-ui-background: var(--dot-bg);
-  --pagefind-ui-border: var(--dot-line);
-  --pagefind-ui-text: var(--dot-text);
-  --pagefind-ui-primary: var(--dot-ink);
-  --pagefind-ui-tag: var(--dot-bg-soft);
-}
-
-#starlight__search .pagefind-ui__search-input {
-  border-radius: 999px;
-}
-
-#starlight__search .pagefind-ui__result,
-#starlight__search .pagefind-ui__result-nested {
-  background: var(--dot-bg-soft);
-}
-
-#starlight__search .pagefind-ui__result {
-  border: 1px solid var(--dot-line);
-  border-radius: 10px;
-  overflow: hidden;
-}
-
-#starlight__search mark {
-  background: none;
-  color: var(--dot-ink);
-  text-decoration: underline;
-  text-decoration-color: var(--dot-accent);
-  text-underline-offset: 3px;
 }

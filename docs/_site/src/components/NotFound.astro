@@ -35,9 +35,7 @@ const home = { en: pageUrl(base, 'index'), ja: pageUrl(base, 'index', 'ja') };
     document.documentElement.lang = 'ja';
     document.title = document.title.replace('404', 'ページが見つかりません');
     document.querySelector('.dot-logo')?.setAttribute('href', ja);
-    const search = document.querySelector('site-search [data-open-modal]');
-    search?.setAttribute('aria-label', '検索');
-    const label = search?.querySelector('span');
+    const label = document.querySelector('dot-search .open span');
     if (label) label.textContent = '検索';
   }
 </script>

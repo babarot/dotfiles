@@ -89,7 +89,7 @@ for (const { file, from, to } of translations) {
 // One page with everything on it: folded sections, a table of contents, code.
 const sample = pages.get(pageUrl(base, 'guides/setup-mac'))?.html ?? '';
 const markup = [
-  'class="header', 'site-search', 'data-open-modal', 'dialog-frame', 'id="starlight__sidebar"', 'popover', 'sidebar-pane',
+  'class="header', 'id="starlight__sidebar"', 'popover', 'sidebar-pane',
   'sidebar-content', 'top-level', 'caret', 'main-frame', 'main-pane', 'content-panel', 'right-sidebar-container',
   'right-sidebar-panel', 'sl-container', 'sl-markdown-content', 'data-has-toc', 'starlight-lang-select', 'expressive-code',
   'class="dot-table"', 'class="dot-crumb"', 'data-fonts-pending', '<link rel="preload" as="font"',

@@ -1,0 +1,76 @@
+/* What a search draws (lib/search.ts), in the panel (Search.astro) and in the
+   menu (MenuSearch.astro). A plain file, since Astro does not scope what a
+   script draws. The panel sets its own sizes. */
+
+.dot-results section + section {
+  margin-top: var(--hit-gap, 0.875rem);
+}
+
+.dot-results .hit {
+  display: block;
+  padding: 0.5625rem 0.75rem;
+  border-radius: var(--hit-radius, 10px);
+  color: inherit;
+  text-decoration: none;
+}
+
+.dot-results .hit:active,
+.dot-results .hit.is-selected {
+  background: var(--dot-bg-soft);
+}
+
+/* A heading inside the page: one step in, joined by a thin line. */
+.dot-results .hit.sub {
+  margin-inline-start: 0.875rem;
+  padding-inline-start: 0.875rem;
+  border-inline-start: 1px solid var(--dot-line);
+  border-radius: 0 var(--hit-radius, 10px) var(--hit-radius, 10px) 0;
+}
+
+.dot-results .title {
+  display: block;
+  font-size: var(--hit-title, 0.9375rem);
+  color: var(--dot-ink);
+}
+
+.dot-results .hit:not(.sub) .title {
+  font-weight: 500;
+}
+
+.dot-results .excerpt {
+  display: -webkit-box;
+  margin-top: 2px;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  font-size: var(--hit-excerpt, 0.8125rem);
+  line-height: 1.6;
+  color: var(--dot-ink-3);
+}
+
+.dot-results mark {
+  padding: 0 1px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--dot-accent) 16%, transparent);
+  color: var(--dot-ink);
+}
+
+.dot-results .note {
+  padding: 0.5rem 0.25rem;
+  font-size: 0.84375rem;
+  line-height: 1.7;
+  color: var(--dot-ink-3);
+}
+
+.dot-results .note p {
+  margin: 0;
+}
+
+.dot-results .note code {
+  display: block;
+  margin-top: 0.5rem;
+  font-family: var(--__sl-font-mono);
+  font-size: 0.75rem;
+  color: var(--dot-ink);
+  word-break: break-all;
+}

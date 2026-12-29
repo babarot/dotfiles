@@ -65,6 +65,7 @@ export default defineConfig({
         './src/styles/theme.css',
         './src/styles/starlight.css',
         './src/styles/markdown.css',
+        './src/styles/search.css',
       ],
       // No entry for the top page: the logo leads there.
       sidebar: sidebarItems(),

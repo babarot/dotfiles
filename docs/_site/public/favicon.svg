@@ -1,9 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-<!-- The logo's ghost without a tile: the white outline shows it on a dark tab, the black line on a light one. Its hands and dot are closer in, so the ghost fills the square. -->
-<g transform="translate(-0.96 -0.44) scale(0.3242) rotate(8 50 50)" stroke-linecap="round" stroke-linejoin="round">
+<!-- The logo's ghost without a tile: the white outline shows it on a dark tab, the black line on a light one. Its hands and ball are closer in, so the ghost fills the square, and the ball is larger with a bolder line, so it still shows at 16 px. -->
+<g transform="translate(-1 0.51) scale(0.3055) rotate(8 50 50)" stroke-linecap="round" stroke-linejoin="round">
 <path d="M27 27C21 33 20 42 21 52L23 89C28 89 31 83 36 83C41 83 43 91 49 91C54 91 56 83 61 83C66 83 69 89 75 87C79 70 80 56 78 42C75 21 63 10 48 11C40 11 34 15 30 20M79 57C85 55 88 50 87 43M22 60C16 61 13 66 14 72" fill="#fff" stroke="#fff" stroke-width="16"/>
 <path d="M27 27C21 33 20 42 21 52L23 89C28 89 31 83 36 83C41 83 43 91 49 91C54 91 56 83 61 83C66 83 69 89 75 87C79 70 80 56 78 42C75 21 63 10 48 11C40 11 34 15 30 20M79 57C85 55 88 50 87 43M22 60C16 61 13 66 14 72" fill="none" stroke="#111211" stroke-width="8"/>
 <path d="M42 33L41 40M58 32L58 39M39 48C43 55 54 55 59 47M37 46L41 49" fill="none" stroke="#111211" stroke-width="8"/>
-<path d="M76.5 27a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0z" fill="#c893ff" stroke="#fff" stroke-width="10" paint-order="stroke"/>
+<path d="M78.61 12.22C81.42 10.13 84.78 8.6 88.22 9.28C91.67 9.96 95.78 12.65 97.05 15.84C98.31 19.03 96.86 23.29 95 26.37C93.13 29.45 90.54 31.48 87.07 32.33C83.59 33.18 78.97 33.11 76.37 30.9C73.77 28.69 72.72 23.97 73.14 20.48C73.56 16.99 75.79 14.31 78.61 12.22z" fill="#c893ff" stroke="#fff" stroke-width="13" paint-order="stroke"/>
+<path d="M78.61 12.22C81.42 10.13 84.78 8.6 88.22 9.28C91.67 9.96 95.78 12.65 97.05 15.84C98.31 19.03 96.86 23.29 95 26.37C93.13 29.45 90.54 31.48 87.07 32.33C83.59 33.18 78.97 33.11 76.37 30.9C73.77 28.69 72.72 23.97 73.14 20.48C73.56 16.99 75.79 14.31 78.61 12.22z" fill="none" stroke="#111211" stroke-width="5"/>
 </g>
 </svg>

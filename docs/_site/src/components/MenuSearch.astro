@@ -20,7 +20,7 @@ const t = searchText(Astro.locals.starlightRoute.lang);
 </dot-menu-search>
 
 <script>
-  import { searchInto } from '../lib/search';
+  import { load, searchInto } from '../lib/search';
 
   class DotMenuSearch extends HTMLElement {
     constructor() {
@@ -38,6 +38,7 @@ const t = searchText(Astro.locals.starlightRoute.lang);
         search(input.value);
       };
 
+      input.addEventListener('focus', load, { once: true });
       input.addEventListener('input', run);
       clear.addEventListener('click', () => {
         input.value = '';

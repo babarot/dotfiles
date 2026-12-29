@@ -1,8 +1,8 @@
 ---
 // One button that flips between dark and light, in place of Starlight's
-// select: the site starts dark (ThemeProvider.astro), so there is no "auto".
-// The choice is kept under Starlight's localStorage key, as 'light' or ''
-// for dark. The icon shows the theme a click switches to.
+// select. Until it is pressed the site follows the OS (ThemeProvider.astro).
+// The choice is kept under Starlight's localStorage key, as 'light' or 'dark'.
+// The icon shows the theme a click switches to.
 ---
 
 <dot-theme-toggle>
@@ -21,7 +21,7 @@
   function apply(scheme: 'dark' | 'light'): void {
     document.documentElement.dataset.theme = scheme;
     try {
-      localStorage.setItem('starlight-theme', scheme === 'light' ? 'light' : '');
+      localStorage.setItem('starlight-theme', scheme);
     } catch {
       // Without storage (private mode) the choice lasts for this page only.
     }

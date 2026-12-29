@@ -9,12 +9,13 @@ type Hit = Sub & { subs: Sub[] };
 let pagefind: any = null;
 let loading: Promise<boolean> | null = null;
 
-// Load the index once, for both searches; false when there is none. On the
+// Load the index once, for both searches; false when there is none. Called
+// before there is a query, so that the first one has less to wait for. On the
 // dev server there is none, and asking for a missing file can still answer
 // 200 with a page, so the type is checked before the import. A miss is not
 // remembered: once an index is built, the next search finds it without a
 // reload.
-function load(): Promise<boolean> {
+export function load(): Promise<boolean> {
   if (pagefind) return Promise.resolve(true);
   loading ??= (async () => {
     const url = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}pagefind/pagefind.js`;
@@ -24,6 +25,9 @@ function load(): Promise<boolean> {
       const api = await import(/* @vite-ignore */ url);
       await api.options?.({ excerptLength: 24 });
       pagefind = api;
+      // The import alone fetches no index. Not waited for: a search waits for it
+      // itself, and a failure is then the search's.
+      Promise.resolve(api.init?.()).catch(() => {});
       return true;
     } catch {
       return false;
@@ -67,8 +71,10 @@ export function searchInto(results: HTMLElement, { hint = false, drawn = () => {
   let last = 0;
   return async (q: string) => {
     const my = ++last;
+    let waiting = 0;
     const t = searchText(document.documentElement.lang);
     const draw = (html: string) => {
+      clearTimeout(waiting);
       results.innerHTML = html;
       drawn();
     };
@@ -77,7 +83,12 @@ export function searchInto(results: HTMLElement, { hint = false, drawn = () => {
     if (empty) draw(hint ? note(t.hint) : '');
     if (empty && !hint) return;
 
-    if (!empty && !pagefind) draw(note(t.loading));
+    // Only when it takes a while, and not in place of the hits already there.
+    if (!empty) {
+      waiting = window.setTimeout(() => {
+        if (my === last && !results.querySelector('.hit')) draw(note(t.searching));
+      }, 150);
+    }
     const ready = await load();
     if (my !== last) return;
     if (!ready) return draw(note(t.noindex, indexCommand));

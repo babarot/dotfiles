@@ -26,7 +26,7 @@ const t = ja
 
 <dot-menu-search class="md:sl-hidden" data-t={JSON.stringify({ ...t, noindex: noIndex[ja ? 'ja' : 'en'], command: noIndex.command })} data-base={import.meta.env.BASE_URL}>
   <label class="field">
-    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+    <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"></circle><path d="M10.5 10.5 14 14"></path></svg>
     <input type="search" placeholder={Astro.locals.t('search.label')} enterkeyhint="search" autocomplete="off" />
     <button type="button" class="clear" aria-label={t.clear} hidden>
       <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg>
@@ -145,14 +145,14 @@ const t = ja
   @media (width < 50rem) {
     dot-menu-search {
       display: block;
-      margin-bottom: 0.5rem;
+      margin-bottom: 1.375rem;
     }
 
     dot-menu-search .field {
       display: flex;
       align-items: center;
       gap: 0.625rem;
-      padding: 0.625rem 0.875rem;
+      padding: 0.5625rem 0.875rem;
       border: 1px solid var(--dot-line);
       border-radius: 999px;
       background: var(--dot-bg-soft);
@@ -169,6 +169,8 @@ const t = ja
       font: inherit;
       /* 16px or more, or iOS zooms the page when the field takes focus */
       font-size: 1rem;
+      /* not the page's, which makes the field too tall */
+      line-height: 1.5;
     }
 
     dot-menu-search input::-webkit-search-cancel-button {

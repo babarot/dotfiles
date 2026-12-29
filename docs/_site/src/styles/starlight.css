@@ -260,22 +260,15 @@
     --sl-content-pad-x: 1.5rem;
   }
 
-  /* The sections and the pages in bigger rows to tap. */
-  .sidebar-content details details > summary {
-    padding-block: 0.4375rem;
-  }
-
-  .sidebar-content details details > summary .large {
-    font-size: 0.9375rem;
-  }
-
-  .dot-menu-list a,
-  .dot-menu-list a .large {
-    font-size: 0.9375rem;
-  }
-
+  /* Rows of 32px, a little taller to tap than on wide screens, and more room
+     between the groups. */
+  .sidebar-content details details > summary,
   .dot-menu-list a {
-    padding-block: 0.4375rem;
+    padding-block: 0.325rem;
+  }
+
+  .sidebar-content .top-level > li + li {
+    margin-top: 2.125rem;
   }
 
   .dot-menu-list [aria-current='page'] {

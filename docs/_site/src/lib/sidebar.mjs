@@ -77,14 +77,14 @@ function categoryOf(/** @type {string} */ file) {
   return head.match(/^metadata:\n(?:[ \t]+.*\n)*?[ \t]+category:[ \t]*(\S+)/m)?.[1];
 }
 
-/** The English pages by id, without the top page. */
+/** The English pages by id, without the list of them, which the top page links to. */
 const englishPages = () =>
   patterns
     .filter((p) => !p.startsWith('!'))
     .flatMap((p) => globSync(p, { cwd: repoRoot }))
     .flatMap((file) => {
       const page = pageOf(file);
-      if (!page || page.locale || page.id === 'index') return [];
+      if (!page || page.locale || page.id === 'all-docs') return [];
       return [{ id: page.id, category: inDir(page.id, 'skills') ? categoryOf(file) : undefined }];
     })
     .sort((a, b) => a.id.localeCompare(b.id));

@@ -2,11 +2,11 @@
 
 The source of the docs site: an Astro + Starlight project, not built output. The underscore keeps it apart from the docs' own folders.
 
-It writes no pages of its own. It reads the repository's Markdown where it lives:
+The top page is the only one written here ([src/components/Top.astro](./src/components/Top.astro), in both languages). The rest is the repository's Markdown, read where it lives:
 
 | Pages | From |
 |---|---|
-| Overview, and the docs by subject | `docs/**/*.md` |
+| The docs by subject, and the list of them (`docs/README.md`) | `docs/**/*.md` |
 | Skills | `home/skills/*/SKILL.md`, and a tool's own in `nix/home-manager/tools/<tool>/*/SKILL.md` |
 | Repository skills | `.claude/skills/*/SKILL.md` |
 
@@ -34,7 +34,8 @@ The categories are in `groups` too, and in [nix/skills-policy](../../nix/skills-
 | [src/lib/](./src/lib) | which file is which page (`pages.mjs`), the sidebar (`sidebar.mjs`), and what several components share |
 | [src/plugins/](./src/plugins) | what is done to the Markdown: links, alerts, tables, heading IDs |
 | [src/integrations/](./src/integrations) | what hooks into Astro's build and dev server: the fonts, the check of the sidebar |
-| [src/components/](./src/components) | the parts that replace Starlight's, each with its own styles |
+| [src/pages/](./src/pages) | the top page, English and Japanese |
+| [src/components/](./src/components) | the parts that replace Starlight's and what the top page shows, each with its own styles |
 | [src/styles/](./src/styles) | what belongs to no component: colors and variables (`theme.css`), Starlight's own markup (`starlight.css`), the text (`markdown.css`) |
 | [test/](./test), [scripts/](./scripts) | tests of the code; checks of the built site |
 
@@ -62,11 +63,12 @@ narrow screens and the menu. It is inlined into the page, so the name draws in
 the text color (`currentColor`) and the ghost in the `--logo-*` colors of
 `src/styles/theme.css`, in both themes. The name is outlines of Playpen Sans
 (OFL), so no font is loaded for it. `public/favicon.svg` is the same ghost with
-bolder lines, its hands and dot closer in to leave it more room, and its colors
+bolder lines, its hands and ball closer in to leave it more room, and its colors
 written in: it has no tile, so the white outline
 shows it on a dark tab and the black line on a light one. `src/assets/logo-dark.svg` and
 `logo-light.svg` are the logo with each theme's colors written in, for the
-repository's README, where the page's colors are out of reach. Change them all
+repository's README, where the page's colors are out of reach.
+`src/assets/ghost.svg` is the ghost alone, for the top page. Change them all
 together.
 
 ## Run

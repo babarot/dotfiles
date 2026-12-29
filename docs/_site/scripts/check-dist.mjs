@@ -38,7 +38,7 @@ const values = (/** @type {string} */ html, /** @type {RegExp} */ re) =>
 /** URLs of the translations that are behind their source. */
 const stale = new Set();
 /** Every page there should be, and the translations with the English they are of. */
-const expected = new Set();
+const expected = new Set([pageUrl(base, 'index'), pageUrl(base, 'index', 'ja')]);
 const translations = [];
 for (const file of globSync(patterns.filter((p) => !p.startsWith('!')), { cwd: repoRoot })) {
   const page = pageOf(file);
@@ -97,6 +97,11 @@ const markup = [
 for (const m of markup) if (!sample.includes(m)) report('error', `the setup guide has no ${m}, which the site's styles or scripts count on`);
 
 if (!pages.get(`${base}404.html`)?.html.includes('dot-lost')) report('error', '404.html is not the one of components/NotFound.astro');
+
+for (const locale of ['', 'ja']) {
+  const url = pageUrl(base, 'index', locale);
+  if (!pages.get(url)?.html.includes('dot-top')) report('error', `${url} is not the one of components/Top.astro`);
+}
 
 let count = 0;
 for (const [from, { links }] of pages) {

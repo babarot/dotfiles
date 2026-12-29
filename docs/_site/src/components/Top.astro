@@ -1,0 +1,229 @@
+---
+// What the top page shows: what this is, three pages to start with, and the
+// screen the work is done in. The other pages are in the sidebar.
+import { getEntry } from 'astro:content';
+import ghost from '../assets/ghost.svg?raw';
+import rex from '../assets/rex.webp';
+import { kindOf } from '../lib/kinds';
+import { entryId, pageUrl } from '../lib/pages.mjs';
+
+const { entry, lang: pageLang } = Astro.locals.starlightRoute;
+const lang = pageLang === 'ja' ? 'ja' : 'en';
+const locale = lang === 'ja' ? 'ja' : '';
+const url = (id: string) => pageUrl(import.meta.env.BASE_URL, id, locale);
+
+const start = [
+  {
+    id: 'concepts/dependencies',
+    en: 'What goes when a tool’s file is deleted, and why nothing else breaks',
+    ja: 'ツールのファイルを消すと何が消えるか、なぜほかが壊れないか',
+  },
+  { id: 'concepts/workflow', en: 'Rex sessions and tabs, reviews, landing', ja: 'Rex のセッションとタブ、レビュー、land' },
+  { id: 'guides/setup-mac', en: 'Putting this environment on a fresh Mac', ja: 'まっさらな Mac に、この環境を入れる手順' },
+];
+const pages = await Promise.all(
+  start.map(async (p) => {
+    // A page without a translation is shown in English, title included
+    const page = (await getEntry('docs', entryId({ id: p.id, locale }))) ?? (await getEntry('docs', p.id));
+    if (!page) throw new Error(`The top page links to ${p.id}, which is not a page`);
+    return { url: url(p.id), kind: kindOf(p.id, lang), title: page.data.title, about: p[lang] };
+  }),
+);
+
+const text = {
+  en: { all: 'All docs', rex: 'Rex, with the sessions of my repositories on the left, Claude Code in the middle and its diff on the right' },
+  ja: { all: 'ドキュメントの一覧', rex: 'Rex の画面。左にリポジトリごとのセッション、中央に Claude Code、右にその差分が並ぶ' },
+}[lang];
+// The comment at the top of the file is for whoever replaces it, not the page.
+const svg = ghost.replace(/<!--[\s\S]*?-->\s*/g, '');
+---
+
+<div class="dot-top">
+  <div class="intro">
+    <div>
+      {/* Starlight's "skip to content" leads to this id. */}
+      <h1 id="_top">{entry.data.title}</h1>
+      <p>{entry.data.description}</p>
+    </div>
+    <Fragment set:html={svg} />
+  </div>
+  <ul>
+    {
+      pages.map((p) => (
+        <li>
+          <a href={p.url}>
+            <span class="kind">{p.kind}</span>
+            <span class="page">
+              <span class="title">{p.title}</span>
+              <span class="about">{p.about}</span>
+            </span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+  <a class="all" href={url('all-docs')}>{text.all}</a>
+  <img src={rex.src} width={rex.width} height={rex.height} alt={text.rex} loading="lazy" decoding="async" />
+</div>
+
+<style>
+  .intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 3rem;
+    padding-bottom: 4rem;
+  }
+
+  h1 {
+    font-size: clamp(1.85rem, 1.2rem + 2.3vw, 3rem);
+    font-weight: 500;
+    line-height: 1.32;
+    letter-spacing: -0.01em;
+    color: var(--dot-ink);
+  }
+
+  .intro p {
+    max-width: 34rem;
+    margin-top: 1.25rem;
+    line-height: 1.95;
+    color: var(--dot-ink-2);
+    text-wrap: pretty;
+  }
+
+  .intro p:lang(ja),
+  .about:lang(ja) {
+    word-break: auto-phrase;
+  }
+
+  /* The drawing is set as HTML, which Astro does not scope. */
+  .intro > :global(svg) {
+    width: auto;
+    height: 12rem;
+    overflow: visible;
+  }
+
+  ul {
+    padding: 0;
+    border-top: 1px solid var(--dot-line);
+    list-style: none;
+  }
+
+  li a {
+    display: grid;
+    grid-template-columns: 9.5rem minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 0.15rem 1.5rem;
+    padding: 1.15rem 0.25rem;
+    border-bottom: 1px solid var(--dot-line);
+    color: var(--dot-ink-2);
+    text-decoration: none;
+  }
+
+  .kind {
+    font-size: 0.8125rem;
+    color: var(--dot-ink-3);
+  }
+
+  .title,
+  .about {
+    display: block;
+  }
+
+  .title {
+    font-weight: 500;
+    color: var(--dot-ink);
+  }
+
+  .about {
+    margin-top: 0.2rem;
+    font-size: 0.875rem;
+    line-height: 1.7;
+  }
+
+  .arrow {
+    color: var(--dot-ink-3);
+  }
+
+  li a:hover .arrow {
+    color: var(--dot-ink);
+  }
+
+  .all {
+    display: inline-block;
+    margin-top: 2.25rem;
+    border-bottom: 1px solid color-mix(in srgb, var(--dot-accent) 60%, transparent);
+    font-size: 0.875rem;
+    color: var(--dot-ink-2);
+    text-decoration: none;
+  }
+
+  .all:hover {
+    border-color: var(--dot-accent);
+    color: var(--dot-ink);
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-top: 4.5rem;
+  }
+
+  @media (width < 50rem) {
+    .intro {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.25rem;
+      padding-bottom: 2.25rem;
+    }
+
+    .intro > :global(svg) {
+      order: -1;
+      height: 8rem;
+    }
+
+    li a {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .kind {
+      grid-column: 1 / -1;
+    }
+
+    img {
+      margin-top: 3rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    li a,
+    .arrow {
+      transition:
+        padding 0.2s,
+        transform 0.2s;
+    }
+
+    li a:hover {
+      padding-inline: 0.75rem 0;
+    }
+
+    .intro :global(.eyes) {
+      animation: dot-blink 5.5s infinite;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+  }
+
+  @keyframes dot-blink {
+    0%,
+    95%,
+    100% {
+      transform: scaleY(1);
+    }
+
+    97.5% {
+      transform: scaleY(0.1);
+    }
+  }
+</style>

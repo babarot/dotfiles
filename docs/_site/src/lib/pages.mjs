@@ -46,7 +46,9 @@ export const repoPath = (/** @type {string | URL} */ file) =>
 export function pageOf(file) {
   let m = file.match(/^docs\/(.+?)(\.ja)?\.md$/);
   if (m && !file.startsWith('docs/_site/') && !file.startsWith('docs/tmp/')) {
-    const id = m[1] === 'README' ? 'index' : m[1].replace(/\/README$/, '');
+    // The list of the docs, for whoever writes them; the site has a top page of
+    // its own (src/pages/), whose id is index.
+    const id = m[1] === 'README' ? 'all-docs' : m[1].replace(/\/README$/, '');
     return { id: id.toLowerCase(), locale: m[2] ? 'ja' : '', source: `docs/${m[1]}.md` };
   }
   // home/skills are mine, linked into ~/.claude/skills and ~/.agents/skills,
@@ -63,14 +65,9 @@ export function pageOf(file) {
   return null;
 }
 
-/**
- * The collection entry id: Starlight takes the first segment as the locale.
- * A locale's top page is the locale alone (`ja`), as Astro would name
- * ja/index.md; as `ja/index` Starlight does not see it as the translation of
- * the top page and builds a second page at the same URL.
- */
+/** The collection entry id: Starlight takes the first segment as the locale. */
 export const entryId = (/** @type {{id: string, locale: string}} */ p) =>
-  p.locale && p.id === 'index' ? p.locale : (p.locale ? `${p.locale}/` : '') + p.id;
+  (p.locale ? `${p.locale}/` : '') + p.id;
 
 /** The URL of a page, under the site's base. */
 export function pageUrl(base, id, locale = '') {

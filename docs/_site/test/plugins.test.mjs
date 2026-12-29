@@ -16,7 +16,7 @@ test('rewriteLink sends a link to its page, or to the file on GitHub', () => {
   const github = 'https://github.com/babarot/dotfiles';
   assert.equal(to('./modules.md'), '/dotfiles/concepts/modules/');
   assert.equal(to('./modules.md#myenv', 'ja'), '/dotfiles/ja/concepts/modules/#myenv');
-  assert.equal(to('../README.md'), '/dotfiles/');
+  assert.equal(to('../README.md'), '/dotfiles/all-docs/');
   assert.equal(to('../../flake.nix'), `${github}/blob/main/flake.nix`);
   assert.equal(to('../../nix/'), `${github}/tree/main/nix`);
   for (const kept of ['https://example.com/x.md', '#here', '/x', './no-such-file.md', '../../../outside.md']) {

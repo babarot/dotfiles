@@ -1,0 +1,17 @@
+---
+// The site's top page in one language (src/pages/), the only page that is not
+// from the repository's Markdown. Starlight draws it as any other page, with
+// Top.astro where a page's title goes (Hero.astro).
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+
+interface Props {
+  lang: 'en' | 'ja';
+}
+const { lang } = Astro.props;
+const description = {
+  en: 'The environment of my two Macs, managed with Nix (nix-darwin and home-manager).',
+  ja: '2 台の Mac の環境を、Nix（nix-darwin と home-manager）で管理している。',
+};
+---
+
+<StarlightPage frontmatter={{ title: 'My dotfiles', description: description[lang], hero: {}, tableOfContents: false }} />

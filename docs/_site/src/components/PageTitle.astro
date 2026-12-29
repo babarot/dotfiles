@@ -4,6 +4,7 @@
 // the file it comes from, and buttons to copy that path and edit the file on
 // GitHub.
 import type { StarlightRouteData } from '@astrojs/starlight/route-data';
+import { kindOf } from '../lib/kinds';
 import { repoPath } from '../lib/pages.mjs';
 
 // Starlight links "back to top" to this id (PAGE_TITLE_ID, not exported).
@@ -27,15 +28,7 @@ function crumbsIn(entries: StarlightRouteData['sidebar']): string[] | undefined 
 }
 const crumbs = crumbsIn(route.sidebar) ?? [];
 
-// The kind of page, which its directory says
-const kinds: Record<string, { en: string; ja: string }> = {
-  guides: { en: 'Guide', ja: 'ガイド' },
-  concepts: { en: 'Concept', ja: '仕組み' },
-  reference: { en: 'Reference', ja: 'リファレンス' },
-  skills: { en: 'Skill', ja: 'Skill' },
-  'repo-skills': { en: 'Skill', ja: 'Skill' },
-};
-const kind = kinds[entry.id.replace(/^ja\//, '').split('/')[0]];
+const kind = kindOf(entry.id, lang);
 
 const copyLabel = lang === 'ja' ? 'パスをコピー' : 'Copy path';
 const copiedLabel = lang === 'ja' ? 'コピーしました' : 'Copied';
@@ -47,7 +40,7 @@ const editLabel = lang === 'ja' ? 'GitHub で編集' : 'Edit on GitHub';
   <h1 id={PAGE_TITLE_ID}>{entry.data.title}</h1>
   {entry.data.description && <p class="dot-lead">{entry.data.description}</p>}
   <div class="dot-band">
-    {kind && <span class="dot-kind">{kind[lang]}</span>}
+    {kind && <span class="dot-kind">{kind}</span>}
     <span class="dot-path">{file}</span>
     <span class="acts">
       <button type="button" class="dot-copy" data-copy={file} data-copied={copiedLabel} title={copyLabel} aria-label={copyLabel}>

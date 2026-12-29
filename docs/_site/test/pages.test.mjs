@@ -5,8 +5,8 @@ import { entryId, pageOf, pageUrl, patterns, repoRoot } from '../src/lib/pages.m
 
 test('pageOf names the page of a file', () => {
   const cases = {
-    'docs/README.md': ['index', ''],
-    'docs/README.ja.md': ['index', 'ja'],
+    'docs/README.md': ['all-docs', ''],
+    'docs/README.ja.md': ['all-docs', 'ja'],
     'docs/concepts/shell.md': ['concepts/shell', ''],
     'docs/concepts/shell.ja.md': ['concepts/shell', 'ja'],
     'docs/guides/README.md': ['guides', ''],

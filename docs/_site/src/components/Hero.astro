@@ -1,0 +1,10 @@
+---
+// Starlight puts a hero in place of the title on its 404 page and on a page
+// that asks for one, which only the top page does.
+import NotFound from './NotFound.astro';
+import Top from './Top.astro';
+
+const lost = Astro.locals.starlightRoute.entry.id.endsWith('404');
+---
+
+{lost ? <NotFound /> : <Top />}

@@ -69,7 +69,9 @@ end
 -- the worktree: Rex closes a pane when its program ends, so with claude as
 -- the program, quitting it would take the pane along. The prompt goes to
 -- claude as one argument after --; sh passes it on as "$@" and never parses
--- it.
+-- it. rexiew's pane becomes a shell after it in the same way. Its sh has job
+-- control on (set -m), which makes rexiew the pane's foreground process:
+-- shift+cmd+r finds rexiew by that, and would take sh for another program.
 -- New Window gives its shift+cmd+n to the worktree tab; it stays in the
 -- palette.
 rex.unbind("shift+cmd+n", "client.window.new")
@@ -80,7 +82,8 @@ if workspaces then
     -- Herdr's worktrees, where the work before Rex was done
     history = function(repo) return { "~/.herdr/worktrees/" .. repo.name } end,
     layout = function(wt)
-      local review = rexiew and rexiew.command() or nil
+      local review = rexiew and { "sh", "-c", 'set -m; "$@"; exec "${SHELL:-/bin/sh}" -l', "sh",
+        table.unpack(rexiew.command()) } or nil
       local prompt = wt.vars and wt.vars.prompt
       local agent = { "sh", "-c", 'claude "$@"; exec "${SHELL:-/bin/sh}" -l', "sh" }
       if prompt then

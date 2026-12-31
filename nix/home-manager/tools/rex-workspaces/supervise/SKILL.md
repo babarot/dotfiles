@@ -1,6 +1,6 @@
 ---
 name: supervise
-description: Make this session the supervisor of work split over several Rex worktree tabs, each with its own agent. It agrees with the user on how the run will go, hands out the units, checks designs and diffs, and merges or lands. Use when the user asks this session to supervise ("監督して"), to split work over workspaces ("workspace に分けて進めて"), or to resume a supervision. Not for one request to another repository (delegate), a message to a running agent (peer-message), or supervising subagents inside this session ("実装はサブエージェント、あなたが監督").
+description: Make this session the supervisor of work split over several Rex worktree tabs, each with its own agent. It agrees with the user on how the run will go, hands out the units, checks designs and diffs, and merges or lands. Use when the user asks this session to supervise ("監督して"), to split work over workspaces ("workspace に分けて進めて"), or to resume a supervision. Not for one request to another repository (delegate), a message to a running agent (peer-message), supervising subagents inside this session ("実装はサブエージェント、あなたが監督"), or an operation this session carries out itself while another agent checks it ("確認の監督は Codex に", two-op).
 argument-hint: "[plan, report or work to supervise]"
 metadata:
   category: agents

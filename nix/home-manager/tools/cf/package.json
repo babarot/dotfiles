@@ -1,0 +1,8 @@
+{
+  "name": "cf-wrapper",
+  "version": "1.4.0",
+  "private": true,
+  "dependencies": {
+    "cf": "1.4.0"
+  }
+}

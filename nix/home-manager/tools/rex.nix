@@ -36,6 +36,110 @@ let
     exec /usr/bin/open "$@"
   '';
 
+  # rex-copy: put a file's or stdin's text on the clipboard of the device
+  # this Rex pane is open on (Mac, iPhone, iPad), for Copy for the user in
+  # the rule below. An app on this Mac gets it through pbcopy, one elsewhere
+  # through OSC 52 written to the pane's terminal, which Rex passes to the app
+  # that owns the pane. Not OSC 52 for both: an app takes it only while it is
+  # in front with the pane focused, and pbcopy works without that.
+  rex-copy = pkgs.writeShellApplication {
+    name = "rex-copy";
+    runtimeInputs = [
+      rex
+      pkgs.jq
+    ];
+    text = ''
+      die() {
+        echo "rex-copy: $*" >&2
+        exit 1
+      }
+
+      if [[ $# -gt 1 || ''${1:-} == -* ]]; then
+        echo "usage: rex-copy [FILE]  (without FILE, reads stdin)" >&2
+        exit 2
+      fi
+      [[ -n ''${REX_BLOCK:-} ]] || die "not in a Rex pane (REX_BLOCK is not set)"
+
+      tmp=$(mktemp -d)
+      trap 'rm -rf "$tmp"' EXIT
+      cat -- "''${1:-/dev/stdin}" >"$tmp/text" || die "cannot read the text"
+
+      size=$(($(wc -c <"$tmp/text")))
+      ((size > 0)) || die "the text is empty"
+      # jq replaces what is not UTF-8. Not iconv: macOS's rejects valid
+      # Japanese text of a few KB.
+      jq -Rsj . "$tmp/text" | cmp -s - "$tmp/text" || die "the text is not UTF-8"
+
+      # -s and -b both: with a pane that is gone, rex would otherwise take
+      # the focused one
+      pane() { rex block call -s "$REX_BLOCK" -b "$REX_BLOCK" "$@"; }
+
+      # The terminal of the program Rex started in the pane, not of this
+      # process: an agent's shell has none, and inside Herdr it is Herdr's
+      pid=$(pane process | jq -r '.child.pid // empty') || die "cannot ask Rex about this pane ($REX_BLOCK)"
+      [[ -n $pid ]] || die "no program runs in this pane, so its terminal cannot be found"
+      tty=$(ps -o tty= -p "$pid" | tr -d ' ') || true
+      [[ $tty == ttys* ]] || die "cannot find this pane's terminal"
+
+      # Herdr's panes keep the REX_BLOCK its server was started with, which
+      # may not be the tab Herdr is shown in now
+      if [[ ''${HERDR_ENV:-} == 1 ]] && [[ $(ps -o comm= -t "$tty") != *herdr* ]]; then
+        die "Herdr is not shown in the Rex pane it was started from, so where it is shown is unknown"
+      fi
+
+      owner=$(rex block inspect "$REX_BLOCK" --json | jq -r '.block.owner // empty') || die "cannot ask Rex who owns this pane"
+      [[ -n $owner ]] || die "no Rex app has this pane open"
+      app=$(rex client ls --json | jq -r --arg o "$owner" \
+        '.clients[] | select(.client_id == $o and .info.kind == "app") | "\(.principal.transport) \(.info.label // .info.name)"') || die "cannot list the Rex apps"
+      [[ -n $app ]] || die "this pane is owned by something other than a Rex app"
+      label=''${app#* }
+
+      if [[ ''${app%% *} == unix ]]; then
+        # pbcopy reads its input in the locale's encoding
+        LC_ALL=en_US.UTF-8 pbcopy <"$tmp/text" || die "pbcopy failed"
+        echo "copied $size bytes to the clipboard of $label (this Mac)"
+        exit 0
+      fi
+
+      # Rex drops a sequence whose base64 is over 8 MiB without a word
+      # (measured on 1.1.0-preview.4: 6291453 bytes pass, 6291454 do not)
+      max=6291453
+      ((size <= max)) || die "the text is $size bytes; Rex takes $max at most"
+
+      { printf '\033]52;c;'; base64 <"$tmp/text" | tr -d '\n'; printf '\a'; } >"$tmp/seq"
+
+      # Whether Rex's server took exactly this text, from the copy it keeps
+      received() {
+        local offset=0 id=0 reply total
+        : >"$tmp/got"
+        while :; do
+          reply=$(pane clipboard_read "{\"id\":$id,\"offset\":$offset,\"max_bytes\":983040}" 2>/dev/null) || return 1
+          read -r id total < <(jq -r '"\(.id) \(.total)"' <<<"$reply")
+          [[ $total == "$size" ]] || return 1
+          jq -j .data <<<"$reply" >>"$tmp/got"
+          [[ $(jq .eof <<<"$reply") == false ]] || break
+          offset=$(($(wc -c <"$tmp/got")))
+        done
+        cmp -s "$tmp/text" "$tmp/got"
+      }
+
+      # What the pane's program draws meanwhile can land inside the sequence
+      # and break it. One write (hence dd) makes that rare, and checking what
+      # Rex took catches the rest.
+      for _ in 1 2 3; do
+        dd if="$tmp/seq" of="/dev/$tty" bs=16m 2>/dev/null || die "cannot write to this pane's terminal"
+        for _ in 1 2 3 4 5; do
+          if received; then
+            echo "sent $size bytes to $label; it takes them only while Rex is in front with this pane focused, and whether it did cannot be seen from here"
+            exit 0
+          fi
+          sleep 0.2
+        done
+      done
+      die "Rex did not take the text whole in 3 tries; the clipboard of $label may hold a broken copy"
+    '';
+  };
+
   # Rex has no theme directory: a Ghostty theme file is imported into the
   # app, which keeps it in its defaults (Workspace.customThemes) and names it
   # after the file. So the files are copied under the names to show.
@@ -63,6 +167,7 @@ in
   home.packages = [
     rex
     rex-open
+    rex-copy
   ];
   my.env.BROWSER = "rex-open";
 
@@ -118,7 +223,7 @@ in
   home.file.".claude/rules/terminal-rex.md".text = ''
     # Terminal operations in Rex
 
-    Applies when `REX_BLOCK` is set: Claude Code runs in a Rex pane. That pane may be on another machine over Tailscale, with the user watching from the Rex app on a Mac or an iPhone elsewhere, so nothing opened on this machine reaches them. Where this file and `terminal.md` differ, this file wins. Showing and opening a tab work the same when the user is on this machine, so do not check which for those; only Copy for the user depends on it.
+    Applies when `REX_BLOCK` is set: Claude Code runs in a Rex pane. That pane may be on another machine over Tailscale, with the user watching from the Rex app on a Mac or an iPhone elsewhere, so nothing opened on this machine reaches them. Where this file and `terminal.md` differ, this file wins. All of them work the same when the user is on this machine, so do not check which it is.
 
     ## Show the user
 
@@ -182,13 +287,18 @@ in
 
     ## Copy for the user
 
-    `pbcopy` reaches only this machine's clipboard. Use it only when the app that owns this pane runs on this machine, that is, its transport is `unix`. Do not decide by whether some app on this machine is attached: one usually is, even when the user is elsewhere.
+    `rex-copy` puts the text on the clipboard of the device this pane is open on, a Mac, an iPhone or an iPad. Call it the same way for all of them, without checking which it is; it takes a file (`rex-copy <path>`) or stdin, through a quoted heredoc so nothing is expanded:
 
     ```sh
-    owner=$(rex block inspect "$REX_BLOCK" --json | jq -r '.block.owner')
-    rex client ls --json | jq -r --arg o "$owner" '.clients[] | select(.client_id == $o) | .principal.transport'
+    rex-copy <<'COPY'
+    <the text>
+    COPY
     ```
 
-    Otherwise skip the clipboard; the text in the chat is what the user copies.
+    The text is in the chat as well either way. Say what `rex-copy` printed, no more:
+
+    - "copied ... to the clipboard of <label>": it is on that Mac's clipboard.
+    - "sent ... to <label>": it went to that device, which takes it only while Rex is in front there with this pane focused. Say which device it was sent to, not that it arrived; if it did not, the user copies it from the chat or asks for it again.
+    - It failed: give the reason it printed. Do not fall back to `pbcopy`, which would put the text on this machine, where the user may not be.
   '';
 }

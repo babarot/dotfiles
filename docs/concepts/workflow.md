@@ -36,7 +36,7 @@ Herdr's review tools (reviewr's Send, [hunk-diff](../../nix/home-manager/tools/h
 
 ## From another machine
 
-The sessions live on the Mac that hosts them, and the Rex app on the other Mac or the iPhone opens them over Tailscale. A page an agent shows, a URL from `gh` or a local server, opens in the app in use, not on the host: the rule for skills' terminal operations in Rex (`terminal-rex.md`, written by [rex.nix](../../nix/home-manager/tools/rex.nix)) and `BROWSER=rex-open` take care of that.
+The sessions live on the Mac that hosts them, and the Rex app on the other Mac or the iPhone opens them over Tailscale. A page an agent shows, a URL from `gh` or a local server, opens in the app in use, not on the host: the rule for skills' terminal operations in Rex (`terminal-rex.md`, written by [rex.nix](../../nix/home-manager/tools/rex.nix)) and `BROWSER=rex-open` take care of that. Text an agent copies for the user goes to the device in use too, through `rex-copy`, which that rule has agents call. An iPhone, an iPad or the other Mac takes it only while Rex is in front there with that pane focused, and `rex-copy` cannot tell whether it did.
 
 Rex reads keys and actions from the `init.lua` of the Mac whose app is in use, not of the Mac that hosts the session. Both Macs share the file through this repository, but each has to pull it and run `rex config reload` for a change to take effect. A `rex` command typed in a pane runs on the session's host instead, so the two can behave differently after a change that only one of them has.
 

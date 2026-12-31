@@ -40,7 +40,7 @@ Herdr のレビューツール（reviewr の Send、[hunk-diff](../../nix/home-m
 
 ## 別のマシンから
 
-セッションはそれをホストする Mac 上で動き、もう一方の Mac や iPhone の Rex アプリが Tailscale 経由で開く。エージェントが見せるページ、`gh` やローカルサーバーの URL は、ホストではなく使用中のアプリで開く。これは、Rex での Skill のターミナル操作のルール（[rex.nix](../../nix/home-manager/tools/rex.nix) が書き出す `terminal-rex.md`）と `BROWSER=rex-open` が担っている。
+セッションはそれをホストする Mac 上で動き、もう一方の Mac や iPhone の Rex アプリが Tailscale 経由で開く。エージェントが見せるページ、`gh` やローカルサーバーの URL は、ホストではなく使用中のアプリで開く。これは、Rex での Skill のターミナル操作のルール（[rex.nix](../../nix/home-manager/tools/rex.nix) が書き出す `terminal-rex.md`）と `BROWSER=rex-open` が担っている。エージェントがユーザーのためにコピーする文章も、同じルールに従って `rex-copy` で使用中の端末に送る。iPhone、iPad、もう一方の Mac のクリップボードに入るのは、その端末で Rex が前面にあり、そのペインにフォーカスがあるときだけで、入ったかどうかは `rex-copy` には分からない。
 
 Rex がキーとアクションを読むのは、セッションをホストする Mac ではなく、アプリを使っている Mac の `init.lua` である。両方の Mac はこのリポジトリを通じて同じファイルを共有するが、変更を反映するには、それぞれで pull して `rex config reload` を実行する必要がある。一方、ペインに入力した `rex` コマンドはセッションのホストで実行されるので、片方にしかない変更の後は、両者の動作が異なることがある。
 

@@ -35,7 +35,7 @@ Leave out secrets and tokens even if they appeared in the session.
 
 Put the whole prompt in one fenced code block (use four backticks if it contains a code block) so it can be copied as is.
 
-Also copy the same prompt for the user, the terminal operation in `~/.claude/rules/terminal.md`: where the rule allows `pbcopy`, through a quoted heredoc so nothing in it is expanded:
+Also copy the same prompt for the user, the terminal operation in `~/.claude/rules/terminal.md`, with the command the terminal's rule names (`pbcopy` when no rule names another), through a quoted heredoc so nothing in it is expanded:
 
 ```bash
 pbcopy <<'HANDOFF'
@@ -43,4 +43,4 @@ pbcopy <<'HANDOFF'
 HANDOFF
 ```
 
-Before the code block, add one line saying whether it is on the clipboard: if it was skipped (the user is on another machine) or `pbcopy` failed (e.g. in a sandbox), say so. Nothing else is needed.
+Before the code block, add one line saying whether it is on the clipboard, or which device it was sent to, as the rule says: if it was skipped (the user is on another machine) or the command failed (e.g. in a sandbox), say so. Nothing else is needed.
